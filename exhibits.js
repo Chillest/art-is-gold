@@ -16,7 +16,7 @@ window.ART_EXHIBITS = [
     statement:
       'A die of Baltic gold with a lamp inside. Throw it across the walnut table: whichever face lands on top ' +
       'decides, and one true thing about Lithuania appears, with its source written underneath.',
-    materials: 'three.js (physical amber, bloom), cannon-es physics, Web Audio · 30 hand-checked facts',
+    materials: 'three.js + hand-written amber shader, bloom, cannon-es physics, Web Audio · 30 hand-checked facts',
     interaction: 'Flick or tap to throw; shake your phone. Every fact you roll becomes a bead.',
   },
 ];
