@@ -68,3 +68,22 @@ Alternatives:
   without `www`) needs the domain's nameservers moved from Hostinger to Cloudflare (free).
 - **Netlify**: similar to GitHub Pages; apex `A` record `75.2.60.5`, `www` CNAME to the
   Netlify site name. Free tier has build-minute and bandwidth caps.
+
+## Data rights (read before adding a source)
+
+Full research: https://claude.ai/artifact/4eSvPerVCgBsmh5gbvKDiS (practical read, not legal advice).
+
+| Source | License | Use |
+|---|---|---|
+| meteo.lt **API** (LHMT) | CC BY-SA 4.0 | Yes. API only, never scrape meteo.lt pages (site content is personal-use only). |
+| Statistics Lithuania / OSP API | free, name the producer | Yes. Credit "Valstybės duomenų agentūra". |
+| data.gov.lt | set per dataset | Check each dataset's license when you pick it. |
+| Wikidata | CC0 | Yes. |
+| Wikipedia | CC BY-SA 4.0 | Facts only, in our own words, with a link. |
+| LRT, VDI | all rights reserved / none stated | Facts only, own words, link; prefer the primary source they quote. |
+
+Rules: every fact stores source name, link and date and shows them on the placard; sentences
+are our own (templates, no copied text, no LLM phrasing); no institution logos; the fact list is
+shared under CC BY-SA 4.0 because of the share-alike sources.
+
+Open: confirm the OSP site license in its footer; check each data.gov.lt dataset.
