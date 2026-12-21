@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Art Is Gold · one coded artwork a month</title>
+<meta name="description" content="A gallery of coded art. One new piece every month, each one a living, interactive web page.">
+<meta name="theme-color" content="#07060a">
+<meta property="og:title" content="Art Is Gold">
+<meta property="og:description" content="One coded artwork a month.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307060a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e8c46a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="mark" href="./" aria-label="Art Is Gold, home">ART<span>/</span>IS<span>/</span>GOLD</a>
+  <nav class="bar-nav">
+    <a href="#archive">Archive</a>
+    <a href="#about">About</a>
+  </nav>
+  <div class="bar-meta mono" id="clock" aria-hidden="true">--:--:--</div>
+</header>
+
+<main>
+  <section class="stage" aria-label="Current artwork">
+    <div class="frame" id="frame">
+      <iframe id="piece" title="Artwork" allow="fullscreen; accelerometer; gyroscope; microphone; camera"></iframe>
+    </div>
+
+    <aside class="plate" id="plate">
+      <div class="plate-head mono">
+        <span id="p-no">No. 000</span>
+        <span id="p-month">----</span>
+      </div>
+      <h1 id="p-title">Loading…</h1>
+      <p id="p-statement" class="statement"></p>
+      <dl class="specs mono">
+        <div><dt>Medium</dt><dd id="p-medium">–</dd></div>
+        <div><dt>Interact</dt><dd id="p-interaction">–</dd></div>
+        <div><dt>Source</dt><dd id="p-source">–</dd></div>
+      </dl>
+      <div class="actions">
+        <button class="btn" id="btn-full" type="button">Fullscreen</button>
+        <a class="btn ghost" id="btn-open" target="_blank" rel="noopener">Open alone ↗</a>
+      </div>
+    </aside>
+
+    <button class="plate-toggle mono" id="plate-toggle" type="button" aria-controls="plate" aria-expanded="true">
+      <span class="on">Hide label</span><span class="off">Show label</span> <kbd>I</kbd>
+    </button>
+  </section>
+
+  <section class="archive" id="archive">
+    <header class="section-head">
+      <h2>Archive</h2>
+      <p class="mono" id="archive-count">–</p>
+    </header>
+    <ol class="grid" id="grid"></ol>
+  </section>
+
+  <section class="about" id="about">
+    <header class="section-head"><h2>About</h2></header>
+    <div class="about-body">
+      <p class="lede">Art Is Gold is a slow gallery. On the first day of each month one new piece goes up. Every piece is code: a small, self-contained web page you can touch, disturb and watch change.</p>
+      <p>No feeds, no infinite scroll. Twelve rooms a year, each one open forever.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot mono">
+  <span>© <span id="year"></span> Art Is Gold</span>
+  <span id="next-drop">Next piece in –</span>
+</footer>
+
+<script src="works/works.js"></script>
+<script src="js/gallery.js"></script>
+</body>
+</html>
