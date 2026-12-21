@@ -30,6 +30,7 @@
   }
   .placard.show { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
   .cat { font: 12px var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber); }
+  .cat .roll { display: block; margin-bottom: 6px; color: #fff0c8; letter-spacing: 0.18em; }
   .cat small { color: var(--muted); letter-spacing: 0.12em; margin-left: 0.6em; }
   .value {
     margin: 14px 0 10px; font: 300 clamp(44px, 7vw, 100px)/0.95 var(--serif);
@@ -216,117 +217,154 @@ const moon = new THREE.DirectionalLight(0x9fb4ff, 0.3);   // cool rim so the edg
 moon.position.set(-4, 6, -6);
 scene.add(moon);
 
-// ── The amber die ─────────────────────────────────────────────────────
-const S = 1;
+// ── The amber D20 ─────────────────────────────────────────────────────
+// A faceted resin twenty-sider, like a hand-poured tabletop die: streaky amber,
+// sharp bevels that catch the light, gold engraved numerals.
+const RADIUS = 0.78;
+const ico = new THREE.IcosahedronGeometry(RADIUS, 0);          // non-indexed: 20 flat triangles
+const icoPos = ico.attributes.position;
+const verts = [], faces = [], seen = new Map();
+for (let f = 0; f < 20; f++) {
+  const idx = [];
+  for (let k = 0; k < 3; k++) {
+    const v = new THREE.Vector3().fromBufferAttribute(icoPos, f * 3 + k);
+    const key = v.toArray().map(x => x.toFixed(4)).join(',');
+    if (!seen.has(key)) { seen.set(key, verts.length); verts.push(v); }
+    idx.push(seen.get(key));
+  }
+  faces.push(idx);
+}
+// Each face: outward normal, the "up" of its numeral, and its number.
+const FACES = faces.map(([a, b, c]) => {
+  const A = verts[a], B = verts[b], C = verts[c];
+  const centre = new THREE.Vector3().add(A).add(B).add(C).divideScalar(3);
+  const n = new THREE.Vector3().subVectors(B, A).cross(new THREE.Vector3().subVectors(C, A)).normalize();
+  if (n.dot(centre) < 0) n.negate();
+  const u = new THREE.Vector3().subVectors(A, centre).projectOnPlane(n).normalize();
+  return { n, u, centre, num: 0 };
+});
+// Real d20 rule: opposite faces add up to 21.
+let next = 1;
+FACES.forEach(f => {
+  if (f.num) return;
+  const opp = FACES.find(g => g !== f && g.n.dot(f.n) < -0.99);
+  f.num = next; opp.num = 21 - next; next++;
+});
+const INRADIUS = FACES[0].centre.dot(FACES[0].n);
+const S = INRADIUS * 2;                                       // resting height is S / 2
 const die = new THREE.Group();
 scene.add(die);
 
-// Stylised amber, painted rather than simulated: glow bands that brighten towards
-// the heart, a warm rim light, hard gem glints on the bevels, flecks, and one
-// insect caught deep in the resin. (Think animated-film amber, not a photo.)
+const bary = new Float32Array(60 * 3);
+for (let f = 0; f < 20; f++) bary.set([1, 0, 0, 0, 1, 0, 0, 0, 1], f * 9);
+ico.setAttribute('bary', new THREE.BufferAttribute(bary, 3));
+
 const amber = new THREE.ShaderMaterial({
   uniforms: {
-    cDeep:   { value: new THREE.Color(0x5a1a03) },
-    cMid:    { value: new THREE.Color(0xc4500a) },
-    cBright: { value: new THREE.Color(0xf39a1e) },
-    cCore:   { value: new THREE.Color(0xffc650) },
-    cRim:    { value: new THREE.Color(0xffcf73) },
+    cDeep:   { value: new THREE.Color(0x4e1402) },
+    cMid:    { value: new THREE.Color(0xc0420a) },
+    cBright: { value: new THREE.Color(0xf07612) },
+    cPeach:  { value: new THREE.Color(0xffb070) },
     uGlow:   { value: 1 },
     uLight:  { value: new THREE.Vector3(0, 1, 0) },
     uCam:    { value: new THREE.Vector3(0, 5, 5) },
   },
   vertexShader: /* glsl */`
-    varying vec3 vN; varying vec3 vV; varying vec3 vO; varying vec3 vON;
+    attribute vec3 bary;
+    varying vec3 vN; varying vec3 vV; varying vec3 vO; varying vec3 vB;
     void main() {
-      vO = position; vON = normal;
+      vO = position; vB = bary;
       vec4 mv = modelViewMatrix * vec4(position, 1.0);
       vV = -mv.xyz;
       vN = normalize(normalMatrix * normal);
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: /* glsl */`
-    uniform vec3 cDeep, cMid, cBright, cCore, cRim, uLight, uCam;
+    uniform vec3 cDeep, cMid, cBright, cPeach, uLight, uCam;
     uniform float uGlow;
-    varying vec3 vN; varying vec3 vV; varying vec3 vO; varying vec3 vON;
-    float band(float x, float e) { return smoothstep(e - 0.05, e + 0.05, x); }
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    float ellipse(vec2 p, vec2 c, vec2 r, float a) {
-      p -= c; float s = sin(a), co = cos(a);
-      p = mat2(co, -s, s, co) * p;
-      return length(p / r) - 1.0;
+    varying vec3 vN; varying vec3 vV; varying vec3 vO; varying vec3 vB;
+    float hash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+    float noise(vec3 x) {
+      vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+                 mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
     }
+    float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 3; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
     void main() {
-      vec3 N = normalize(vN), V = normalize(vV);
-      vec3 an = abs(vON);
-      vec2 uv; float faceId;
-      if (an.x > an.y && an.x > an.z) { uv = vO.zy; faceId = sign(vON.x) * 1.0; }
-      else if (an.y > an.z)           { uv = vO.xz; faceId = sign(vON.y) * 2.0; }
-      else                            { uv = vO.xy; faceId = sign(vON.z) * 3.0; }
-
+      vec3 N = normalize(vN), V = normalize(vV), L = normalize(uLight);
       float ndv = clamp(dot(N, V), 0.0, 1.0);
-      // Look *into* the block: how close does your line of sight pass to the
-      // glowing heart? One core, seen consistently through every face.
+
+      // Look into the resin: the glowing heart, seen the same from any facet.
       vec3 rd = normalize(vO - uCam);
-      float d = length(cross(rd, -vO));
-      float inner = 1.0 - smoothstep(0.0, 0.62, d);
-      inner = clamp(inner * uGlow + (vO.y + 0.5) * 0.12, 0.0, 1.4);   // a touch lighter at the top
-      vec3 col = mix(cDeep, cMid, smoothstep(0.02, 0.22, inner));
-      col = mix(col, cBright, band(inner, 0.5));
-      col = mix(col, cCore,   band(inner, 0.8));
-      col += vec3(1.0, 0.85, 0.55) * pow(clamp(inner - 0.85, 0.0, 1.0) * 4.0, 2.0) * 0.5;   // hot heart
-      col *= 0.92 + 0.16 * (vO.y + 0.5);                                                    // painted top light
+      float inner = 1.0 - smoothstep(0.0, 0.75, length(cross(rd, -vO)));
+      inner *= uGlow * 0.85;
 
-      // Flecks of light and dark specks in the resin.
-      vec2 g = floor(uv * 8.0 + faceId * 3.1), f = fract(uv * 8.0) - 0.5;
-      float h = hash(g);
-      if (h > 0.87) {
-        float d = length(f - (vec2(hash(g + 1.3), hash(g + 2.7)) - 0.5) * 0.5);
-        col = mix(col, cCore * 1.5, 1.0 - smoothstep(0.04, 0.08, d));
-      } else if (h < 0.05) {
-        col = mix(col, cDeep * 0.6, (1.0 - smoothstep(0.05, 0.11, length(f))) * 0.6);
-      }
+      // Streaky, swirled pour: noise stretched along one axis and gently bent.
+      vec3 q = vO * vec3(8.0, 1.8, 8.0) + vec3(0.0, sin(vO.x * 5.0 + vO.z * 3.0) * 0.7, 0.0);
+      float sw = fbm(q);
+      float streak = pow(1.0 - abs(sw * 2.0 - 1.0), 4.0);
 
-      // A small insect, soft-edged because it sits deep inside (front face only).
-      if (faceId > 2.5) {
-        vec2 p = uv;
-        float body = ellipse(p, vec2(0.13, -0.16), vec2(0.035, 0.09), 0.6);
-        float head = ellipse(p, vec2(0.18, -0.09), vec2(0.028, 0.028), 0.0);
-        float wingL = ellipse(p, vec2(0.07, -0.11), vec2(0.09, 0.03), -0.5);
-        float wingR = ellipse(p, vec2(0.18, -0.2), vec2(0.09, 0.03), -0.5);
-        float bug = min(body, head);
-        col = mix(col, cDeep * 0.35, (1.0 - smoothstep(-0.2, 0.35, bug)) * 0.75);
-        col = mix(col, cDeep * 0.8, (1.0 - smoothstep(-0.2, 0.4, min(wingL, wingR))) * 0.35);
-      }
+      vec3 col = mix(cDeep, cMid, smoothstep(0.0, 0.5, inner + sw * 0.3));
+      col = mix(col, cBright, smoothstep(0.45, 0.95, inner));
+      col = mix(col, cPeach, streak * 0.32);
+      col *= 0.66 + 0.6 * sw;
 
-      // Rim light, like a backlit gem in an animated film.
-      float fres = 1.0 - ndv;
-      col += cRim * smoothstep(0.78, 0.9, fres) * 0.7;
-
-      // Hard glints where the bevels catch a window and a lamp.
+      // Facets: each plane catches the light differently, like cut resin.
+      float facet = dot(N, L);
+      col += cPeach * smoothstep(0.55, 0.95, facet) * 0.1;
       vec3 R = reflect(-V, N);
-      float edge = smoothstep(0.37, 0.46, max(abs(uv.x), abs(uv.y)));
-      float win = step(0.55, R.y) * (1.0 - step(0.25, abs(R.x + 0.2)));
-      float spot = smoothstep(0.955, 0.97, dot(R, normalize(uLight)));
-      // A painted streak on the face that looks at the light.
-      float lit = smoothstep(0.35, 0.75, dot(N, normalize(uLight)));
-      float streak = (1.0 - smoothstep(0.025, 0.04, abs(uv.x * 0.8 + uv.y + 0.26))) * step(uv.x, -0.05) * step(-0.38, uv.x);
-      float dotHi = 1.0 - smoothstep(0.022, 0.032, length(uv - vec2(-0.31, 0.3)));
-      col += vec3(1.0, 0.96, 0.86) * (edge * (win * 0.9 + spot * 1.5) + lit * (streak * 0.75 + dotHi));
+      float win = smoothstep(0.8, 0.84, R.y) * (1.0 - smoothstep(0.32, 0.38, abs(R.x + 0.15)));
+      col += vec3(1.0, 0.92, 0.82) * win * 0.3;
+
+      // Sharp bevels: a thin bright line along every facet edge.
+      float e = min(min(vB.x, vB.y), vB.z);
+      float bevel = 1.0 - smoothstep(0.005, 0.014, e);
+      col = mix(col, vec3(1.0, 0.82, 0.6), bevel * (0.12 + 0.5 * smoothstep(0.1, 0.8, facet)));
+      col += cPeach * smoothstep(0.78, 0.94, 1.0 - ndv) * 0.25;
 
       gl_FragColor = vec4(col, 1.0);
     }`,
 });
-const dieGeo = new RoundedBoxGeometry(S, S, S, 6, 0.14);
-die.add(new THREE.Mesh(dieGeo, amber));
-// Ink outline: the same shape, a little larger, drawn inside out.
-const ink = new THREE.Mesh(dieGeo, new THREE.MeshBasicMaterial({ color: 0x1e0901, side: THREE.BackSide }));
-ink.scale.setScalar(1.035);
-die.add(ink);
+die.add(new THREE.Mesh(ico, amber));
 
 // The lamp inside lights the whole room.
 const lamp = new THREE.PointLight(0xffa450, 6, 0, 1.6);
 die.add(lamp);
 const lightWorld = new THREE.Vector3(-0.5, 0.85, 0.45).normalize();
+
+// Gold engraved numerals.
+function numeral(n) {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d');
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `600 ${n > 9 ? 118 : 138}px "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif`;
+  const text = String(n);
+  g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(40, 12, 0, 0.85)';
+  g.strokeText(text, N / 2, N / 2 + 6);
+  const grd = g.createLinearGradient(0, N / 2 - 60, 0, N / 2 + 60);
+  grd.addColorStop(0, '#fff3c2'); grd.addColorStop(0.45, '#e2b23c'); grd.addColorStop(1, '#94600f');
+  g.fillStyle = grd;
+  g.fillText(text, N / 2, N / 2 + 6);
+  if (n === 6 || n === 9) { g.fillRect(N / 2 - 26, N / 2 + 70, 52, 9); }   // tell 6 from 9
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+FACES.forEach(f => {
+  const plane = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.4, 0.4),
+    new THREE.MeshBasicMaterial({ map: numeral(f.num), transparent: true, depthWrite: false, color: new THREE.Color(1.2, 1.1, 0.95) })
+  );
+  const r = new THREE.Vector3().crossVectors(f.u, f.n);
+  plane.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, f.u, f.n));
+  plane.position.copy(f.centre).addScaledVector(f.n, 0.003);
+  die.add(plane);
+});
+
+// Which category a number means, and which face to show for a category.
+const catOf = num => (num - 1) % CATS.length;
+const faceForCat = ci => FACES.findIndex(f => catOf(f.num) === ci && f.num > 1 && f.num < 20);
 
 // Twinkles: little four-point stars that pop when the die comes to rest.
 const starTex = (() => {
@@ -342,63 +380,19 @@ const starTex = (() => {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
 const twinkles = [];
-function sparkle(n = 6) {
+function sparkle(n = 6, spread = 1) {
   for (let k = 0; k < n; k++) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({
       map: starTex, color: new THREE.Color(1.6, 1.3, 0.8), transparent: true,
       blending: THREE.AdditiveBlending, depthWrite: false,
     }));
-    const a = Math.random() * Math.PI * 2, r = 0.55 + Math.random() * 0.4;
-    sp.position.set(die.position.x + Math.cos(a) * r, die.position.y + 0.2 + Math.random() * 0.7, die.position.z + Math.sin(a) * r * 0.7);
-    sp.userData = { t: -k * 0.07, life: 0.55 + Math.random() * 0.3, size: 0.18 + Math.random() * 0.22 };
+    const a = Math.random() * Math.PI * 2, r = (0.55 + Math.random() * 0.4) * spread;
+    sp.position.set(die.position.x + Math.cos(a) * r, die.position.y + 0.2 + Math.random() * 0.7 * spread, die.position.z + Math.sin(a) * r * 0.7);
+    sp.userData = { t: -k * 0.05, life: 0.55 + Math.random() * 0.4, size: 0.18 + Math.random() * 0.22 * spread };
     sp.scale.setScalar(0.001);
     scene.add(sp); twinkles.push(sp);
   }
 }
-
-// Faces: a normal, the direction "up" for its lettering, and the category.
-const FACES = [
-  { n: [1, 0, 0],  u: [0, 1, 0] },
-  { n: [-1, 0, 0], u: [0, 1, 0] },
-  { n: [0, 1, 0],  u: [0, 0, -1] },
-  { n: [0, -1, 0], u: [0, 0, 1] },
-  { n: [0, 0, 1],  u: [0, 1, 0] },
-  { n: [0, 0, -1], u: [0, 1, 0] },
-].map(f => ({ n: new THREE.Vector3(...f.n), u: new THREE.Vector3(...f.u) }));
-
-function carving(word, pips) {
-  const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
-  const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  let size = 96;
-  const font = s => `600 ${s}px "Palatino Linotype", Palatino, "Iowan Old Style", Georgia, serif`;
-  g.font = font(size);
-  if ('letterSpacing' in g) g.letterSpacing = '5px';
-  const w = g.measureText(word).width;
-  if (w > 400) { size *= 400 / w; g.font = font(size); }
-  g.fillText(word, N / 2, N / 2 - 18);
-  for (let k = 0; k < pips; k++) {             // it is still a die: 1 to 6 pips
-    g.beginPath(); g.arc(N / 2 + (k - (pips - 1) / 2) * 30, N / 2 + 70, 7, 0, Math.PI * 2); g.fill();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  return t;
-}
-FACES.forEach((f, i) => {
-  const plane = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.84, 0.84),
-    new THREE.MeshBasicMaterial({
-      map: carving(CATS[i].label.toUpperCase(), i + 1),
-      color: new THREE.Color(1, 0.92, 0.7), transparent: true,
-      blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.8,
-    })
-  );
-  const r = new THREE.Vector3().crossVectors(f.u, f.n);
-  plane.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, f.u, f.n));
-  plane.position.copy(f.n).multiplyScalar(S / 2 + 0.003);
-  die.add(plane);
-});
 
 // ── Dust motes drifting in the lamplight ─────────────────────────────
 const MOTES = 280;
@@ -449,8 +443,9 @@ function placeWalls() {
   walls[3].position.set(0, 0, HZ);  walls[3].quaternion.setFromEuler(0, Math.PI, 0);
 }
 const body = new CANNON.Body({
-  mass: 1, material: mDie, shape: new CANNON.Box(new CANNON.Vec3(S / 2, S / 2, S / 2)),
-  linearDamping: 0.08, angularDamping: 0.12,
+  mass: 1, material: mDie,
+  shape: new CANNON.ConvexPolyhedron({ vertices: verts.map(v => new CANNON.Vec3(v.x, v.y, v.z)), faces }),
+  linearDamping: 0.1, angularDamping: 0.22,
 });
 body.position.set(0, S / 2, 0);
 world.addBody(body);
@@ -489,16 +484,17 @@ function setMute(m) {
 $('mute').addEventListener('click', () => { setMute(!muted); unlockAudio(); });
 setMute(muted);
 
-// ── Facts: the die picks the category, a shuffle bag picks the fact ──
+// ── Facts: the number picks the category, a shuffle bag picks the fact ──
 const bags = {};
 function pickFact(ci) {
   const key = CATS[ci].key;
   if (!bags[key] || !bags[key].length) bags[key] = FACTS.filter(f => f.cat === key).sort(() => Math.random() - 0.5);
   return bags[key].pop();
 }
-function present(fact) {
+function present(fact, roll) {
   const c = CATS.find(c => c.key === fact.cat);
-  $('cat').innerHTML = `${c.label}<small>${c.en}</small>`;
+  const crit = roll === 20 ? ' · Natural 20!' : roll === 1 ? ' · Natural 1' : '';
+  $('cat').innerHTML = (roll ? `<span class="roll">d20 · ${roll}${crit}</span>` : '') + `${c.label}<small>${c.en}</small>`;
   $('value').textContent = fact.value;
   $('text').textContent = fact.text;
   $('src').textContent = fact.source;
@@ -533,7 +529,7 @@ function drawNecklace() {
 $('necklace').addEventListener('click', e => {
   const b = e.target.closest('.bead'); if (!b) return;
   const f = FACTS.find(x => x.id === +b.dataset.id);
-  if (f) { restOn(CATS.findIndex(c => c.key === f.cat)); present(f); }
+  if (f) { restOn(faceForCat(CATS.findIndex(c => c.key === f.cat))); present(f); }
 });
 drawNecklace();
 
@@ -595,13 +591,14 @@ function settle() {
   }
   state = 'turning';
   const from = tq(body.quaternion);
-  turn = { from, to: restingQuat(i, from), y0: body.position.y, t: 0, dur: reduce ? 0.01 : 0.9, ci: i };
+  turn = { from, to: restingQuat(i, from), y0: body.position.y, t: 0, dur: reduce ? 0.01 : 0.9, face: i };
 }
-function reveal(ci) {
-  const fact = pickFact(ci);
-  present(fact);
-  flare = 1;
-  if (!reduce) sparkle();
+function reveal(fi) {
+  const roll = FACES[fi].num;
+  const fact = pickFact(catOf(roll));
+  present(fact, roll);
+  flare = roll === 20 ? 2.2 : 1;
+  if (!reduce) sparkle(roll === 20 ? 22 : 6, roll === 20 ? 1.6 : 1);
   if (!auto) {
     beads.push(fact.id); beads = beads.slice(-120);
     localStorage.setItem('aig-beads', JSON.stringify(beads));
@@ -667,7 +664,7 @@ const ease = x => 1 - Math.pow(1 - x, 3);
 let time = 0;
 const diePos = new THREE.Vector3();
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const dt = Math.min(clock.getDelta(), 0.1);
   time += dt;
 
   if (state === 'turning' && turn) {
@@ -677,9 +674,9 @@ function frame() {
     body.quaternion.set(q.x, q.y, q.z, q.w);
     body.position.y = turn.y0 + (S / 2 - turn.y0) * k;
     body.velocity.setZero(); body.angularVelocity.setZero();
-    if (k >= 1) { const ci = turn.ci; turn = null; state = 'idle'; reveal(ci); }
+    if (k >= 1) { const fi = turn.face; turn = null; state = 'idle'; reveal(fi); }
   } else {
-    world.step(1 / 60, dt, 4);
+    world.step(1 / 60, dt, 8);
   }
   if (state === 'flying') {
     still = body.velocity.length() < 0.08 && body.angularVelocity.length() < 0.1 ? still + 1 : 0;
@@ -737,7 +734,7 @@ const m = location.hash.match(/^#fact-(\d+)$/);
 const shared = m && FACTS.find(f => f.id === +m[1]);
 if (shared) {
   body.position.set(0, S / 2, 0);
-  restOn(CATS.findIndex(c => c.key === shared.cat));
+  restOn(faceForCat(CATS.findIndex(c => c.key === shared.cat)));
   setTimeout(() => present(shared), 400);
 } else {
   body.position.set(-HX + 0.8, 1.6, -0.6);

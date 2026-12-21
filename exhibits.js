@@ -12,11 +12,11 @@ window.ART_EXHIBITS = [
     month: '2026-12',
     no: 1,
     title: 'Gintarinis kauliukas',
-    subtitle: 'The Amber Die',
+    subtitle: 'The Amber D20',
     statement:
-      'A die of Baltic gold with a lamp inside. Throw it across the walnut table: whichever face lands on top ' +
-      'decides, and one true thing about Lithuania appears, with its source written underneath.',
-    materials: 'three.js + hand-written amber shader, bloom, cannon-es physics, Web Audio · 30 hand-checked facts',
-    interaction: 'Flick or tap to throw; shake your phone. Every fact you roll becomes a bead.',
+      'A twenty-sided die poured from Baltic gold, with a lamp inside. Throw it across the walnut table: ' +
+      'the number that lands on top picks the subject, and one true thing about Lithuania appears, with its source underneath.',
+    materials: 'three.js + hand-written resin shader, bloom, cannon-es physics, Web Audio · 30 hand-checked facts',
+    interaction: 'Flick or tap to throw; shake your phone. Natural 20 is a critical. Every fact becomes a bead.',
   },
 ];
