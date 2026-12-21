@@ -6,12 +6,12 @@ self-contained, interactive web page. Plain static files, no framework, no build
 ## Structure
 
 ```
-index.html            gallery shell: current piece full-bleed + archive + about
-css/site.css          gallery styles
-js/gallery.js         picks the piece (#YYYY-MM or newest), archive grid, countdown
-works/works.js        the collection: one entry per month
-works/YYYY-MM/        one artwork = one folder with its own index.html (no shared deps)
-works/_template/      starting point for a new month
+index.html                     gallery shell: current piece full-bleed + archive + about
+css/site.css, js/gallery.js    the shared frame (placard, archive grid, countdown)
+exhibits.js                    the collection: one entry per month
+2026-12-gintarinis-kauliukas/  one exhibit = one root folder, self-contained (no shared deps)
+_template/                     starting point for a new month
+_sketches/                     unlisted experiments (e.g. aurum-flow)
 ```
 
 ## Preview locally
@@ -25,20 +25,31 @@ only the live "source size" readout needs a server.)
 
 ## Publishing next month's piece
 
-1. Copy `works/_template` to `works/2027-01` and make the art in its `index.html`.
+1. Copy `_template` to `2027-01-your-slug` and make the art in its `index.html`.
    Keep it self-contained: inline CSS/JS, or files inside that same folder.
-2. Add an entry to `works/works.js` (id, no, title, statement, medium, interaction, path).
+2. Add an entry to `exhibits.js` (id = folder name, month, no, title, statement, materials, interaction).
 3. Commit and push. The host redeploys automatically.
 
-Every piece also lives at its own URL, e.g. `/works/2026-12/`, and `/#2026-12` opens it
-inside the gallery.
+Every piece lives at its own permanent URL, e.g. `/2026-12-gintarinis-kauliukas/`, and
+`/#2026-12-gintarinis-kauliukas` opens it inside the gallery.
+
+## Exhibit No. 001: Gintarinis kauliukas (the amber die)
+
+An amber die with six faces (Kainos, Gamta, Žmonės, Istorija, Oras, Keistenybės). Each roll
+picks a category (weighted so the same one never comes twice in a row), then a fact from it,
+shown like a museum placard with its source and the date it was checked. Each fact has a
+share link (`#fact-12`). The 30 facts in `facts.js` are hand-checked.
+
+Later: a nightly GitHub Action with Python fetchers (Statistics Lithuania OSP API, meteo.lt,
+data.gov.lt, Wikidata) can regenerate `facts.js`, keeping the number-to-sentence step
+deterministic. The roll counter is per visitor for now; a global count needs a tiny backend.
 
 ## Hosting (free, static) with the Hostinger domain
 
 Recommended: **GitHub Pages**. Free, HTTPS included, deploys on every push, and the
 code is already in git. The domain stays registered at Hostinger; only DNS records change.
 
-1. Push this repo to GitHub (e.g. `Chillest/art-is-gold`).
+1. Repo: https://github.com/Chillest/art-is-gold (Pages is already on, serving `main` at the root).
 2. Repo → Settings → Pages → Source: *Deploy from a branch*, branch `main`, folder `/ (root)`.
 3. Same page → Custom domain: enter the domain (e.g. `artisgold.lt`). GitHub adds a `CNAME` file.
 4. Hostinger hPanel → Domains → the domain → **DNS / Nameservers** → DNS records:

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gintarinis kauliukas · Art Is Gold No. 001</title>
+<meta name="description" content="An amber die that rolls a random, sourced fact about Lithuania.">
+<style>
+  :root {
+    --bg: #0b0704;
+    --paper: #efe4cf;
+    --muted: #9a8a72;
+    --amber: #f2a63a;
+    --s: min(34vmin, 220px);            /* die size */
+    --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--paper); overflow: hidden; }
+  body {
+    font: 16px/1.5 var(--serif);
+    display: grid; grid-template-columns: 1.1fr 1fr; align-items: center;
+    background:
+      radial-gradient(60vmax 50vmax at 30% 50%, rgba(242, 140, 30, 0.13), transparent 60%),
+      radial-gradient(40vmax 30vmax at 30% 80%, rgba(120, 50, 0, 0.25), transparent 70%),
+      var(--bg);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── The die ─────────────────────────────── */
+  .room { position: relative; height: 100%; display: grid; place-items: center; perspective: 1100px; }
+  .floor {                                /* soft glow pooled under the die */
+    position: absolute; width: calc(var(--s) * 1.6); height: calc(var(--s) * 0.32);
+    top: calc(50% + var(--s) * 0.72); left: 50%; transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(242, 150, 40, 0.38), transparent);
+    filter: blur(6px); transition: opacity .6s;
+  }
+  .rolling + .floor, .room.rolling .floor { opacity: 0.45; }
+  .drift { transform-style: preserve-3d; animation: drift 9s ease-in-out infinite; }
+  .room.rolling .drift { animation-play-state: paused; }
+  @keyframes drift {
+    0%, 100% { transform: translateY(0) rotateX(-16deg) rotateY(22deg); }
+    50%      { transform: translateY(-10px) rotateX(-10deg) rotateY(34deg); }
+  }
+  .die {
+    position: relative; width: var(--s); height: var(--s);
+    transform-style: preserve-3d; cursor: pointer;
+    transition: transform 2.2s cubic-bezier(.17, .84, .27, 1.02);
+    outline: none;
+  }
+  .face {
+    position: absolute; inset: 0; border-radius: 16%;
+    display: grid; place-items: center;
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255, 244, 200, 0.85) 0 6%, transparent 22%),
+      radial-gradient(circle at 50% 55%, #ffc65a 0%, #f39a22 32%, #c8640c 62%, #7a3204 100%);
+    box-shadow:
+      inset 0 0 calc(var(--s) * 0.18) rgba(255, 196, 90, 0.55),
+      inset 0 0 calc(var(--s) * 0.04) rgba(70, 22, 0, 0.9),
+      0 0 calc(var(--s) * 0.25) rgba(242, 140, 30, 0.18);
+    opacity: 0.86;                        /* translucent: you can see into the amber */
+    backface-visibility: visible;
+  }
+  .face span {
+    font: 600 calc(var(--s) * 0.105)/1 var(--serif);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(84, 32, 0, 0.72);
+    text-shadow: 0 1px 0 rgba(255, 226, 160, 0.55), 0 -1px 0 rgba(60, 18, 0, 0.35);  /* carved */
+  }
+  .face::after {                          /* bubbles / flecks frozen in resin */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background:
+      radial-gradient(circle at 72% 30%, rgba(255, 240, 200, 0.7) 0 1.2%, transparent 1.6%),
+      radial-gradient(circle at 22% 70%, rgba(255, 240, 200, 0.5) 0 0.8%, transparent 1.2%),
+      radial-gradient(circle at 64% 78%, rgba(90, 30, 0, 0.45) 0 1.5%, transparent 2.4%);
+  }
+  .f0 { transform: translateZ(calc(var(--s) / 2)); }
+  .f1 { transform: rotateY(90deg)  translateZ(calc(var(--s) / 2)); }
+  .f2 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+  .f3 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+  .f4 { transform: rotateX(90deg)  translateZ(calc(var(--s) / 2)); }
+  .f5 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+
+  .inclusion {                            /* the thing trapped inside */
+    position: absolute; left: 50%; top: 50%; width: 34%; height: 34%;
+    transform: translate(-50%, -50%) rotateY(30deg) rotateZ(-20deg);
+    opacity: 0.75; filter: blur(0.4px);
+  }
+
+  .hint {
+    position: absolute; bottom: calc(50% - var(--s) * 1.25); left: 0; right: 0; text-align: center;
+    font: 11px var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+    transition: opacity .4s;
+  }
+  .room.rolling .hint, .room.played .hint { opacity: 0; }
+
+  /* ── The placard ─────────────────────────── */
+  .placard {
+    max-width: 30rem; padding: 0 clamp(20px, 5vw, 64px) 0 0;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .placard.show { opacity: 1; transform: none; }
+  .cat { font: 12px var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber); }
+  .cat small { color: var(--muted); letter-spacing: 0.12em; margin-left: 0.6em; }
+  .value {
+    margin: 14px 0 10px; font: 300 clamp(44px, 7.5vw, 96px)/0.95 var(--serif);
+    letter-spacing: -0.01em; color: #fff4dc; font-variant-numeric: lining-nums;
+  }
+  .text { margin: 0 0 22px; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.35; color: #e6d8bf; }
+  .receipt {
+    display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 14px;
+    border-top: 1px solid rgba(242, 166, 58, 0.22);
+    font: 11px/1.6 var(--mono); letter-spacing: 0.06em; color: var(--muted);
+  }
+  .receipt a { color: var(--muted); text-underline-offset: 3px; }
+  .receipt a:hover { color: var(--amber); }
+  .receipt button {
+    font: inherit; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .receipt button:hover { color: var(--amber); }
+
+  .meta {
+    position: fixed; right: 16px; top: 14px; display: flex; gap: 14px; align-items: center;
+    font: 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  }
+  .embedded .meta { top: 58px; right: clamp(16px, 3vw, 40px); }   /* clear the gallery's top bar */
+  .meta button { font: inherit; color: inherit; background: none; border: 1px solid rgba(242,166,58,.25); padding: 5px 8px; cursor: pointer; }
+  .meta button:hover { color: var(--amber); border-color: var(--amber); }
+
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    body { grid-template-columns: 1fr; grid-template-rows: 52% 48%; align-items: start; }
+    .room { height: 100%; }
+    .placard { padding: 0 24px; margin: 0 auto; }
+    .value { margin-top: 8px; }
+    .hint { bottom: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drift { animation: none; transform: rotateX(-16deg) rotateY(22deg); }
+    .die { transition-duration: .35s; }
+  }
+</style>
+</head>
+<body>
+
+<div class="room" id="room">
+  <div class="drift">
+    <div class="die" id="die" role="button" tabindex="0" aria-label="Roll the amber die">
+      <svg class="inclusion" viewBox="0 0 100 100" aria-hidden="true">
+        <!-- a small insect, frozen mid-flight -->
+        <g fill="none" stroke="#3a1400" stroke-width="2.2" stroke-linecap="round">
+          <ellipse cx="50" cy="52" rx="7" ry="16" fill="#4a1a00"/>
+          <circle cx="50" cy="32" r="5.5" fill="#4a1a00"/>
+          <path d="M44 46 L28 38 M44 54 L26 56 M45 62 L30 74 M56 46 L72 38 M56 54 L74 56 M55 62 L70 74"/>
+          <path d="M47 28 Q40 14 34 12 M53 28 Q60 14 66 12"/>
+        </g>
+        <g fill="rgba(255,236,190,.35)" stroke="rgba(90,30,0,.5)" stroke-width="1">
+          <ellipse cx="34" cy="48" rx="16" ry="7" transform="rotate(-24 34 48)"/>
+          <ellipse cx="66" cy="48" rx="16" ry="7" transform="rotate(24 66 48)"/>
+        </g>
+      </svg>
+      <div class="face f0"><span></span></div>
+      <div class="face f1"><span></span></div>
+      <div class="face f2"><span></span></div>
+      <div class="face f3"><span></span></div>
+      <div class="face f4"><span></span></div>
+      <div class="face f5"><span></span></div>
+    </div>
+  </div>
+  <div class="floor"></div>
+  <div class="hint" id="hint">Tap the amber to roll · Space</div>
+</div>
+
+<article class="placard" id="placard" aria-live="polite">
+  <div class="cat" id="cat"></div>
+  <div class="value" id="value"></div>
+  <p class="text" id="text"></p>
+  <div class="receipt">
+    <span>Source: <a id="src" target="_blank" rel="noopener"></a></span>
+    <span id="checked"></span>
+    <button id="share" type="button">Copy link</button>
+  </div>
+</article>
+
+<div class="meta">
+  <span id="count">0 rolls</span>
+  <button id="mute" type="button" aria-pressed="false">Sound on</button>
+</div>
+
+<script src="facts.js"></script>
+<script>
+if (window.top !== window.self) document.documentElement.classList.add('embedded');
+(() => {
+  const CATS = window.CATEGORIES, FACTS = window.FACTS;
+  const $ = id => document.getElementById(id);
+  const die = $('die'), room = $('room'), placard = $('placard');
+
+  // Face i of the die carries category i. Rotation that brings face i to the front:
+  const FACE_ROT = [[0, 0], [0, -90], [0, -180], [0, 90], [-90, 0], [90, 0]];
+  document.querySelectorAll('.face span').forEach((s, i) => (s.textContent = CATS[i].label));
+
+  // ── Picking: weighted category, then a shuffle bag inside it ──
+  const recent = [];                       // last few categories rolled
+  const bags = {};
+  function pickCategory() {
+    const weights = CATS.map((c, i) => {
+      if (recent[recent.length - 1] === i) return 0;         // never twice in a row
+      const seen = recent.filter(r => r === i).length;
+      return 1 / (1 + 2.5 * seen);                           // fade out recent ones
+    });
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < weights.length; i++) if ((r -= weights[i]) <= 0) return i;
+    return 0;
+  }
+  function pickFact(ci) {
+    const key = CATS[ci].key;
+    if (!bags[key] || !bags[key].length) {
+      bags[key] = FACTS.filter(f => f.cat === key).sort(() => Math.random() - 0.5);
+    }
+    return bags[key].pop();
+  }
+
+  // ── Sound: a soft wooden clack, synthesised (no audio files) ──
+  let audio, muted = localStorage.getItem('aig-muted') === '1';
+  function clack(when = 0, gain = 0.5) {
+    if (muted) return;
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();         // browsers unlock audio on first tap
+    const t = audio.currentTime + when;
+    const len = 0.09, buf = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+    const noise = audio.createBufferSource(); noise.buffer = buf;
+    const bp = audio.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100 + Math.random() * 300; bp.Q.value = 3;
+    const body = audio.createOscillator(); body.frequency.setValueAtTime(190, t); body.frequency.exponentialRampToValueAtTime(90, t + 0.08);
+    const g = audio.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    const gb = audio.createGain(); gb.gain.setValueAtTime(gain * 0.5, t); gb.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    noise.connect(bp).connect(g).connect(audio.destination);
+    body.connect(gb).connect(audio.destination);
+    noise.start(t); body.start(t); body.stop(t + 0.12);
+  }
+  function setMute(m) {
+    muted = m; localStorage.setItem('aig-muted', m ? '1' : '0');
+    $('mute').textContent = m ? 'Sound off' : 'Sound on';
+    $('mute').setAttribute('aria-pressed', String(m));
+  }
+  $('mute').addEventListener('click', () => setMute(!muted));
+  setMute(muted);
+
+  // ── Counter (this visitor). A global count would need a tiny backend. ──
+  let rolls = +localStorage.getItem('aig-rolls') || 0;
+  const showCount = () => ($('count').textContent = `${rolls} ${rolls === 1 ? 'roll' : 'rolls'}`);
+  showCount();
+
+  // ── Rolling ──
+  let rx = 0, ry = 0, busy = false;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function turnTo(ci, spins) {
+    const [fx, fy] = FACE_ROT[ci];
+    const base = a => a - (((a % 360) + 360) % 360);          // floor to a multiple of 360
+    rx = base(rx) + 360 * spins.x + fx;
+    ry = base(ry) + 360 * spins.y + fy;
+    die.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  }
+
+  function present(fact) {
+    const c = CATS.find(c => c.key === fact.cat);
+    $('cat').innerHTML = `${c.label}<small>${c.en}</small>`;
+    $('value').textContent = fact.value;
+    $('text').textContent = fact.text;
+    $('src').textContent = fact.source;
+    $('src').href = fact.url;
+    $('checked').textContent = `Checked ${fact.checked}`;
+    placard.classList.add('show');
+    history.replaceState(null, '', `#fact-${fact.id}`);
+  }
+
+  function roll(forced, auto = false) {
+    if (busy) return;
+    busy = true;
+    const ci = forced ? CATS.findIndex(c => c.key === forced.cat) : pickCategory();
+    const fact = forced || pickFact(ci);
+    recent.push(ci); if (recent.length > 3) recent.shift();
+
+    placard.classList.remove('show');
+    room.classList.add('rolling');
+    turnTo(ci, reduce ? { x: 0, y: 1 } : { x: 2 + (Math.random() * 2 | 0), y: 1 + (Math.random() * 2 | 0) });
+    if (!auto) clack(0, 0.25);
+
+    const done = () => {
+      die.removeEventListener('transitionend', done);
+      if (!auto) { clack(0, 0.55); clack(0.11, 0.18); }                       // land, small bounce
+      room.classList.remove('rolling');
+      present(fact);
+      if (!auto) { room.classList.add('played'); rolls++; localStorage.setItem('aig-rolls', rolls); showCount(); }
+      busy = false;
+    };
+    die.addEventListener('transitionend', done);
+  }
+
+  die.addEventListener('click', () => roll());
+  addEventListener('keydown', e => {
+    if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); roll(); }
+  });
+
+  $('share').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; }
+    catch { $('share').textContent = location.hash; }
+    setTimeout(() => ($('share').textContent = 'Copy link'), 1800);
+  });
+
+  // A shared link (#fact-12) lands on that fact; otherwise roll once on arrival.
+  const m = location.hash.match(/^#fact-(\d+)$/);
+  const shared = m && FACTS.find(f => f.id === +m[1]);
+  setTimeout(() => roll(shared || undefined, true), 500);   // arrival roll is not counted
+})();
+</script>
+</body>
+</html>
