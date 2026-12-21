@@ -5,6 +5,11 @@
   with the number-to-sentence step kept deterministic (no LLM phrasing).
 
   Category keys match the six faces of the die.
+
+  License: this fact list is shared under CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/), because some facts are adapted
+  from share-alike sources (Wikipedia; meteo.lt API data later). Sentences are our own
+  words; every fact keeps its source name, link and check date.
 */
 window.CATEGORIES = [
   { key: 'kainos',      label: 'Kainos',      en: 'Prices' },

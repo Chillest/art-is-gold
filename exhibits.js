@@ -14,9 +14,9 @@ window.ART_EXHIBITS = [
     title: 'Gintarinis kauliukas',
     subtitle: 'The Amber Die',
     statement:
-      'Baltic gold, rolled like a die. Each throw turns up one true thing about Lithuania, ' +
-      'from wages to weather records, with its source written underneath.',
-    materials: 'HTML, CSS 3D, Web Audio · 30 hand-checked facts from OSP, meteo.lt, LRT, Wikipedia',
-    interaction: 'Tap the amber to roll. Each fact has its own link.',
+      'A die of Baltic gold with a lamp inside. Throw it across the walnut table: whichever face lands on top ' +
+      'decides, and one true thing about Lithuania appears, with its source written underneath.',
+    materials: 'three.js (physical amber, bloom), cannon-es physics, Web Audio · 30 hand-checked facts',
+    interaction: 'Flick or tap to throw; shake your phone. Every fact you roll becomes a bead.',
   },
 ];
