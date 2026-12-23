@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pilnos akys aukso · illustrated looks</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #6f0d18; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  nav { position: fixed; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; gap: 10px; }
+  nav a { font: 13px ui-monospace, Consolas, monospace; color: #f3e6c4; text-decoration: none; padding: 10px 14px; background: rgba(10,6,6,.55); }
+  nav a.on { color: #120c08; background: #e9c36a; }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Painted portrait of a calm young woman, liquid gold running from her eyes in long thin drips."></canvas>
+<nav id="nav"></nav>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }
+</script>
+<script type="module">
+/*
+  Illustrated looks for No. 001: ?c=1 to ?c=3.
+  The figure is only a drawing mannequin. It is never lit or shown: it says where skin, hair
+  and gold are, and three passes then paint it flat, soften it with a brush and ink it.
+*/
+import * as THREE from 'three';
+const q = new URLSearchParams(location.search), C = Math.max(1, Math.min(3, +q.get('c') || 1));
+const NAMES = ['Crimson', 'Celadon', 'Ember'];
+const nav = document.getElementById('nav');
+if (q.has('bare')) nav.remove(); else nav.innerHTML = NAMES.map((n, i) => `<a href="?c=${i + 1}" class="${i + 1 === C ? 'on' : ''}">${i + 1} ${n}</a>`).join('');
+
+const hex = h => new THREE.Color().setStyle(h, THREE.LinearSRGBColorSpace);        // paint is mixed in screen colours
+// skin: shadow, mid, light, highlight. gold: ink, deep, body, light.
+const L = [
+  { bg: ['#7d0f1c', '#650915'], skin: ['#0f0a0a', '#2a1c1a', '#573c33', '#9a7560'], lip: '#6b1f22', hair: ['#080608', '#2b2024'], suit: ['#0a090b', '#1a181c'], ink: '#080506',
+    gold: ['#3a1d07', '#a8681a', '#e2b04c', '#f8e3a1'], wall: ['#2a0509', '#4d0a12', '#e2b04c', '#f6dfa6', '#b3202b'], eye: 1, chip: .34, drips: 1, yaw: -.86, pitch: -.17, roll: -.03, at: [.02, -.13], h: 2.42, light: [-.80, .18, .56], loose: 1 },
+  { bg: ['#a9c6bd', '#95b5ad'], skin: ['#8d5a4c', '#cf9883', '#efcab4', '#fdeee0'], lip: '#b01f2a', hair: ['#1b100e', '#5a3527'], suit: ['#e9e2d4', '#fbf6ea'], ink: '#2a1614',
+    gold: ['#5a3208', '#b9771c', '#e6b550', '#fdf0bd'], wall: ['#1d4440', '#2c5f58', '#e6b550', '#f7efd8', '#b01f2a'], eye: 2, chip: .30, drips: .9, yaw: -.86, pitch: -.17, roll: -.03, at: [.02, -.13], h: 2.42, light: [-.80, .18, .56], loose: 1 },
+  { bg: ['#0b0a0d', '#15111a'], skin: ['#0b0809', '#2b1c1c', '#69483c', '#c08a66'], lip: '#97201f', hair: ['#050506', '#241c20'], suit: ['#070708', '#161418'], ink: '#030203',
+    gold: ['#241004', '#a35a14', '#e6a93c', '#ffe9a6'], wall: ['#0e0708', '#1c0c0c', '#d8431c', '#ffcf7a', '#8f1a12'], eye: 2, chip: .72, drips: 1.1, yaw: -.86, pitch: -.17, roll: -.03, at: [.02, -.13], h: 2.42, light: [-.80, .18, .56], loose: 1 },
+][C - 1];
+
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('bare') });
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = true;
+const cam = new THREE.PerspectiveCamera(13, 1, 1, 60), scene = new THREE.Scene(), her = new THREE.Group(); scene.add(her);
+const uT = { value: 0 }, uGrow = { value: 0 }, uVan = { value: new THREE.Vector3() }, uRes = { value: new THREE.Vector2() };
+
+const NOISE = /* glsl */`
+  float h13(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+  float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),
+               mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z); }
+  float fbm(vec3 p){ return vn(p)*.5 + vn(p*2.03+7.1)*.25 + vn(p*4.1+3.7)*.125 + vn(p*8.2+1.3)*.0625; }`;
+
+// ── Pass 1: the mannequin writes notes, not colours ───────────────────
+// g0: view normal, depth · g1: what it is (1 skin 2 hair 3 suit 4 eye), how deep in gold, occlusion, strand · g2: where on her
+const OUT = `layout(location=0) out vec4 g0; layout(location=1) out vec4 g1; layout(location=2) out vec4 g2;`;
+const bodyMat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { uT, uGrow, uClosed: { value: L.closed || 0 }, uLook: { value: C } },
+  vertexShader: `in vec4 aux, aux2; out vec3 vN, vP; out vec4 vA, vM; out float vD;
+    void main(){ vN = normalMatrix * normal; vP = position; vA = aux; vM = aux2; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `in vec3 vN, vP; in vec4 vA, vM; in float vD; ${OUT} uniform float uT, uGrow, uClosed; uniform int uLook; ${NOISE}
+    void main(){
+      vec2 e = vec2(abs(vP.x), vP.y); float wet = smoothstep(.45, .55, vA.z);
+      float jag = (vn(vec3(atan(vP.x + .05, .9) * 70., vP.y * 3., 1.)) - .5) * .035;
+      float crown = vP.y - (.60 - .30 * vP.x * vP.x - .55 * max(abs(vP.x) - .40, 0.)) + jag;
+      float id = vM.x > .5 || (crown > 0. && vM.y < .5 && vP.z > .0) ? 2. : vM.y > .5 ? 3. : wet > .5 ? 4. : 1.;
+      // Gold: rivers that found their own way down, and a thick spill around the eyes
+      float s = vP.x > 0. ? 1. : -1.; float w = fbm(vP * 3.1 + s * 2.), w2 = vn(vP * 13.);
+      float river = (.084 + uGrow * .05 - vA.y) * 9. + (w - .47) * .20 + (w2 - .5) * .09;
+      vec2 d = e - vec2(.285, -.10 - .05 * s); d.x *= d.x > 0. ? 1.15 : 1.5; d.y *= d.y > 0. ? 1.05 : .78;
+      river -= smoothstep(.47, .54, e.x) * 5. + smoothstep(.05, .12, vP.y) * 5.;
+      float spill = (.285 + uGrow * .12 - length(d)) * 3.2 + (w - .47) * 1.5 + (w2 - .5) * .13;
+      ${C === 9 ? `spill = max(spill, (.16 - length((vP.xy - vec2(.02, .13)) * vec2(1., .62))) * 3. + (w - .47) * 1.4 + (w2 - .5) * .12);` : ''}
+      ${C === 9 ? `spill = max(spill, vP.x * 2.2 + .12 - max(vP.y - .1, 0.) * 1.1 + (w - .47) * 1.9 + (w2 - .5) * .15);` : ''}
+      spill -= step(vP.z, .12) * 9. + smoothstep(.05, .14, vP.y) * 1.6; 
+      float gold = max(river, spill);
+      float lid = length((e - vec2(.27, .045)) * vec2(1., 1.9)); gold -= smoothstep(.185, .135, lid) * (uClosed > .5 ? smoothstep(-.03, .01, vP.y) * 3. : 3.);   // the eyes stay open
+      if (id > 3.5) gold = (-(e.y - .03) - .030 + (w2 - .5) * .02) * 14.;
+      if (id > 1.5 && id < 3.5) gold = river - .15;
+      g0 = vec4(normalize(vN), vD); g1 = vec4(id, gold, vA.x, 0.); g2 = vec4(vP, 1.); }` });
+const hairMat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { uT },
+  vertexShader: `in vec3 tan3; in vec3 info; out vec3 vP, vT; out vec3 vI; out float vD; uniform float uT;
+    void main(){ vec3 p = position; p += vec3(sin(uT * .7 + p.y * 3. + info.y * 6.), 0., cos(uT * .6 + p.y * 2.5 + info.y * 6.)) * .012 * info.x * info.x;
+      vec4 mv = modelViewMatrix * vec4(p, 1.); vec3 t = normalize(normalMatrix * tan3); vec2 n = normalize(vec2(-t.y, t.x) + 1e-5);
+      mv.xy += n * info.z; vP = p; vT = t; vI = vec3(info.xy, sign(info.z)); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `in vec3 vP, vT, vI; in float vD; ${OUT}
+    void main(){ g0 = vec4(normalize(vT), vD); g1 = vec4(2.5, -9., 1., vI.y); g2 = vec4(vP, 1.); }` });
+
+async function load() {
+  const res = await fetch('her.bin.gz'); if (!res.ok) throw new Error(res.status);
+  let b = await res.arrayBuffer(); const sig = new Uint8Array(b, 0, 2);
+  if (sig[0] === 0x1f && sig[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const dv = new DataView(b), V = dv.getUint32(0, true), N = dv.getUint32(4, true), m = Array.from({ length: 6 }, (_, i) => dv.getFloat32(8 + i * 4, true));
+  let o = 32; const p16 = new Uint16Array(b, o, V * 3); o += Math.ceil(V * 6 / 4) * 4;
+  const nor = new Int8Array(b, o, V * 4); o += V * 4; const aux = new Uint8Array(b, o, V * 4); o += V * 4; const aux2 = new Uint8Array(b, o, V * 4); o += V * 4;
+  const di = new Int32Array(b, o, N), index = new Uint32Array(N); for (let i = 0, s = 0; i < N; i++) index[i] = s += di[i];
+  const pos = new Float32Array(V * 3); for (let i = 0; i < V * 3; i++) { const a = i % 3; pos[i] = m[a] + p16[i] / 65535 * (m[a + 3] - m[a]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
+  g.setAttribute('aux', new THREE.BufferAttribute(aux, 4, true)); g.setAttribute('aux2', new THREE.BufferAttribute(aux2, 4, true)); g.setIndex(new THREE.BufferAttribute(index, 1));
+  return { g, pos, nor, aux2, V };
+}
+
+// ── Hair: every lock is one stroke, rooted in the scalp ───────────────
+function growHair({ pos, nor, aux2, V }) {
+  let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const roots = []; for (let i = 0; i < V; i++) { const y = pos[i * 3 + 1], z = pos[i * 3 + 2], x = Math.abs(pos[i * 3]); if ((aux2[i * 4] > 225 || (z > 0 && y > .615 - .30 * x * x)) && y > -.30 && z > -1.0) roots.push(i); }
+  const P = [], T = [], I = [], X = [], S = 30, n = 6200;
+  for (let k = 0; k < n; k++) {
+    const r = roots[(R() * roots.length) | 0]; let x = pos[r * 3], y = pos[r * 3 + 1], z = pos[r * 3 + 2];
+    const part = -.10 - .10 * z, side = x > part ? 1 : -1, id = R(), lock = Math.floor(id * 46), ph = lock * 2.399, stray = z < .1 && R() < .02;
+    const ln = (y > .3 ? 2.5 : 2.0) + .5 * R(); let dx = side * (.8 + .2 * R()), dy = .10, dz = z > .2 ? -.25 : -.35;
+    const w = .0045 + .011 * R() * R(), base = P.length / 3, pts = [], jx = (R() - .5) * .10, jz = (R() - .5) * .10;
+    for (let s = 0; s <= S; s++) {
+      pts.push([x, y, z]); const t = s / S, h = ln / S; dy -= .20;
+      const a = y * 5.2 + ph * .35, amp = .05 + .13 * t; dx += Math.sin(a) * amp + jx * .5; dz += Math.cos(a * .9 + 1.) * amp + jz * .5;
+      if (stray) { dx += Math.sin(t * 9 + ph) * .22; dz += Math.cos(t * 8 + ph) * .22; }
+      if (y < -.1) dx -= Math.sign(x) * Math.max(0, Math.abs(x) - .78) * .9;
+      const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l; x += dx * h; y += dy * h; z += dz * h;
+      const ex = x / .77, ey = (y - .40) / .87, ez = (z + .13) / .98, q = Math.hypot(ex, ey, ez), lim = 1 + .09 * id;       // over the skull
+      if (q < lim && y > -.1) { x = ex / q * lim * .77; y = ey / q * lim * .87 + .40; z = ez / q * lim * .98 - .13; }
+      if (y < .62) { const zl = .16 - .10 * id + Math.max(0, y) * .60; if (z > zl) { z += (zl - z) * .6; if (dz > 0) dz = -.1; } }                  // off the face
+      if (y < .1 && y > -.95) { const m = .56 + .22 * id; if (Math.abs(x) < m && z > -.75) x += (side * m - x) * .3; }             // around the neck
+    }
+    for (let s = 0; s <= S; s++) { const a = pts[Math.max(0, s - 1)], b = pts[Math.min(S, s + 1)], t = s / S, ww = w * Math.min(1, t * 6 + .3) * Math.pow(1 - t, .5) + .0006;
+      for (const e of [-1, 1]) { P.push(...pts[s]); T.push(b[0] - a[0], b[1] - a[1], b[2] - a[2]); I.push(t, id, e * ww); }
+      if (s < S) { const i = base + s * 2; X.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); } }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('tan3', new THREE.Float32BufferAttribute(T, 3)); g.setAttribute('info', new THREE.Float32BufferAttribute(I, 3)); g.setIndex(X);
+  const m = new THREE.Mesh(g, hairMat); m.frustumCulled = false; return m;
+}
+
+// ── Screen passes ─────────────────────────────────────────────────────
+const RT = (count, type) => new THREE.WebGLRenderTarget(4, 4, { count, type, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: count > 1 });
+const gb = RT(3, THREE.HalfFloatType), painted = RT(1, THREE.HalfFloatType), brushed = RT(1, THREE.HalfFloatType);
+for (const r of [painted, brushed]) r.texture.minFilter = r.texture.magFilter = THREE.LinearFilter;
+const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(); qs.add(quad);
+const pass = (u, f) => new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`, fragmentShader: `varying vec2 vUv; ${f}` });
+const pal = (n, a) => a.map((c, i) => `const vec3 ${n}${i} = vec3(${hex(c).toArray().map(v => v.toFixed(4)).join(',')});`).join('\n');
+const PAL = [pal('BG', L.bg), pal('SK', L.skin), pal('HR', L.hair), pal('ST', L.suit), pal('GO', L.gold), pal('LIP', [L.lip]), pal('W', L.wall), pal('INK', [L.ink])].join('\n');
+
+const CIRCUIT = /* glsl */`
+  float seg(vec2 p, vec2 b){ return length(p - b * clamp(dot(p, b) / dot(b, b), 0., 1.)); }
+  float board(vec2 p, float w){ vec2 c = floor(p), f = fract(p) - .5; float d = 9.;
+    float r = step(.44, h13(vec3(c, 1.))), l = step(.44, h13(vec3(c - vec2(1,0), 1.))), u = step(.50, h13(vec3(c, 2.))), b = step(.50, h13(vec3(c - vec2(0,1), 2.)));
+    if (r > .5) d = min(d, seg(f, vec2(.5,0))); if (l > .5) d = min(d, seg(f, vec2(-.5,0))); if (u > .5) d = min(d, seg(f, vec2(0,.5))); if (b > .5) d = min(d, seg(f, vec2(0,-.5)));
+    float n = r + l + u + b, t = smoothstep(.075 + w, .075 - w * .4, d); float R = length(f);
+    if (n < 1.5 || h13(vec3(c, 7.)) > .86) t = max(t * step(.17, R), smoothstep(.23 + w, .23 - w, R) - smoothstep(.11 + w, .11 - w, R)); return t; }
+  float chip(vec2 p, float w){ vec2 c = floor(p), f = abs(fract(p) - .5); if (h13(vec3(c, 11.)) < .72) return -1.;
+    vec2 s = vec2(.27, .23); float o = max(f.x - s.x, f.y - s.y); if (o > .11) return -1.;
+    float fr = smoothstep(.020 + w, .010, abs(o)), pins = step(.5, fract((f.x - s.x > f.y - s.y ? p.y : p.x) * 20.)) * step(.02, o); return max(fr, pins); }`;
+
+// Pass 2: flat paint
+const paint = pass({ g0: { value: gb.textures[0] }, g1: { value: gb.textures[1] }, g2: { value: gb.textures[2] }, uT, uRes, uVan, uL: { value: new THREE.Vector3(...L.light).normalize() }, uAsp: { value: 1 } }, `
+  uniform sampler2D g0, g1, g2; uniform float uT, uAsp; uniform vec2 uRes; uniform vec3 uL, uVan; ${NOISE} ${CIRCUIT} ${PAL}
+  vec3 ramp(vec3 a, vec3 b, vec3 c, vec3 d, float t, float s){ return mix(mix(mix(a, b, smoothstep(.26 - s, .26 + s, t)), c, smoothstep(.52 - s, .52 + s, t)), d, smoothstep(.82 - s, .82 + s, t)); }
+  void main(){
+    vec2 sp = vec2(vUv.x * uAsp, vUv.y);
+    // a hand is never exact: every edge is looked up slightly off
+    vec2 wob = (vec2(vn(vec3(sp * 60., 1.)), vn(vec3(sp * 60., 2.))) - .5) * .0035; vec2 uv = vUv + wob * vec2(1. / uAsp, 1.);
+    vec4 a = texture2D(g0, uv), b = texture2D(g1, uv), c = texture2D(g2, uv);
+    float stroke = fbm(vec3(sp * vec2(9., 5.), 3.)), dab = vn(vec3(sp * vec2(70., 26.), 5.)) - .5;
+    vec3 col = mix(BG0, BG1, smoothstep(.30, .62, stroke + (vUv.y - .5) * -.25));
+    // The wall of screens: flat paint on a plane that runs away towards her
+    { float k = uVan.x - sp.x; if (k > .02) { float U = uVan.z / k, V = (sp.y - uVan.y) / k * uVan.z; vec2 w = vec2(U * 1.55, V * 2.1 + .5); vec2 id = floor(w), f = fract(w); float fr = .045, near = smoothstep(9., 2., U);
+        vec2 q = (f - fr) / (1. - 2. * fr); float inn = step(0., q.x) * step(q.x, 1.) * step(0., q.y) * step(q.y, 1.); float hh = h13(vec3(id, 21.)), kind = floor(hh * 5.); float aa = fwidth(w.y) * 1.2;
+        vec3 pc = mix(W0, W1, smoothstep(.2, .8, q.y + dab * .5)); float tk = floor(uT * .5);
+        if (kind < 1.) { float n = 13., b = floor(q.x * n), hgt = .12 + .72 * pow(vn(vec3(b * .7, id.x * 9. + id.y, uT * .15)), 1.3); float on = step(.08, q.y) * step(q.y, .08 + hgt) * step(.18, fract(q.x * n)); pc = mix(pc, mix(W2, W3, step(.6 * hgt, q.y - .08)), on * step(q.x, .97)); }
+        else if (kind < 2.) { float y1 = .25 + .4 * fbm(vec3(q.x * 4. + uT * .1, id.x, id.y)), y2 = .15 + .35 * fbm(vec3(q.x * 5. - uT * .08, id.y, 4.)); pc = mix(pc, W4, step(q.y, y1)); pc = mix(pc, W2, step(q.y, y2)); pc = mix(pc, W3, smoothstep(.022, .012, abs(q.y - y1))); }
+        else if (kind < 3.) { vec2 g = q * vec2(26., 13.); vec2 c = floor(g); float on = step(c.x, 4. + 20. * h13(vec3(c.y, id))) * step(h13(vec3(floor(c.x / 4.), c.y, 3. + tk * step(.9, h13(vec3(c.y, id.x, 1.))))), .75) * step(1., c.x) * step(1., c.y) * step(c.y, 11.); vec2 h = fract(g); float gl = step(.42, h13(vec3(floor(g * vec2(3., 4.)), id.x + id.y * 7.))) * step(.12, h.x) * step(.25, h.y); pc = mix(pc, mix(W2, W3, step(.7, h13(vec3(c.y, 5., id.x)))), on * gl); }
+        else if (kind < 4.) { vec2 c = q - .5; c.x *= 1.35; float rr = length(c), an = atan(c.y, c.x) / 6.283 + .5; pc = mix(pc, mix(W4, mix(W2, W3, step(.66, an)), step(.31 + .1 * sin(uT * .2), an)), smoothstep(.36, .35, rr) * smoothstep(.17, .18, rr)); }
+        else { float a = fwidth(q.y); float ch = chip(q * vec2(3., 2.) + id, a * 2.); float tr = ch >= 0. ? ch : board(q * vec2(15., 10.), a * 10.); pc = mix(W0 * .6, W2, tr); pc = mix(pc, W3, tr * step(.55, vn(vec3(q * 4., uT * .5)))); }
+        // overheating: the picture gives way to the board behind it
+        float a2 = fwidth(q.y); float hot = smoothstep(.0, .02, fbm(vec3(w * 1.3, uT * .04)) + (h13(vec3(floor(w * vec2(9., 14.)), 2.)) - .5) * .09 - .60); if (hot > 0.) { float ch = chip(q * vec2(3.4, 2.4) + id + .3, a2 * 2.4); pc = mix(pc, mix(W0 * .5, W3, ch >= 0. ? ch : board(q * vec2(17., 12.), a2 * 12.)), hot); }
+        // and it melts: gold sags out of the upper part of each panel
+        float col1 = floor(q.x * 30.), sag = pow(vn(vec3(q.x * 9., id.x * 5. + id.y, 1.)), 2.4) * (hh > .45 ? 1.25 : .0) + .02 * (hh > .45 ? 1. : 0.); float gy = 1. - q.y; float mk = fbm(vec3(q * vec2(9., 3.) + id * 3., uT * .06)); vec3 mg = mk > .53 ? GO3 : mk > .40 ? GO2 : GO1; mg = mix(mg, GO0, smoothstep(.10, .05, abs(fract(mk * 11.) - .5))); float md = sag - gy; pc = mix(pc, GO0, smoothstep(-.022, -.010, md)); pc = mix(pc, mg, smoothstep(-.004, .006, md));
+        vec3 frame = mix(W3, W2, .35 + dab * .4); vec3 wc = mix(frame, pc, inn); wc = mix(wc, INK0, (1. - inn) * smoothstep(.012, .004, min(min(abs(q.x), abs(1. - q.x)) , min(abs(q.y), abs(1. - q.y)))) ); wc *= mix(.42, 1.06, near); col = mix(wc, col, smoothstep(5., 13., U)); } }
+    float al = 0.;
+    if (b.x > .5) {
+      vec3 n = normalize(a.xyz); float id = b.x, ao = b.z; vec3 P = c.xyz; vec2 e = vec2(abs(P.x), P.y); al = 1.;
+      float lam = dot(n, uL) * .5 + .5; float t = lam * mix(.55, 1., smoothstep(.15, .85, ao)) + dab * .06 + (stroke - .47) * .05;
+      if (id < 1.5) {
+        t = (t - .34) * 1.55; col = ramp(SK0, SK1, SK2, SK3, t, .060);
+        ${C === 2 ? `col = mix(col, vec3(.90,.52,.44), .38 * exp(-dot((e - vec2(.37,-.19)) * vec2(4.6,6.5), (e - vec2(.37,-.19)) * vec2(4.6,6.5))) * step(.2, P.z));` : ''}
+        ${C === 1 || C === 3 ? `col = mix(col, vec3(.52,.10,.09), smoothstep(.62, .95, 1. - n.z) * smoothstep(.1, .6, n.x) * .6);` : ''}
+        float ly = P.y + .512, lip = smoothstep(1.05, .85, length(vec2(e.x / .205, ly / (ly > 0. ? .070 : .088) / (1. - .35 * min(e.x / .205, 1.))))) * step(.5, P.z);
+        vec3 lc = LIP0 * (.55 + .75 * smoothstep(.30, .75, lam + dab * .12)) + vec3(.22) * smoothstep(.80, .86, lam) * step(ly, 0.); col = mix(col, lc, lip);
+        col = mix(col, INK0, lip * smoothstep(.013, .004, abs(ly + .002 + .012 * cos(e.x * 26.) * step(e.x, .12))) * .9);
+        // eyes
+        float u = (e.x - .27) / .155, v = e.y - .03 - (e.x - .27) * .13;
+        float bw = .020 * smoothstep(.48, .28, e.x) + .004, by = .205 + .055 * sin((e.x - .09) * 5.2) - .03 * smoothstep(.3, .46, e.x);
+        float brow = smoothstep(bw, bw * .5, abs(e.y - by) + (vn(vec3(P.x * 150. + P.y * 90., P.y * 24., 1.)) - .5) * .012) * smoothstep(.09, .13, e.x) * smoothstep(.49, .45, e.x) * step(.3, P.z); col = mix(col, ${C === 2 ? 'HR0' : 'INK0'}, brow * .92);
+        ${L.closed ? `float ll = v + .045 * (1. - u * u); float th = .015 * (1.15 - u * u) + .002 + .005 * smoothstep(.2, 1., u); float lash = smoothstep(th, th * .5, abs(ll)) * step(abs(u), 1.12);
+          col = mix(col, INK0, lash * step(.3, P.z));` : `float top = v - .066 * (1. - u * u); float th = .017 * (1.15 - u * u * .4); col = mix(col, INK0, smoothstep(th, th * .55, abs(top - .006)) * step(abs(u), 1.10) * step(.3, P.z));
+          col = mix(col, SK0, .55 * smoothstep(.010, .003, abs(v - .066 * (1. - u * u) - .040)) * step(abs(u), 1.));`}
+      } else if (id < 2.75) {
+        float shine = id > 2.25 ? pow(1. - abs(dot(n, normalize(uL + vec3(0., -.2, .6)))), 5.) : pow(max(lam, 0.), 3.) * vn(vec3(atan(P.x, P.y - .1) * 50., P.z * 1.4, 2.));
+        float lk = h13(vec3(floor(b.w * 46.), 3., 1.)), s1 = h13(vec3(floor(b.w * 5000.), 1., 1.)); float side = smoothstep(.45, -.55, P.x * .3 + P.z * -1.1 + .2); float th = id > 2.25 ? .80 - lk * .45 - s1 * .16 : .42; col = mix(HR0, HR1, smoothstep(th, th + .12, shine) * (id > 2.25 ? .35 + .65 * lk : 1.)); if (id > 2.25) { col = mix(col, W2 * .75, smoothstep(.86, .93, s1) * smoothstep(.45, .8, shine) * .55); }
+      } else if (id < 3.5) { col = mix(ST0, ST1, smoothstep(.62, .70, t)); float sw = abs(fract(P.y * 3.2 + e.x * 1.1) - .5); col = mix(col, INK0, smoothstep(.02, .008, sw) * .8);
+      } else {
+        vec2 ec = e - vec2(.27, .03); float r = length(ec * vec2(1., 1.05));
+        ${L.eye === 2 ? `vec2 gz = vec2(P.x - sign(P.x) * .27 + .016, P.y - .048); float R = length(gz); vec3 white = mix(SK3, vec3(1.), .35) * mix(1., .55, smoothstep(.02, .075, ec.y)); col = white;
+          vec3 ir = mix(vec3(1.,.80,.30), vec3(.80,.36,.04), smoothstep(.024, .066, R + (vn(vec3(atan(gz.y, gz.x) * 9., 1., 1.)) - .5) * .022)); vec2 wp = gz * vec2(75., 60.); ir = mix(ir, W3, step(.25, fract(wp.x)) * step(.3, fract(wp.y)) * step(gz.x, .0) * step(R, .058) * .75);
+          col = mix(col, ir, smoothstep(.071, .067, R)); col = mix(col, INK0, smoothstep(.009, .004, abs(R - .069))); col = mix(col, INK0, smoothstep(.026, .022, R)); col = mix(col, vec3(1.), smoothstep(.013, .010, length(gz - vec2(-.028, .026))));`
+        : `float g = length(ec - vec2(0., .005)) + (vn(vec3(atan(ec.y, ec.x) * 6., 1., uT * .4)) - .5) * .018; col = mix(vec3(1.,.93,.62), vec3(1.,.66,.14), smoothstep(.010, .050, g)); col = mix(col, vec3(.80,.26,.03), smoothstep(.050, .090, g)); col = mix(col, vec3(.20,.04,.01), smoothstep(.085, .135, g));`}
+      }
+      // Gold: plates of flat colour, divided by ink
+      float gd = b.y; float edge = smoothstep(-.03, .03, gd);
+      if (edge > 0.) {
+        vec3 F = P * vec3(.80, .52, .80) + vec3(0., uT * .010, 0.);
+        vec3 wp = vec3(fbm(F * 2.6), fbm(F * 2.6 + 5.2), fbm(F * 2.6 + 9.7)) - .47; float m = fbm(F * 2.1 + wp * 2.6);
+        float hgt = m * 1.05 + (lam - .5) * .42 + clamp(gd, 0., .5) * .22 + dab * .05;
+        vec3 g = ramp(GO0, GO1, GO2, GO3, (hgt - .24) * 1.55, .022);
+        float k = m * 10., id2 = abs(fract(k) - .5), fw = fwidth(k) + .001; float lw = 1.1 + 2.6 * vn(P * 7.);
+        float line = (1. - smoothstep(lw * .5, lw * .5 + 1.1, (.5 - id2) / fw)) * smoothstep(.02, .12, gd);
+        g = mix(g, GO0, line * .88);
+        g = mix(g, GO3, smoothstep(.16, .10, abs(gd - .17)) * smoothstep(.55, .70, lam) * .55);            // the lip of the spill catches light
+        // where it overheats, the board shows
+        vec2 bp = vec2(atan(P.x, P.z + .25) * .9, P.y); float beat = floor(uT * 6.), row = floor(bp.y * 26.), gl = step(.93, h13(vec3(row, beat, 3.))); bp.x += gl * (h13(vec3(row, beat, 8.)) - .5) * .16;
+        float z = smoothstep(.0, .035, fbm(vec3(bp * 2.3 + 4., uT * .05)) + (h13(vec3(floor(bp * vec2(11., 19.)), floor(uT * .8))) - .5) * .10 - mix(.72, .37, ${L.chip.toFixed(2)})) * smoothstep(.05, .14, gd);
+        if (z > 0.) { float w = fwidth(bp.y); float ch = chip(bp * 4.6, w * 4.6), tr = ch >= 0. ? ch : max(board(bp * 21., w * 21.), .0);
+          vec3 sub = mix(GO0 * .55, INK0, .35); vec3 cop = mix(GO2, GO3, step(.5, vn(vec3(bp * 5., uT * .6)))); if (gl > 0.) { sub = vec3(.55,.08,.05); cop = vec3(1.,.96,.84); } g = mix(g, mix(sub, cop, tr), z); }
+        col = mix(col, g, smoothstep(.0, .012, gd));
+        col = mix(col, GO0 * .6, smoothstep(.055, .02, abs(gd - .012)) * .9);
+      }
+      ${C === 1 || C === 3 ? `if (id < 1.5) { vec2 ec = e - vec2(.27, .03); col += vec3(.55,.20,.03) * exp(-dot(ec, ec) * 60.) * .55 * (1. - edge); }` : ''}
+    }
+    gl_FragColor = vec4(col, al); }`);
+
+// Pass 3: the brush. Each pixel takes the calmest neighbouring patch (Kuwahara)
+const brush = pass({ t: { value: painted.texture }, uRes }, `uniform sampler2D t; uniform vec2 uRes;
+  void main(){ vec2 px = 1. / uRes; float R = clamp(uRes.y / 300., 2., 4.); vec3 best = vec3(0.); float bv = 1e9; vec3 c0 = texture2D(t, vUv).rgb;
+    for (int s = 0; s < 8; s++) { float a = float(s) * .7854; vec2 d = vec2(cos(a), sin(a)), q = vec2(-d.y, d.x); vec3 m = vec3(0.), v = vec3(0.); float n = 0.;
+      for (int i = 0; i < 4; i++) for (int j = -1; j <= 1; j++) { vec3 c = texture2D(t, vUv + (d * float(i) * R * .5 + q * float(j) * float(i) * R * .22) * px).rgb; m += c; v += c * c; n += 1.; }
+      m /= n; v = abs(v / n - m * m); float k = v.r + v.g + v.b; if (k < bv) { bv = k; best = m; } }
+    gl_FragColor = vec4(mix(best, c0, .28), 1.); }`);
+
+// Pass 4: ink, long drips, flecks, paper
+const ND = 30, drips = Array.from({ length: ND }, () => new THREE.Vector4(-9, 0, 0, 0));
+const ink = pass({ t: { value: brushed.texture }, g0: { value: gb.textures[0] }, g1: { value: gb.textures[1] }, g2: { value: gb.textures[2] }, uT, uRes, uAsp: { value: 1 }, uD: { value: drips }, uK: { value: 1 } }, `
+  uniform sampler2D t, g0, g1, g2; uniform vec2 uRes; uniform float uT, uAsp, uK; uniform vec4 uD[${ND}]; ${NOISE} ${CIRCUIT} ${PAL}
+  void main(){ vec2 px = 1. / uRes, sp = vec2(vUv.x * uAsp, vUv.y); vec2 wob = (vec2(vn(vec3(sp * 34., 1.)), vn(vec3(sp * 34., 2.))) - .5) * .0030; vec2 uv = vUv + wob * vec2(1. / uAsp, 1.);
+    vec3 col = texture2D(t, vUv).rgb; float w = uRes.y / 900. * (.7 + 1.1 * vn(vec3(sp * 14., 7.)));
+    // contour: where depth or direction breaks
+    vec4 c = texture2D(g0, uv), m = texture2D(g1, uv); float dz = 0., dn = 0., di = 0.;
+    for (int i = 0; i < 4; i++) { vec2 o = i == 0 ? vec2(1,0) : i == 1 ? vec2(-1,0) : i == 2 ? vec2(0,1) : vec2(0,-1); vec4 a = texture2D(g0, uv + o * px * w), b = texture2D(g1, uv + o * px * w);
+      float inA = step(.5, b.x), inC = step(.5, m.x); dz = max(dz, inA * inC * (c.w - a.w)); di = max(di, abs(inA - inC) * (1. - step(2.2, b.x) * step(b.x, 2.8))); if (m.x < 2.2 && b.x < 2.2 && inA * inC > 0.) dn = max(dn, 1. - dot(a.xyz, c.xyz)); }
+    float hairy = step(2.2, m.x) * step(m.x, 2.8); float line = max(smoothstep(.05, .10, dz) * (1. - hairy), max(smoothstep(.14, .32, dn) * .75 * (1. - step(.0, m.y)), di * (1. - hairy)));
+    col = mix(col, INK0, line * .92);
+    // flecks, thrown up from below
+    for (int l = 0; l < 3; l++) { float s = l == 0 ? 16. : l == 1 ? 34. : 70.; vec2 g = sp * s + vec2(float(l) * 7.3, -uT * .05 * float(l + 1)); vec2 k = floor(g); float r = h13(vec3(k, float(l)));
+      float dens = (l == 0 ? .008 : .018) + .26 * smoothstep(.45, .0, vUv.y) * pow(vn(vec3(sp * 4., 3.)), 3.) * float(l); if (r < dens) { vec2 o = vec2(h13(vec3(k, 4.)), h13(vec3(k, 5.))) * .6 + .2; vec2 f = fract(g) - o; float rad = (.05 + .13 * h13(vec3(k, 6.))) * (1. + .5 * (vn(vec3(g * 5., 1.)) - .5));
+        float d = length(f * vec2(1., .85)); if (m.x < .5 || l == 2) { float ow = 1.6 * s / uRes.y; if (l == 0) col = mix(col, GO0, smoothstep(rad + ow * 1.6, rad + ow * .6, d)); col = mix(col, mix(GO1, GO3, step(f.x + f.y * -1., .02 * float(1 - l)) * .8 + .1), smoothstep(rad + ow * .5, rad - ow * .5, d)); } } }
+    // drips: plumb lines of gold
+    for (int i = 0; i < ${ND}; i++) { vec4 d = uD[i]; if (d.x < -5. || d.z <= 0.) continue; float y = d.y - sp.y; if (y < -.004 || y > d.z + .02) continue; float k = clamp(y / d.z, 0., 1.);
+      float wd = abs(d.w) * (.75 + .5 * exp(-y * 40.) + .18 * (vn(vec3(sp.y * 30., float(i), 1.)) - .5)); wd = mix(wd, wd * 1.55, smoothstep(.022, .0, abs(y - d.z)));
+      float dx = abs(sp.x - d.x - (vn(vec3(sp.y * 5., float(i), 4.)) - .5) * .0016); float o = y > d.z ? length(vec2(dx, y - d.z)) - wd : dx - wd; float ow = 1. / uRes.y;
+      col = mix(col, GO0 * .7, smoothstep(ow * 2., ow * .8, o)); float sh = (sp.x - d.x) / wd; vec3 g = sh < -.25 ? GO1 : sh < .35 ? GO3 : GO2; g = mix(g, GO1, step(.62, vn(vec3(sp.y * 55., float(i), 9.)))* .6); col = mix(col, g, smoothstep(ow * .4, -ow * .6, o)); }
+    // paper
+    float gr = h13(vec3(gl_FragCoord.xy, 1.)) - .5, tooth = vn(vec3(gl_FragCoord.xy * .35, 2.)) - .5; col += gr * .022 + tooth * .020; vec2 v = vUv - .5; col *= 1. - dot(v, v) * .28;
+    gl_FragColor = vec4(col, 1.); }`);
+
+// ── Drips start on her skin and fall straight down the page ───────────
+let body, anchors = [], proj = new THREE.Vector3();
+function placeDrips({ pos, nor, V }) {
+  let seed = 5; const R = () => (seed = seed * 48271 % 2147483647) / 2147483647, want = [];
+  const xs = [-.30,-.22, .15,.19,.24,.27,.31,.35,.40,.45,.29,.37,.42];
+  for (const x of xs) want.push([x, -.14 - R() * .24]);
+  for (const [x, y] of want) { let b = -1, bd = 1e9; for (let i = 0; i < V; i++) { if (pos[i * 3 + 2] < .1) continue; const d = (pos[i * 3] - x) ** 2 + (pos[i * 3 + 1] - y) ** 2; if (d < bd) { bd = d; b = i; } }
+    { const n = new THREE.Vector3(nor[b * 4], nor[b * 4 + 1], nor[b * 4 + 2]).applyEuler(new THREE.Euler(L.pitch, L.yaw, L.roll, 'YXZ')); if (n.z < 15) continue; }
+    anchors.push({ p: [pos[b * 3], pos[b * 3 + 1], pos[b * 3 + 2]], len: (.14 + .56 * Math.pow(R(), 1.3)) * L.drips, w: .0013 + .0046 * Math.pow(R(), 2.0), ph: R() }); }
+}
+const uvOf = p => { proj.set(...p).applyMatrix4(her.matrixWorld).project(cam); return [(proj.x * .5 + .5) * cam.aspect, proj.y * .5 + .5]; };
+
+let W = 1, H = 1, px = 0, py = 0, cx = 0, cy = 0, t = 0, last = 0, hold = 0, grow = 0;
+function resize() { const pr = Math.min(devicePixelRatio || 1, 1.5); W = Math.round(Math.max(innerWidth, 1) * pr); H = Math.round(Math.max(innerHeight, 1) * pr);
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false); for (const r of [gb, painted, brushed]) r.setSize(W, H); uRes.value.set(W, H); cam.aspect = W / H; paint.uniforms.uAsp.value = ink.uniforms.uAsp.value = W / H; }
+addEventListener('resize', resize); addEventListener('pointermove', e => { px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1; });
+canvas.addEventListener('pointerdown', () => hold = 1); addEventListener('pointerup', () => hold = 0);
+function step(dt) { t += dt; uT.value = t; const e = 1 - Math.exp(-2 * dt); cx += (px - cx) * e; cy += (py - cy) * e; grow = Math.max(0, Math.min(1, grow + dt * (hold ? .12 : -.04))); uGrow.value = grow;
+  her.rotation.set(L.pitch + cy * .05, L.yaw + cx * .10, L.roll, 'YXZ'); her.updateMatrixWorld();
+  const wide = cam.aspect > 1.05, need = Math.max(L.h, 1.85 / cam.aspect), d = need / 2 / Math.tan(cam.fov * Math.PI / 360); const ax = L.at[0] - (wide ? .20 : .05) * need * cam.aspect;
+  cam.position.set(ax, L.at[1], d); cam.lookAt(ax, L.at[1], 0); cam.near = d - 4; cam.far = d + 5; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const k = L.h / need; anchors.forEach((a, i) => { const [x, y] = uvOf(a.p); drips[i].set(x, y, a.len * k * (.72 + .28 * Math.sin(t * .22 + a.ph * 6.3)) * (1 + grow * .8), a.w * Math.max(k, .55)); });
+  const vx = wide ? .60 : .80; uVan.value.set(cam.aspect * vx, .47, cam.aspect * vx); }
+function draw(m, target) { quad.material = m; renderer.setRenderTarget(target); renderer.render(qs, quadCam); }
+function render() { renderer.setClearColor(0, 0); renderer.setRenderTarget(gb); renderer.clear(); renderer.render(scene, cam); draw(paint, painted); draw(brush, brushed); draw(ink, null); }
+
+const data = await load(); body = new THREE.Mesh(data.g, bodyMat); her.add(body, growHair(data)); placeDrips(data);
+resize(); step(2); render(); window.__ready = true; window.__run = s => { for (let i = 0; i < s * 30; i++) step(1 / 30); render(); };
+(function frame(now) { requestAnimationFrame(frame); if (document.hidden) { last = 0; return; } step(Math.min(last ? (now - last) / 1000 : 0, .05)); last = now; render(); })(0);
+</script>
+</body>
+</html>
