@@ -1,7 +1,7 @@
 /*
   The collection. One exhibit per month, oldest first.
   Each exhibit lives in its own root folder, named YYYY-MM-slug, so its URL is
-  artisgold.lt/2026-12-gintarinis-kauliukas/ . Never delete one: the archive is the portfolio.
+  artisgold.lt/2027-01-ritinys/ . Never delete one: the archive is the portfolio.
 
   New month: copy _template/ to a new YYYY-MM-slug/ folder, build the art, add an entry here.
   The gallery opens on the entry marked featured: true, or on the newest one if none is.
@@ -22,15 +22,16 @@ window.ART_EXHIBITS = [
     interaction: 'Press and hold (or hold space) to pour. Let go and it slows. Move to look around.',
   },
   {
-    id: '2026-12-gintarinis-kauliukas',
-    month: '2026-12',
-    no: 1,
-    title: 'Gintarinis kauliukas',
-    subtitle: 'The Amber D20',
+    id: '2027-01-ritinys',
+    month: '2027-01',
+    no: 2,
+    title: 'Ritinys',
+    subtitle: 'The Amber Disc',
     statement:
-      'A twenty-sided die poured from Baltic gold, with a lamp inside. Throw it across the walnut table: ' +
-      'the number that lands on top picks the subject, and one true thing about Lithuania appears, with its source underneath.',
+      'After ripka, or ritinis, an old Lithuanian field game in which a disc is rolled and the other side tries to stop it. ' +
+      'Here the disc is Baltic amber with a lamp inside. Roll it down the walnut lane: it slows, tips and spins down flat, ' +
+      'and the band it lies in gives one true thing about Lithuania, with its source underneath.',
     materials: 'three.js + hand-written resin shader, bloom, cannon-es physics, Web Audio · 30 hand-checked facts',
-    interaction: 'Flick or tap to throw; shake your phone. Natural 20 is a critical. Every fact becomes a bead.',
+    interaction: 'Flick up to roll; harder throws reach farther bands. Tap or shake your phone. Every fact becomes a bead.',
   },
 ];

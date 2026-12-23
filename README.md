@@ -9,7 +9,7 @@ self-contained, interactive web page. Plain static files, no framework, no build
 index.html                     gallery shell: current piece full-bleed + archive + about
 css/site.css, js/gallery.js    the shared frame (placard, archive grid, countdown)
 exhibits.js                    the collection: one entry per month
-2026-12-gintarinis-kauliukas/  one exhibit = one root folder, self-contained (no shared deps)
+2027-01-ritinys/                one exhibit = one root folder, self-contained (no shared deps)
 _template/                     starting point for a new month
 _sketches/                     unlisted experiments (e.g. aurum-flow)
 ```
@@ -30,15 +30,31 @@ only the live "source size" readout needs a server.)
 2. Add an entry to `exhibits.js` (id = folder name, month, no, title, statement, materials, interaction).
 3. Commit and push. The host redeploys automatically.
 
-Every piece lives at its own permanent URL, e.g. `/2026-12-gintarinis-kauliukas/`, and
-`/#2026-12-gintarinis-kauliukas` opens it inside the gallery.
+Every piece lives at its own permanent URL, e.g. `/2027-01-ritinys/`, and
+`/#2027-01-ritinys` opens it inside the gallery.
 
-## Exhibit No. 001: Gintarinis kauliukas (the amber die)
+## Exhibit No. 001: Pilnos akys aukso (Eyes Full of Gold)
 
-An amber die with six faces (Kainos, Gamta, Žmonės, Istorija, Oras, Keistenybės). Each roll
-picks a category (weighted so the same one never comes twice in a row), then a fact from it,
-shown like a museum placard with its source and the date it was checked. Each fact has a
-share link (`#fact-12`). The 30 facts in `facts.js` are hand-checked.
+A head thrown back, molten gold poured into both eyes: the age of AI and screens, golden ideas
+that burn on the way in. Hold to pour; the gold follows gravity until the whole head is covered,
+sets, and starts again. This entry is `featured: true` in `exhibits.js`, so the gallery opens on it.
+
+The head is a formula (no scan, no photo). `node 2026-12-pilnos-akys-aukso/sculpt.mjs` carves it
+again and writes `head.bin.gz`, including when the gold reaches each point of the skin.
+The piece loads that file with `fetch`, so it needs a server (it does not run straight from disk).
+
+## Exhibit No. 002: Ritinys (the amber disc)
+
+After ripka, or ritinis, a Lithuanian field game where a disc is rolled and the other side
+stops it with sticks (said to go back to Vytautas's soldiers; the source is a sports body,
+World Ethnosport, not archaeology, so the placard says "said to"). Flick the amber disc down a
+walnut lane with six gold-inlaid bands (Kainos, Gamta, Žmonės, Istorija, Oras, Keistenybės).
+The band it falls in picks the category, then a fact from it is shown like a museum placard,
+with its source and the date it was checked. Each fact has a share link (`#fact-12`).
+The 30 facts in `2027-01-ritinys/facts.js` are hand-checked.
+
+The earlier amber dice (CSS die, D6, D20) are kept in `_sketches/`; the old
+`/2026-12-gintarinis-kauliukas/` link redirects here.
 
 Later: a nightly GitHub Action with Python fetchers (Statistics Lithuania OSP API, meteo.lt,
 data.gov.lt, Wikidata) can regenerate `facts.js`, keeping the number-to-sentence step

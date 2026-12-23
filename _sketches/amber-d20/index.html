@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gintarinis kauliukas · Art Is Gold No. 001</title>
+<meta name="description" content="Throw an amber die. It lights the room and turns up one true, sourced fact about Lithuania.">
+<style>
+  :root {
+    --bg: #0b0704;
+    --paper: #efe4cf;
+    --muted: #9a8a72;
+    --amber: #f2a63a;
+    --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --top: 14px;
+  }
+  .embedded { --top: 58px; }               /* clear the gallery's top bar */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--paper); overflow: hidden; }
+  body { font: 16px/1.5 var(--serif); -webkit-tap-highlight-color: transparent; }
+  canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas#scene:active { cursor: grabbing; }
+
+  /* ── Placard ─────────────────────────────── */
+  .placard {
+    position: fixed; right: 6vw; top: 50%; width: min(30rem, 38vw);
+    transform: translateY(calc(-50% + 10px)); opacity: 0; pointer-events: none;
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .placard.show { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
+  .cat { font: 12px var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber); }
+  .cat .roll { display: block; margin-bottom: 6px; color: #fff0c8; letter-spacing: 0.18em; }
+  .cat small { color: var(--muted); letter-spacing: 0.12em; margin-left: 0.6em; }
+  .value {
+    margin: 14px 0 10px; font: 300 clamp(44px, 7vw, 100px)/0.95 var(--serif);
+    color: #fff4dc; font-variant-numeric: lining-nums;
+    text-shadow: 0 0 40px rgba(242, 140, 30, 0.35);
+  }
+  .text { margin: 0 0 22px; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.35; color: #e6d8bf; }
+  .receipt {
+    display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 14px;
+    border-top: 1px solid rgba(242, 166, 58, 0.22);
+    font: 11px/1.6 var(--mono); letter-spacing: 0.06em; color: var(--muted);
+  }
+  .receipt a, .receipt button { color: var(--muted); text-underline-offset: 3px; }
+  .receipt button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+  .receipt a:hover, .receipt button:hover { color: var(--amber); }
+  .credits { margin: 14px 0 0; font: 10px/1.6 var(--mono); letter-spacing: 0.04em; color: rgba(154,138,114,.6); }
+  .credits a { color: inherit; }
+  .credits summary { cursor: pointer; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+  .credits[open] summary { margin-bottom: 6px; }
+
+  /* ── Necklace: one amber bead per roll ───── */
+  .meta {
+    position: fixed; right: clamp(14px, 3vw, 40px); top: var(--top);
+    display: flex; gap: 14px; align-items: center;
+    font: 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  }
+  .necklace { position: relative; display: flex; gap: 5px; align-items: center; min-height: 16px; }
+  .necklace:not(:empty)::before {           /* the thread */
+    content: ""; position: absolute; left: -10px; right: -10px; top: 50%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(242,166,58,.35) 12%, rgba(242,166,58,.35) 88%, transparent);
+  }
+  .bead {
+    position: relative; width: var(--b, 11px); height: var(--b, 11px); border-radius: 50%; padding: 0; border: 0; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #fff1c4 0 12%, hsl(var(--h, 34) 95% 58%) 35%, hsl(var(--h, 34) 90% 30%) 100%);
+    box-shadow: 0 0 8px rgba(242, 140, 30, 0.45);
+    animation: bead-in .6s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  .bead:hover, .bead:focus-visible { transform: scale(1.35); outline: none; }
+  @keyframes bead-in { from { transform: scale(0); } }
+  .more { color: var(--muted); }
+  .meta > button { font: inherit; color: inherit; background: none; border: 1px solid rgba(242,166,58,.25); padding: 5px 8px; cursor: pointer; }
+  .meta > button:hover { color: var(--amber); border-color: var(--amber); }
+
+  .hint {
+    position: fixed; left: 0; width: 60%; bottom: 7vh; text-align: center; pointer-events: none;
+    font: 11px var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+    transition: opacity .6s;
+  }
+  .hint.gone { opacity: 0; }
+  .fallback { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; }
+  .fallback a { color: var(--amber); }
+  .failed .fallback { display: grid; }
+
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .placard { left: 22px; right: 22px; top: auto; bottom: 22px; width: auto; transform: translateY(10px); }
+    .placard.show { transform: none; }
+    .value { margin-top: 8px; font-size: clamp(40px, 13vw, 64px); }
+    .text { font-size: 19px; margin-bottom: 16px; }
+    .hint { width: 100%; bottom: auto; top: 50%; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="An amber die on a dark wooden table. Flick or tap to throw it."></canvas>
+
+<article class="placard" id="placard" aria-live="polite">
+  <div class="cat" id="cat"></div>
+  <div class="value" id="value"></div>
+  <p class="text" id="text"></p>
+  <div class="receipt">
+    <span>Source: <a id="src" target="_blank" rel="noopener"></a></span>
+    <span id="checked"></span>
+    <button id="share" type="button">Copy link</button>
+  </div>
+  <details class="credits"><summary>Data &amp; license</summary>Facts are hand-checked and written in our own words; each links to its source.
+    Data: State Data Agency of Lithuania, Lithuanian Hydrometeorological Service (meteo.lt), Wikipedia (CC BY-SA 4.0), UNESCO, LRT, VDI.
+    The fact list is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</details>
+</article>
+
+<div class="meta">
+  <div class="necklace" id="necklace" role="list" aria-label="Your amber necklace: one bead for every fact you rolled"></div>
+  <button id="mute" type="button" aria-pressed="false">Sound on</button>
+</div>
+<div class="hint" id="hint">Flick the amber to throw it · or just tap</div>
+<div class="fallback"><p>This piece needs WebGL.<br><a href="../amber-die-css/">Open the simpler version</a></p></div>
+
+<script src="../../2027-01-ritinys/facts.js"></script>
+<script>
+  if (window.top !== window.self) document.documentElement.classList.add('embedded');
+  setTimeout(() => { if (!window.__amberStarted) document.documentElement.classList.add('failed'); }, 8000);
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/",
+    "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+  }
+}
+</script>
+<script type="module">
+/*
+  Gintarinis kauliukas — Art Is Gold No. 001 — December 2026
+  A die of Baltic amber with a light inside. It is a real rigid body: you throw it,
+  it tumbles across a walnut table, and whichever face ends up on top chooses the
+  category. The die then turns to show you its face, and the fact appears.
+*/
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import * as CANNON from 'cannon-es';
+
+const CATS = window.CATEGORIES, FACTS = window.FACTS;
+const $ = id => document.getElementById(id);
+const rand = (a = -1, b = 1) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── Renderer, scene, camera ───────────────────────────────────────────
+const canvas = $('scene');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  document.documentElement.classList.add('failed');
+  throw e;
+}
+window.__amberStarted = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const BG = 0x0b0704;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BG);
+scene.fog = new THREE.Fog(BG, 8, 17);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.28;
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
+const CAM = new THREE.Vector3(0, 5.6, 4.9), camBase = CAM.clone();
+const lookAt = new THREE.Vector3(0, 0, 0.25);
+
+// ── Walnut table (procedural grain: this gallery has a woodworking side) ──
+function walnut() {
+  const N = 1024, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d');
+  g.fillStyle = '#24170e'; g.fillRect(0, 0, N, N);
+  for (let i = 0; i < 520; i++) {
+    const y0 = Math.random() * N, amp = 3 + Math.random() * 16, k = 1 + (Math.random() * 3 | 0);
+    const f = (Math.PI * 2 * k) / N, ph = Math.random() * 6.28;
+    g.strokeStyle = `rgba(${58 + Math.random() * 40 | 0},${36 + Math.random() * 22 | 0},${20 + Math.random() * 12 | 0},${0.04 + Math.random() * 0.14})`;
+    g.lineWidth = 0.4 + Math.random() * 1.6;
+    for (const dy of [-N, 0, N]) {             // wrap vertically so the texture tiles
+      g.beginPath();
+      for (let x = 0; x <= N; x += 8) {
+        const y = y0 + dy + Math.sin(x * f + ph) * amp + Math.sin(x * f * 3 + ph * 2) * amp * 0.25;
+        x ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 3);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const table = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 40),
+  new THREE.MeshStandardMaterial({ map: walnut(), roughness: 0.42, metalness: 0, envMapIntensity: 0.2 })
+);
+table.rotation.x = -Math.PI / 2;
+table.rotation.z = 0.12;
+scene.add(table);
+
+scene.add(new THREE.HemisphereLight(0x7f8fb8, 0x140a04, 0.12));
+const moon = new THREE.DirectionalLight(0x9fb4ff, 0.3);   // cool rim so the edges read
+moon.position.set(-4, 6, -6);
+scene.add(moon);
+
+// ── The amber D20 ─────────────────────────────────────────────────────
+// A faceted resin twenty-sider, like a hand-poured tabletop die: streaky amber,
+// sharp bevels that catch the light, gold engraved numerals.
+const RADIUS = 0.78;
+const ico = new THREE.IcosahedronGeometry(RADIUS, 0);          // non-indexed: 20 flat triangles
+const icoPos = ico.attributes.position;
+const verts = [], faces = [], seen = new Map();
+for (let f = 0; f < 20; f++) {
+  const idx = [];
+  for (let k = 0; k < 3; k++) {
+    const v = new THREE.Vector3().fromBufferAttribute(icoPos, f * 3 + k);
+    const key = v.toArray().map(x => x.toFixed(4)).join(',');
+    if (!seen.has(key)) { seen.set(key, verts.length); verts.push(v); }
+    idx.push(seen.get(key));
+  }
+  faces.push(idx);
+}
+// Each face: outward normal, the "up" of its numeral, and its number.
+const FACES = faces.map(([a, b, c]) => {
+  const A = verts[a], B = verts[b], C = verts[c];
+  const centre = new THREE.Vector3().add(A).add(B).add(C).divideScalar(3);
+  const n = new THREE.Vector3().subVectors(B, A).cross(new THREE.Vector3().subVectors(C, A)).normalize();
+  if (n.dot(centre) < 0) n.negate();
+  const u = new THREE.Vector3().subVectors(A, centre).projectOnPlane(n).normalize();
+  return { n, u, centre, num: 0 };
+});
+// Real d20 rule: opposite faces add up to 21.
+let next = 1;
+FACES.forEach(f => {
+  if (f.num) return;
+  const opp = FACES.find(g => g !== f && g.n.dot(f.n) < -0.99);
+  f.num = next; opp.num = 21 - next; next++;
+});
+const INRADIUS = FACES[0].centre.dot(FACES[0].n);
+const S = INRADIUS * 2;                                       // resting height is S / 2
+const die = new THREE.Group();
+scene.add(die);
+
+const bary = new Float32Array(60 * 3);
+for (let f = 0; f < 20; f++) bary.set([1, 0, 0, 0, 1, 0, 0, 0, 1], f * 9);
+ico.setAttribute('bary', new THREE.BufferAttribute(bary, 3));
+
+const amber = new THREE.ShaderMaterial({
+  uniforms: {
+    cDeep:   { value: new THREE.Color(0x4e1402) },
+    cMid:    { value: new THREE.Color(0xc0420a) },
+    cBright: { value: new THREE.Color(0xf07612) },
+    cPeach:  { value: new THREE.Color(0xffb070) },
+    uGlow:   { value: 1 },
+    uLight:  { value: new THREE.Vector3(0, 1, 0) },
+    uCam:    { value: new THREE.Vector3(0, 5, 5) },
+  },
+  vertexShader: /* glsl */`
+    attribute vec3 bary;
+    varying vec3 vN; varying vec3 vV; varying vec3 vO; varying vec3 vB;
+    void main() {
+      vO = position; vB = bary;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vV = -mv.xyz;
+      vN = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform vec3 cDeep, cMid, cBright, cPeach, uLight, uCam;
+    uniform float uGlow;
+    varying vec3 vN; varying vec3 vV; varying vec3 vO; varying vec3 vB;
+    float hash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+    float noise(vec3 x) {
+      vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+                 mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
+    }
+    float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 3; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
+    void main() {
+      vec3 N = normalize(vN), V = normalize(vV), L = normalize(uLight);
+      float ndv = clamp(dot(N, V), 0.0, 1.0);
+
+      // Look into the resin: the glowing heart, seen the same from any facet.
+      vec3 rd = normalize(vO - uCam);
+      float inner = 1.0 - smoothstep(0.0, 0.75, length(cross(rd, -vO)));
+      inner *= uGlow * 0.85;
+
+      // Streaky, swirled pour: noise stretched along one axis and gently bent.
+      vec3 q = vO * vec3(8.0, 1.8, 8.0) + vec3(0.0, sin(vO.x * 5.0 + vO.z * 3.0) * 0.7, 0.0);
+      float sw = fbm(q);
+      float streak = pow(1.0 - abs(sw * 2.0 - 1.0), 4.0);
+
+      vec3 col = mix(cDeep, cMid, smoothstep(0.0, 0.5, inner + sw * 0.3));
+      col = mix(col, cBright, smoothstep(0.45, 0.95, inner));
+      col = mix(col, cPeach, streak * 0.32);
+      col *= 0.66 + 0.6 * sw;
+
+      // Facets: each plane catches the light differently, like cut resin.
+      float facet = dot(N, L);
+      col += cPeach * smoothstep(0.55, 0.95, facet) * 0.1;
+      vec3 R = reflect(-V, N);
+      float win = smoothstep(0.8, 0.84, R.y) * (1.0 - smoothstep(0.32, 0.38, abs(R.x + 0.15)));
+      col += vec3(1.0, 0.92, 0.82) * win * 0.3;
+
+      // Sharp bevels: a thin bright line along every facet edge.
+      float e = min(min(vB.x, vB.y), vB.z);
+      float bevel = 1.0 - smoothstep(0.005, 0.014, e);
+      col = mix(col, vec3(1.0, 0.82, 0.6), bevel * (0.12 + 0.5 * smoothstep(0.1, 0.8, facet)));
+      col += cPeach * smoothstep(0.78, 0.94, 1.0 - ndv) * 0.25;
+
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+die.add(new THREE.Mesh(ico, amber));
+
+// The lamp inside lights the whole room.
+const lamp = new THREE.PointLight(0xffa450, 6, 0, 1.6);
+die.add(lamp);
+const lightWorld = new THREE.Vector3(-0.5, 0.85, 0.45).normalize();
+
+// Gold engraved numerals.
+function numeral(n) {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d');
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `600 ${n > 9 ? 118 : 138}px "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif`;
+  const text = String(n);
+  g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(40, 12, 0, 0.85)';
+  g.strokeText(text, N / 2, N / 2 + 6);
+  const grd = g.createLinearGradient(0, N / 2 - 60, 0, N / 2 + 60);
+  grd.addColorStop(0, '#fff3c2'); grd.addColorStop(0.45, '#e2b23c'); grd.addColorStop(1, '#94600f');
+  g.fillStyle = grd;
+  g.fillText(text, N / 2, N / 2 + 6);
+  if (n === 6 || n === 9) { g.fillRect(N / 2 - 26, N / 2 + 70, 52, 9); }   // tell 6 from 9
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+FACES.forEach(f => {
+  const plane = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.4, 0.4),
+    new THREE.MeshBasicMaterial({ map: numeral(f.num), transparent: true, depthWrite: false, color: new THREE.Color(1.2, 1.1, 0.95) })
+  );
+  const r = new THREE.Vector3().crossVectors(f.u, f.n);
+  plane.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, f.u, f.n));
+  plane.position.copy(f.centre).addScaledVector(f.n, 0.003);
+  die.add(plane);
+});
+
+// Which category a number means, and which face to show for a category.
+const catOf = num => (num - 1) % CATS.length;
+const faceForCat = ci => FACES.findIndex(f => catOf(f.num) === ci && f.num > 1 && f.num < 20);
+
+// Twinkles: little four-point stars that pop when the die comes to rest.
+const starTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.translate(32, 32); g.fillStyle = '#fff';
+  g.beginPath();
+  for (let k = 0; k < 4; k++) {
+    g.rotate(Math.PI / 2);
+    g.moveTo(0, -30); g.quadraticCurveTo(3, -3, 30, 0); g.quadraticCurveTo(3, 3, 0, 30);
+  }
+  g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const twinkles = [];
+function sparkle(n = 6, spread = 1) {
+  for (let k = 0; k < n; k++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: starTex, color: new THREE.Color(1.6, 1.3, 0.8), transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    const a = Math.random() * Math.PI * 2, r = (0.55 + Math.random() * 0.4) * spread;
+    sp.position.set(die.position.x + Math.cos(a) * r, die.position.y + 0.2 + Math.random() * 0.7 * spread, die.position.z + Math.sin(a) * r * 0.7);
+    sp.userData = { t: -k * 0.05, life: 0.55 + Math.random() * 0.4, size: 0.18 + Math.random() * 0.22 * spread };
+    sp.scale.setScalar(0.001);
+    scene.add(sp); twinkles.push(sp);
+  }
+}
+
+// ── Dust motes drifting in the lamplight ─────────────────────────────
+const MOTES = 280;
+const motePos = new Float32Array(MOTES * 3), moteCol = new Float32Array(MOTES * 3), moteVel = [];
+for (let i = 0; i < MOTES; i++) {
+  motePos.set([rand(-4, 4), rand(0.1, 3), rand(-3, 3)], i * 3);
+  moteVel.push(new THREE.Vector3(rand(-0.02, 0.02), rand(-0.01, 0.015), rand(-0.02, 0.02)));
+}
+const moteGeo = new THREE.BufferGeometry();
+moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+moteGeo.setAttribute('color', new THREE.BufferAttribute(moteCol, 3));
+const dot = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const g = c.getContext('2d'), grd = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(c);
+})();
+scene.add(new THREE.Points(moteGeo, new THREE.PointsMaterial({
+  size: 0.045, map: dot, vertexColors: true, transparent: true,
+  blending: THREE.AdditiveBlending, depthWrite: false,
+})));
+
+// ── Post: let the amber bloom ────────────────────────────────────────
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.6, 0.85);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ── Physics ───────────────────────────────────────────────────────────
+const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -30, 0) });
+const mDie = new CANNON.Material('amber'), mWood = new CANNON.Material('walnut');
+world.addContactMaterial(new CANNON.ContactMaterial(mDie, mWood, { friction: 0.3, restitution: 0.34 }));
+const ground = new CANNON.Body({ mass: 0, material: mWood, shape: new CANNON.Plane() });
+ground.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+world.addBody(ground);
+const walls = [0, 1, 2, 3].map(() => {
+  const b = new CANNON.Body({ mass: 0, material: mWood, shape: new CANNON.Plane() });
+  world.addBody(b);
+  return b;
+});
+let HX = 2.4, HZ = 1.7;
+function placeWalls() {
+  walls[0].position.set(-HX, 0, 0); walls[0].quaternion.setFromEuler(0, Math.PI / 2, 0);
+  walls[1].position.set(HX, 0, 0);  walls[1].quaternion.setFromEuler(0, -Math.PI / 2, 0);
+  walls[2].position.set(0, 0, -HZ); walls[2].quaternion.setFromEuler(0, 0, 0);
+  walls[3].position.set(0, 0, HZ);  walls[3].quaternion.setFromEuler(0, Math.PI, 0);
+}
+const body = new CANNON.Body({
+  mass: 1, material: mDie,
+  shape: new CANNON.ConvexPolyhedron({ vertices: verts.map(v => new CANNON.Vec3(v.x, v.y, v.z)), faces }),
+  linearDamping: 0.1, angularDamping: 0.22,
+});
+body.position.set(0, S / 2, 0);
+world.addBody(body);
+
+// ── Sound: wood on wood, loudness from the real impact speed ─────────
+let audio, muted = localStorage.getItem('aig-muted') === '1', lastClack = 0, flare = 0;
+function unlockAudio() {
+  if (muted) return;
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state === 'suspended') audio.resume();
+}
+function clack(gain) {
+  if (muted || !audio || audio.state !== 'running') return;
+  const t = audio.currentTime, len = 0.09;
+  const buf = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+  const noise = audio.createBufferSource(); noise.buffer = buf;
+  const bp = audio.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 600; bp.Q.value = 3;
+  const knock = audio.createOscillator(); knock.frequency.setValueAtTime(170 + Math.random() * 40, t); knock.frequency.exponentialRampToValueAtTime(80, t + 0.08);
+  const g1 = audio.createGain(); g1.gain.setValueAtTime(gain, t); g1.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+  const g2 = audio.createGain(); g2.gain.setValueAtTime(gain * 0.6, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+  noise.connect(bp).connect(g1).connect(audio.destination);
+  knock.connect(g2).connect(audio.destination);
+  noise.start(t); knock.start(t); knock.stop(t + 0.12);
+}
+body.addEventListener('collide', e => {
+  const v = Math.abs(e.contact.getImpactVelocityAlongNormal());
+  const now = performance.now();
+  if (v > 1 && now - lastClack > 40) { lastClack = now; clack(Math.min(0.8, v / 12)); flare = Math.max(flare, Math.min(1, v / 10)); }
+});
+function setMute(m) {
+  muted = m; localStorage.setItem('aig-muted', m ? '1' : '0');
+  $('mute').textContent = m ? 'Sound off' : 'Sound on';
+  $('mute').setAttribute('aria-pressed', String(m));
+}
+$('mute').addEventListener('click', () => { setMute(!muted); unlockAudio(); });
+setMute(muted);
+
+// ── Facts: the number picks the category, a shuffle bag picks the fact ──
+const bags = {};
+function pickFact(ci) {
+  const key = CATS[ci].key;
+  if (!bags[key] || !bags[key].length) bags[key] = FACTS.filter(f => f.cat === key).sort(() => Math.random() - 0.5);
+  return bags[key].pop();
+}
+function present(fact, roll) {
+  const c = CATS.find(c => c.key === fact.cat);
+  const crit = roll === 20 ? ' · Natural 20!' : roll === 1 ? ' · Natural 1' : '';
+  $('cat').innerHTML = (roll ? `<span class="roll">d20 · ${roll}${crit}</span>` : '') + `${c.label}<small>${c.en}</small>`;
+  $('value').textContent = fact.value;
+  $('text').textContent = fact.text;
+  $('src').textContent = fact.source;
+  $('src').href = fact.url;
+  $('checked').textContent = `Checked ${fact.checked}`;
+  $('placard').classList.add('show');
+  history.replaceState(null, '', `#fact-${fact.id}`);
+}
+const hidePlacard = () => $('placard').classList.remove('show');
+$('share').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; }
+  catch { $('share').textContent = location.hash; }
+  setTimeout(() => ($('share').textContent = 'Copy link'), 1800);
+});
+
+// The necklace: every fact you roll becomes a bead.
+let beads = JSON.parse(localStorage.getItem('aig-beads') || '[]');
+let lastBeadCount = beads.length;
+function drawNecklace() {
+  const max = innerWidth < 500 ? 9 : 22, shown = beads.slice(-max);
+  const fresh = beads.length > lastBeadCount; lastBeadCount = beads.length;
+  $('necklace').innerHTML =
+    (beads.length > max ? `<span class="more">+${beads.length - max}</span>` : '') +
+    shown.map((id, k) => {
+      const f = FACTS.find(x => x.id === id); if (!f) return '';
+      const ci = CATS.findIndex(c => c.key === f.cat);
+      const animate = fresh && k === shown.length - 1;
+      return `<button class="bead" role="listitem" data-id="${id}" title="${f.value} · ${CATS[ci].label}"
+        style="--h:${22 + ci * 5};--b:${9 + ((id * 7) % 5)}px;${animate ? '' : 'animation:none'}"></button>`;
+    }).join('');
+}
+$('necklace').addEventListener('click', e => {
+  const b = e.target.closest('.bead'); if (!b) return;
+  const f = FACTS.find(x => x.id === +b.dataset.id);
+  if (f) { restOn(faceForCat(CATS.findIndex(c => c.key === f.cat))); present(f); }
+});
+drawNecklace();
+
+// ── Throwing ─────────────────────────────────────────────────────────
+let state = 'idle', still = 0, turn = null, auto = false, played = false;
+const tq = (q) => new THREE.Quaternion(q.x, q.y, q.z, q.w);
+
+function throwDie(dx, dz, power, isAuto = false) {
+  auto = isAuto; state = 'flying'; still = 0; turn = null;
+  hidePlacard();
+  const p = body.position;
+  body.position.set(clamp(p.x, -HX + 0.7, HX - 0.7), 1.4, clamp(p.z, -HZ + 0.7, HZ - 0.7));
+  body.velocity.set(dx * power, 4 + Math.random() * 4, dz * power);
+  body.angularVelocity.set(rand() * 20, rand() * 20, rand() * 20);
+  body.wakeUp();
+}
+function tapThrow() {                         // toss towards the middle of the table
+  const p = body.position;
+  const v = new THREE.Vector2(-p.x + rand(-1, 1), -p.z + rand(-1, 1));
+  if (v.length() < 0.5) v.set(rand(), rand());
+  v.normalize();
+  throwDie(v.x, v.y, 5 + Math.random() * 3);
+}
+
+// Quaternion that rests face i on top, lettering readable from the camera.
+function restingQuat(i, from) {
+  const f = FACES[i];
+  const q = from.clone();
+  const nW = f.n.clone().applyQuaternion(q);
+  q.premultiply(new THREE.Quaternion().setFromUnitVectors(nW, new THREE.Vector3(0, 1, 0)));
+  const uW = f.u.clone().applyQuaternion(q);
+  const phi = Math.atan2(uW.x, -uW.z);
+  let best = null, bestZ = 2;
+  for (const a of [phi, -phi]) {
+    const qy = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a);
+    const z = uW.clone().applyQuaternion(qy).z;
+    if (z < bestZ) { bestZ = z; best = qy; }
+  }
+  return q.premultiply(best);
+}
+function upFace() {
+  const q = tq(body.quaternion);
+  let best = 0, y = -2;
+  FACES.forEach((f, i) => { const v = f.n.clone().applyQuaternion(q).y; if (v > y) { y = v; best = i; } });
+  return { i: best, y };
+}
+function restOn(i) {
+  state = 'idle'; turn = null;
+  const q = restingQuat(i, tq(body.quaternion));
+  body.quaternion.set(q.x, q.y, q.z, q.w);
+  body.position.y = S / 2;
+  body.velocity.setZero(); body.angularVelocity.setZero();
+}
+function settle() {
+  const { i, y } = upFace();
+  if (y < 0.9) {                               // cocked on an edge: nudge it
+    body.velocity.set(rand(), 3, rand()); body.angularVelocity.set(rand() * 6, rand() * 6, rand() * 6);
+    still = 0; return;
+  }
+  state = 'turning';
+  const from = tq(body.quaternion);
+  turn = { from, to: restingQuat(i, from), y0: body.position.y, t: 0, dur: reduce ? 0.01 : 0.9, face: i };
+}
+function reveal(fi) {
+  const roll = FACES[fi].num;
+  const fact = pickFact(catOf(roll));
+  present(fact, roll);
+  flare = roll === 20 ? 2.2 : 1;
+  if (!reduce) sparkle(roll === 20 ? 22 : 6, roll === 20 ? 1.6 : 1);
+  if (!auto) {
+    beads.push(fact.id); beads = beads.slice(-120);
+    localStorage.setItem('aig-beads', JSON.stringify(beads));
+    drawNecklace();
+  }
+}
+
+// Flick anywhere: the gesture's direction and speed become the throw.
+let down = null, motionAsked = false;
+canvas.addEventListener('pointerdown', e => {
+  down = { x: e.clientX, y: e.clientY, t: performance.now() };
+  unlockAudio();
+  if (!motionAsked && typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+    motionAsked = true; DeviceMotionEvent.requestPermission().catch(() => {});
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  if (!down) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y, dt = Math.max(16, performance.now() - down.t);
+  const dist = Math.hypot(dx, dy);
+  if (dist > 24) throwDie(dx / dist, dy / dist, clamp((dist / dt) * 9, 5, 18));
+  else tapThrow();
+  down = null; userPlayed();
+});
+addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); unlockAudio(); tapThrow(); userPlayed(); }
+});
+let lastShake = 0;
+addEventListener('devicemotion', e => {                 // shake the phone to throw
+  const a = e.acceleration; if (!a || a.x == null) return;
+  const m = Math.hypot(a.x, a.y, a.z), now = performance.now();
+  if (m > 16 && now - lastShake > 1200 && state !== 'flying') { lastShake = now; tapThrow(); userPlayed(); }
+});
+function userPlayed() { if (!played) { played = true; $('hint').classList.add('gone'); } }
+if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Flick the amber · tap · or shake your phone';
+
+// ── Layout ───────────────────────────────────────────────────────────
+function resize() {
+  const w = innerWidth, h = innerHeight, wide = w > 760 && w / h > 1;
+  renderer.setSize(w, h, false);
+  composer.setSize(w, h);
+  camera.aspect = w / h;
+  const k = wide ? 1 : clamp(0.72 / Math.max(camera.aspect, 0.4), 1, 1.55);
+  camBase.copy(CAM).multiplyScalar(k);
+  scene.fog.near = 8 * k; scene.fog.far = 17 * k;
+  if (wide) camera.setViewOffset(w, h, w * 0.2, 0, w, h);   // the die's half of the room
+  else camera.setViewOffset(w, h, 0, h * 0.17, w, h);
+  camera.updateProjectionMatrix();
+  const halfH = camBase.distanceTo(lookAt) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  HX = wide ? clamp(halfH * camera.aspect * 0.45, 1.1, 1.35) : clamp(halfH * camera.aspect * 0.8, 1.0, 2.2);
+  HZ = wide ? 1.2 : 0.95;
+  placeWalls();
+  body.position.x = clamp(body.position.x, -HX + 0.6, HX - 0.6);
+  body.position.z = clamp(body.position.z, -HZ + 0.6, HZ - 0.6);
+  drawNecklace();
+}
+addEventListener('resize', resize);
+resize();
+
+// ── Loop ─────────────────────────────────────────────────────────────
+const clock = new THREE.Clock();
+const ease = x => 1 - Math.pow(1 - x, 3);
+let time = 0;
+const diePos = new THREE.Vector3();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  time += dt;
+
+  if (state === 'turning' && turn) {
+    turn.t += dt;
+    const k = ease(clamp(turn.t / turn.dur, 0, 1));
+    const q = turn.from.clone().slerp(turn.to, k);
+    body.quaternion.set(q.x, q.y, q.z, q.w);
+    body.position.y = turn.y0 + (S / 2 - turn.y0) * k;
+    body.velocity.setZero(); body.angularVelocity.setZero();
+    if (k >= 1) { const fi = turn.face; turn = null; state = 'idle'; reveal(fi); }
+  } else {
+    world.step(1 / 60, dt, 8);
+  }
+  if (state === 'flying') {
+    still = body.velocity.length() < 0.08 && body.angularVelocity.length() < 0.1 ? still + 1 : 0;
+    if (still > 16) settle();
+  }
+  die.position.copy(body.position);
+  die.quaternion.copy(body.quaternion);
+  diePos.copy(die.position);
+
+  // The lamp: a slow candle breath, brighter while it tumbles, a flare when it lands.
+  const speed = Math.min(1, body.velocity.length() / 8);
+  flare *= Math.pow(0.08, dt);
+  const breath = 1 + 0.06 * Math.sin(time * 1.3) + 0.03 * Math.sin(time * 7.1) * Math.sin(time * 3.3);
+  const glow = breath + speed * 0.5 + flare * 1.4;
+  lamp.intensity = 4.2 * glow;
+  amber.uniforms.uGlow.value = 0.82 + 0.22 * glow;
+  amber.uniforms.uLight.value.copy(lightWorld).transformDirection(camera.matrixWorldInverse);
+  die.updateMatrixWorld(); amber.uniforms.uCam.value.copy(camera.position); die.worldToLocal(amber.uniforms.uCam.value);
+  for (let k = twinkles.length - 1; k >= 0; k--) {
+    const sp = twinkles[k], u = sp.userData;
+    u.t += dt;
+    const x = clamp(u.t / u.life, 0, 1);
+    sp.scale.setScalar(Math.max(0.001, Math.sin(x * Math.PI) * u.size));
+    sp.material.rotation += dt * 1.5;
+    if (u.t > u.life) { scene.remove(sp); sp.material.dispose(); twinkles.splice(k, 1); }
+  }
+
+  // Dust: drift, and shine only where the lamp reaches.
+  for (let i = 0; i < MOTES; i++) {
+    const j = i * 3, v = moteVel[i];
+    if (!reduce) {
+      motePos[j] += v.x * dt * 6; motePos[j + 1] += v.y * dt * 6; motePos[j + 2] += v.z * dt * 6;
+      if (Math.abs(motePos[j]) > 4) v.x *= -1;
+      if (motePos[j + 1] < 0.05 || motePos[j + 1] > 3) v.y *= -1;
+      if (Math.abs(motePos[j + 2]) > 3) v.z *= -1;
+    }
+    const dx = motePos[j] - diePos.x, dy = motePos[j + 1] - diePos.y, dz = motePos[j + 2] - diePos.z;
+    const b = (1.6 * glow) / (1 + (dx * dx + dy * dy + dz * dz) * 1.4);
+    moteCol[j] = b; moteCol[j + 1] = b * 0.62; moteCol[j + 2] = b * 0.28;
+  }
+  moteGeo.attributes.position.needsUpdate = true;
+  moteGeo.attributes.color.needsUpdate = true;
+
+  // A slow, barely-there sway of the viewer.
+  const sway = reduce ? 0 : 1;
+  camera.position.set(camBase.x + Math.sin(time * 0.13) * 0.35 * sway, camBase.y, camBase.z + Math.cos(time * 0.11) * 0.2 * sway);
+  camera.lookAt(lookAt);
+
+  composer.render(dt);
+  requestAnimationFrame(frame);
+}
+
+// Arrival: a shared link rests on its fact; otherwise the die is tossed in for you.
+const m = location.hash.match(/^#fact-(\d+)$/);
+const shared = m && FACTS.find(f => f.id === +m[1]);
+if (shared) {
+  body.position.set(0, S / 2, 0);
+  restOn(faceForCat(CATS.findIndex(c => c.key === shared.cat)));
+  setTimeout(() => present(shared), 400);
+} else {
+  body.position.set(-HX + 0.8, 1.6, -0.6);
+  setTimeout(() => throwDie(1, 0.35, 6, true), 500);
+}
+frame();
+</script>
+</body>
+</html>
