@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pilnos akys aukso · Art Is Gold No. 001</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0a1626; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<canvas id="scene" role="img" aria-label="Inked comic portrait. A young woman in large goggles with a glowing yellow frame, lit cyan from the left and pink from the right. Liquid gold with glitching circuit lines runs from under the goggles. Behind her, a wall of broken code."></canvas>
+<script>
+/*
+  Pilnos akys aukso (Eyes Full of Gold) - inked, then set in terminal characters. No libraries, no image files.
+  For every cell the GPU looks for the character (and its two colours) that best follows the ink underneath.
+  Four ink layers are drawn once (hair behind, body and face, goggles, hair in front); a shader puts them over a
+  drifting wall of code, bends the hair, and gives the gold its surface.
+  Units: x 0 is the middle of her face, y 0 is the top of a 408-unit high picture.
+*/
+(() => {
+const cv = document.getElementById('scene'), gl = cv.getContext('webgl2', { antialias: false, alpha: false });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, { sin, cos, min, max, floor, abs, PI, hypot, exp, ceil } = Math;
+const mix = (a, b, t) => a + (b - a) * t, sat = x => x < 0 ? 0 : x > 1 ? 1 : x, ss = (a, b, x) => { x = sat((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }, rng = s => { let n = 0; return () => hash(n++, s); };
+const INK = '#070b18', NAVY = '#0f2a4a', DEEP = '#164f80', MID = '#2379b4', LIT = '#2fbfe6', PALE = '#8be6f7', PINK = '#ff3f8e', GOLDL = '#ffe14a';
+const X0 = -480, Y0 = -260, TW = 960, TH = 900;
+let W, H, S, OX, OY, t = 0, live = true;
+
+// ── ink
+const P = s => new Path2D(s);
+function layer(draw) { const k = min(S, 4096 / TW), c = document.createElement('canvas'); c.width = ceil(TW * k); c.height = ceil(TH * k); const x = c.getContext('2d'); x.setTransform(k, 0, 0, k, -X0 * k, -Y0 * k); x.lineCap = x.lineJoin = 'round'; draw(x); return c; }
+function curve(pts, n = 24) { const o = [], m = pts.length - 1; for (let i = 0; i <= n; i++) { const f = i / n * m, k = min(m - 1, floor(f)), u = f - k, g = j => pts[max(0, min(m, j))], [a, b, c, d] = [g(k - 1), g(k), g(k + 1), g(k + 2)], h = q => .5 * (2 * b[q] + (c[q] - a[q]) * u + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * u ** 3); o.push([h(0), h(1)]); } return o; }
+// a pen stroke: swells and tapers. pr = how thick along the way
+function pen(x, pts, w, col = INK, pr = u => sin(PI * min(1, u * .96 + .04)) ** .7, n = 24) { const c = curve(pts, n), L = [], R = []; c.forEach((p, i) => { const a = c[max(0, i - 1)], b = c[min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = hypot(dx, dy) || 1, q = w * .5 * max(0, pr(i / n)); L.push([p[0] - dy / l * q, p[1] + dx / l * q]); R.push([p[0] + dy / l * q, p[1] - dx / l * q]); }); x.beginPath(); L.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); for (let i = n; i >= 0; i--) x.lineTo(...R[i]); x.closePath(); x.fillStyle = col; x.fill(); }
+const IN = u => (1 - u) ** .8, OUT = u => u ** .8, FULL = u => .55 + .45 * sin(PI * u);
+function hatch(x, clip, X, Y, ang, len, gap, n, w, col, seed, bend = 3) { const r = rng(seed), a = cos(ang), b = sin(ang); x.save(); if (clip) x.clip(clip); for (let i = 0; i < n; i++) { const o = (i - n / 2) * gap * (1 + .3 * (r() - .5)), l = len * (.55 + .6 * r()), s = (r() - .5) * len * .25, px = X - b * o + a * s, py = Y + a * o + b * s; pen(x, [[px - a * l / 2, py - b * l / 2], [px - b * bend * (r() - .3), py + a * bend * (r() - .3)], [px + a * l / 2, py + b * l / 2]], w * (.6 + .7 * r()), col, r() < .5 ? IN : undefined, 8); } x.restore(); }
+const fill = (x, p, c) => { x.fillStyle = c; x.fill(typeof p === 'string' ? P(p) : p); }, line = (x, p, w, c) => { x.lineWidth = w; x.strokeStyle = c; x.stroke(typeof p === 'string' ? P(p) : p); };
+
+// ── hair
+const HAIRC = ['#070b16', '#0b1122', '#0f1930'];
+function lock(x, pts, w, c, shine, side) { pen(x, pts, w, c, u => u < .25 ? .5 + 2 * u : (1 - (u - .25) / .75) ** .75, 30); if (shine) { const o = w * .22 * side; pen(x, pts.map(([a, b], i) => [a + o * (1 - i / pts.length), b]), .9, shine, u => sin(PI * u) ** 1.5, 24); } }
+function hairBack(x) {
+  fill(x, 'M-122,120 C-140,20 -114,-74 -48,-100 C-18,-112 26,-112 56,-98 C118,-70 140,20 122,120 L132,236 C130,262 118,280 100,290 L-98,290 C-116,280 -132,262 -134,236Z', INK);
+  for (const s of [-1, 1]) { const r = rng(s < 0 ? 5 : 91), sh = s < 0 ? ['#39b4e2', '#1f7fb4', '#7fe0f7'] : ['#e0327e', '#8a2a70', '#ff6aa8'];
+    // three lengths, none of them ending on one line
+    for (let i = 0; i < 64; i++) { const a = r(), b = r(), c = r(), d = r(), x0 = s * mix(84, 138, a), y0 = mix(80, 190, b), e = mix(236, 362, c ** .8) - a * 34, out = mix(-34, 58, d) * mix(.5, 1.2, r()), k = r() - .5; lock(x, [[x0, y0], [x0 + s * (10 + 14 * d), mix(y0, e, .34)], [x0 + s * (6 + out * .3 + 16 * k), mix(y0, e, .68)], [x0 + s * out, e]], mix(4, 19, r() ** 1.4), HAIRC[floor(r() * 3)], r() < .8 ? sh[floor(r() * 3)] : 0, -s); }
+    for (let i = 0; i < 26; i++) { const x0 = s * mix(58, 104, r()), e = mix(290, 350, r()); lock(x, [[x0, 210], [x0 + s * 8, 250], [x0 + s * mix(-4, 12, r()), mix(250, e, .6)], [x0 + s * mix(-10, 22, r()), e]], mix(7, 17, r()), HAIRC[floor(r() * 3)], r() < .3 ? sh[1] : 0, -s); }
+    for (let i = 0; i < 34; i++) { const a = r(), b = r(), x0 = s * mix(112, 142, a), y0 = mix(130, 290, b), L = mix(40, 96, r()), o = mix(12, 74, r()), k = mix(-14, 10, r()); lock(x, [[x0, y0], [x0 + s * o * .22, y0 + L * .40], [x0 + s * (o * .62 + k), y0 + L * .76], [x0 + s * o, y0 + L * mix(.78, 1.08, r())]], mix(1.1, 4.6, r() ** 2), INK, r() < .35 ? sh[2] : 0, -s); } }
+}
+function hairFront(x) {
+  // over the crown: swept back from the forehead, uneven, with strands that escape
+  const r = rng(33); fill(x, 'M-124,60 C-132,0 -108,-70 -50,-98 C-18,-110 26,-110 56,-96 C110,-68 134,0 124,60Z', INK); for (let i = 0; i < 54; i++) { const u = r() * 2 - 1, k = r(); pen(x, [[u * 120, 46], [u * 126 * (1.03 - .08 * k), 0], [u * 96 + 8 * k, -58 - 10 * k], [u * 30 + 10, -112]], mix(.7, 2.2, r() ** 2), u < .05 ? ['#1f7fb4', '#39b4e2', '#7fe0f7'][floor(r() * 3)] : ['#5a2a7a', '#e0327e', '#ff6aa8'][floor(r() * 3)], q => sin(PI * min(1, q * mix(1, 1.8, k))) ** 2 * .9); }
+  for (let i = 0; i < 16; i++) { const s = r() < .5 ? -1 : 1, x0 = s * mix(60, 112, r()); pen(x, [[x0, -60 + 50 * r()], [x0 + s * 22, -34 + 40 * r()], [x0 + s * mix(26, 52, r()), 10 + 50 * r()]], mix(1, 4, r()), INK, IN); }
+  // beside the cheeks, from behind the goggles
+  for (const s of [-1, 1]) { const q = rng(s < 0 ? 7 : 57), sh = s < 0 ? ['#39b4e2', '#7fe0f7'] : ['#e0327e', '#ff6aa8'];
+    for (let i = 0; i < 20; i++) { const a = q(), c = q(), x0 = s * mix(138, 102, a), y0 = mix(146, 168, q()), e = mix(240, 352, c), bow = mix(-2, 18, q()), end = mix(-22, 24, q()); lock(x, [[x0, y0], [x0 + s * bow, mix(y0, e, .33)], [x0 + s * mix(-9, 8, q()), mix(y0, e, .68)], [x0 + s * end, e]], mix(2.4, 12, q() ** 1.3), HAIRC[floor(q() * 3)], q() < .65 ? sh[floor(q() * 2)] : 0, -s); }
+    for (let i = 0; i < 8; i++) { const x0 = s * mix(94, 106, q()), y0 = 176, e = mix(236, 330, q()); pen(x, [[x0, y0], [x0 + s * 5, mix(y0, e, .4)], [x0 + s * mix(-8, 6, q()), mix(y0, e, .75)], [x0 + s * mix(-16, 10, q()), e]], mix(1, 3.2, q()), INK, IN); } }
+}
+
+// ── body and face: flat planes, then pen work
+const FACE = 'M-97,150 C-97,186 -97,214 -93,236 C-89,256 -76,274 -57,289 C-40,302 -20,308 0,308 C20,308 40,302 57,289 C76,274 89,256 93,236 C97,214 97,186 97,150Z';
+const NECK = 'M-65,250 C-61,296 -61,334 -65,384 C-54,412 54,412 65,384 C61,334 61,296 65,250Z';
+function body(x) {
+  const neck = P(NECK), face = P(FACE);
+  // neck: long and straight, lit from the left, the jaw throws one clean black shadow
+  fill(x, 'M-70,372 L70,372 L70,440 L-70,440Z', INK); fill(x, neck, LIT); x.save(); x.clip(neck);
+  fill(x, 'M14,320 C10,348 6,372 0,404 L-4,420 L80,420 L80,250Z', '#2c62a0'); fill(x, 'M40,300 C46,340 46,380 40,420 L80,420 L80,280Z', NAVY); fill(x, 'M-44,330 C-34,354 -22,380 -6,404 L-20,408 C-34,384 -44,358 -44,330Z', MID);
+  fill(x, 'M-72,240 L-66,268 L-66,284 C-48,306 -28,328 -4,346 C4,350 12,346 20,340 C40,326 56,306 72,292 L72,240Z', INK); x.restore();
+  for (let i = 0; i < 11; i++) { const u = i / 10; pen(x, [[-60 + 3 * u, 300 + u * 74], [-36 + 8 * u, 318 + u * 72], [-12 + 8 * u, 342 + u * 60]], 1 + .5 * hash(i, 2), INK, i % 3 ? IN : undefined, 10); } for (let i = 0; i < 12; i++) { const u = i / 11; pen(x, [[60 - 2 * u, 298 + u * 80], [36, 322 + u * 72], [8 + 4 * u, 346 + u * 56]], 1 + .8 * hash(i, 4), INK, i % 2 ? IN : undefined, 10); }
+  pen(x, [[-65, 270], [-61, 320], [-65, 386]], 3, INK, FULL); pen(x, [[65, 270], [61, 320], [65, 386]], 4, INK, FULL); pen(x, [[-34, 326], [-20, 362], [-4, 404]], 2, INK, IN); pen(x, [[38, 326], [24, 364], [6, 404]], 2.6, INK, IN); pen(x, [[62, 300], [59, 335], [62, 372]], 1.8, PINK, FULL);
+  // jacket: level shoulders, high open collar
+  fill(x, 'M-64,372 C-76,366 -84,368 -90,380 C-130,394 -196,402 -262,424 C-312,446 -340,560 -350,680 L350,680 C340,560 312,446 262,424 C196,402 130,394 90,380 C84,368 76,366 64,372 C52,402 28,414 0,416 C-28,414 -52,402 -64,372Z', INK);
+  fill(x, 'M-64,372 C-52,402 -28,414 0,416 C28,414 52,402 64,372 L72,384 C56,418 30,432 0,434 C-30,432 -56,418 -72,384Z', '#101a34');
+  const r = rng(12); for (let i = 0; i < 34; i++) { const u = r() * 2 - 1, y = 430 + r() * 200; pen(x, [[u * 230, y], [u * 215 + 6, y + 26], [u * 190, y + 50 + 40 * r()]], 1.3, u < 0 ? '#1b5b88' : '#6a2160', undefined, 10); }
+  for (const s of [-1, 1]) { pen(x, [[s * 63, 370], [s * 80, 366], [s * 92, 381], [s * 172, 398], [s * 262, 424], [s * 308, 476], [s * 334, 570]], 3.2, PINK, u => .5 + .5 * sin(PI * u)); pen(x, [[s * 71, 386], [s * 55, 417], [s * 28, 431], [0, 434]], 1.8, s < 0 ? '#39b4e2' : '#e0327e', FULL); pen(x, [[s * 106, 400], [s * 122, 446], [s * 116, 520]], 1.6, '#24476e', FULL); pen(x, [[s * 12, 436], [s * 16, 510], [s * 14, 660]], 2, '#24476e', FULL); }
+  for (let i = 0; i < 24; i++) { const u = i / 23 * 2 - 1; pen(x, [[u * 64, 384 + 34 * (1 - u * u)], [u * 68, 397 + 34 * (1 - u * u)]], 1.1, u < 0 ? '#1f7fb4' : '#8a2a70', FULL, 4); }
+
+  // face: two halves of light, one clean edge between them
+  x.save(); x.scale(1.07, 1); const SH = '#2b5f9e', SH2 = '#1c4177'; fill(x, face, LIT); x.save(); x.clip(face);
+  fill(x, 'M3,140 L112,140 L112,330 L-24,330 C-4,318 8,304 12,290 C14,276 6,266 -2,254 L5,226 C5,218 3,209 3,200Z', SH); fill(x, 'M-29,237 C-41,243 -41,256 -29,264 C-20,270 -8,272 6,268 L2,250Z', MID);
+  fill(x, 'M72,140 L112,140 L112,300 L40,322 C68,298 84,268 86,232 C87,214 82,204 74,196Z', SH2); fill(x, 'M94,190 L112,180 L112,280 L56,300 C84,280 96,246 96,190Z', INK);
+  fill(x, 'M-108,140 L108,140 L108,190 C84,204 54,206 37,201 C24,197 18,194 12,191 L-10,191 C-16,194 -26,197 -42,201 C-64,205 -90,201 -108,188Z', NAVY); fill(x, 'M-108,187 C-90,200 -64,205 -42,200 C-28,197 -20,195 -14,192 C-20,201 -36,207 -58,208 C-80,208 -98,202 -108,195Z', MID);
+  fill(x, 'M-108,226 C-94,250 -82,268 -62,281 L-42,294 L-44,314 L-120,270Z', MID); fill(x, 'M-34,292 C-22,300 -8,300 2,294 C0,303 -12,309 -26,306Z', MID);
+  // the hollow under the lower lip wraps round to the lit side
+  fill(x, 'M-17,254 C-9,257 6,257.6 16,253.6 C14,260 8,264 -1,264 C-9,264 -15,260 -17,254Z', SH2); x.restore();
+  // nose: small, seen from below, mostly line
+  fill(x, 'M-11,172 C-13,183 -18,189 -17.5,196 C-17,202.5 -11,204 -7,202 C-3,206 4,206 7,202 C11,204 17,202.5 17.5,196 C18,189 13,183 11,172Z', SH); fill(x, 'M-11,174 C-13,184 -17.5,190 -17,195 C-13,192 -9,192 -6,195 C-7,188 -7,181 -5,174Z', LIT); fill(x, 'M4,172 L11,172 C13,183 18,189 17.5,196 C17,202.5 11,204 7,202 C10,194 8,184 4,172Z', SH2);
+  fill(x, 'M-13,199 C-10.5,194.6 -5,195.6 -3.6,200 C-6,203 -11,203 -13,199Z M13,199 C10.5,194.6 5,195.6 3.6,200 C6,203 11,203 13,199Z', INK); pen(x, [[-12, 182], [-18, 190], [-17.4, 199.5], [-11, 203.4]], 2, INK, OUT); pen(x, [[12, 182], [18, 190], [17.4, 199.5], [11, 203.4]], 2.6, INK, OUT); pen(x, [[-6, 203], [0, 206.8], [6, 203]], 2);
+  pen(x, [[-3.5, 209], [-4.5, 214], [-5, 219]], .9, MID, IN, 6); pen(x, [[4.5, 208], [5, 214], [4, 220]], 1.4, INK, IN, 6);
+  x.save(); x.translate(0, 239); x.scale(1.13, 1.10); x.translate(0, -239.4);
+  // mouth: closed and firm. Clear bow, thinner upper lip, corners a touch down, hatching instead of shine
+  fill(x, 'M-30,240 C-24,235.8 -16,230.4 -9,228 C-6,227 -2.6,228.6 0,229.6 C2.6,228.6 6,227 9,228 C16,230.4 24,235.8 30,240 C20,237.6 10,236.8 0,239 C-10,236.8 -20,237.6 -30,240Z', SH2); fill(x, 'M2,229 C5,226.4 7,226 9,227 C15,229.6 24,235.6 30,240 C20,237.6 10,236.8 1,239Z', '#12305c');
+  fill(x, 'M-30,240 C-20,238.4 -10,238 0,240.4 C10,238 20,238.4 30,240 C25,245.6 16,251.6 6,252.2 C2,252.4 -3,252.4 -7,252 C-16,251 -25,245.6 -30,240Z', '#2f6fae'); fill(x, 'M4,239.8 C12,238.4 21,238.6 30,240 C25,245.6 16,251.6 6,252.2 C10,248.6 9,243.4 4,239.8Z', SH2); fill(x, 'M-20,242.4 C-14,241 -7,241.4 -3,243 C-5,246 -14,247 -20,242.4Z', '#3f8cc4');
+  fill(x, 'M-33,241.6 C-26,238.4 -17,235.8 -7,236.6 C-3,237 -1.4,238.4 0,238.4 C1.4,238.4 3,237 7,236.6 C17,235.8 26,238.4 33,241.6 C24,240.4 12,239.2 5,240 C2,240.6 -2,240.6 -5,240 C-12,239.2 -24,240.4 -33,241.6Z', INK);
+  pen(x, [[-30, 239.6], [-20, 232.8], [-9, 227.6], [-4.5, 227.9], [0, 229.4], [4.5, 227.9], [9, 227.6], [20, 232.8], [30, 239.6]], 1.25, INK, FULL); pen(x, [[-20, 248.6], [-10, 252.4], [0, 253], [10, 252.4], [21, 248]], 2, INK, u => .35 + .65 * sin(PI * u)); pen(x, [[-32, 241], [-34.5, 243], [-35.5, 246]], 1.1, INK, OUT, 6); pen(x, [[32, 241], [34.5, 243], [35.5, 246.5]], 1.4, INK, OUT, 6);
+  for (let i = 0; i < 15; i++) { const u = i / 14 * 1.7 - .85; if (abs(u) > .4) pen(x, [[u * 27, 241.4], [u * 25.5, 244.4 + (1 - u * u)], [u * 23, 246.4 + 4.4 * hash(i, 3) * (1 - .5 * u * u)]], .75, INK, IN, 6); pen(x, [[u * 26, 236.8], [u * 23, 233.6], [u * 19.5, 230.4 + 2.4 * hash(i, 8)]], .75, INK, IN, 6); }
+  x.restore(); hatch(x, face, -32, 254, .9, 20, 3, 5, .8, INK, 23, 2);
+  hatch(x, face, 1, 259, .2, 26, 2.6, 5, .9, INK, 21, 2); hatch(x, face, 42, 246, -.95, 18, 3, 6, .9, INK, 22, 2);
+  // contour, then hatching only where the light turns
+  pen(x, [[-98, 176], [-97, 212], [-93, 237], [-80, 268], [-57, 290], [-29, 304], [0, 309.5], [30, 304], [58, 290], [81, 268], [94, 237], [98, 212], [99, 176]], 4.6, INK, u => .5 + .5 * u);
+  hatch(x, face, -70, 258, .80, 40, 4, 10, .95, INK, 30, 2); hatch(x, face, -36, 290, .62, 30, 3.4, 8, .95, INK, 31, 2); hatch(x, face, 60, 222, -1.05, 40, 4, 11, 1, INK, 32, 2); hatch(x, face, 58, 258, -.75, 44, 3.8, 14, 1.1, INK, 33, 2); hatch(x, face, 30, 288, -.6, 36, 3.4, 10, 1, INK, 34, 2); hatch(x, face, -34, 214, .3, 26, 3, 5, .8, INK, 35, 1); hatch(x, face, -88, 226, 1.1, 24, 4, 7, .8, INK, 36, 1);
+  x.globalAlpha = .55; for (const p of ['M-96,222 L-70,226 L-62,248 L-46,254', 'M-62,248 L-74,262', 'M34,298 L38,278 L58,268 L62,250', 'M-24,276 L-26,288 L-10,292', 'M44,218 L44,232 L54,236']) line(x, p, .75, INK); x.globalAlpha = 1;
+  pen(x, [[95, 200], [92, 232], [80, 262], [56, 287]], 2.4, PINK, FULL); x.restore();
+}
+
+// ── goggles
+const SHELL = 'M-132,38 C-88,29 88,29 132,38 C150,42 159,55 159,76 L157,128 C156,148 150,163 139,174 C124,188 98,198 72,198 C58,198 48,194 40,188 C30,181 24,178 13,177 C4,176 -4,176 -13,177 C-24,178 -30,181 -40,188 C-48,194 -58,198 -72,198 C-98,198 -124,188 -139,174 C-150,163 -156,148 -157,128 L-159,76 C-159,55 -150,42 -132,38Z';
+const LENS = 'M-122,56 C-80,49 80,49 122,56 C135,58 142,66 141.5,79 L139.5,124 C138.5,142 130,152 112,154.5 C86,157 62,157 46,150 C32,143 26,132 0,132 C-26,132 -32,143 -46,150 C-62,157 -86,157 -112,154.5 C-130,152 -138.5,142 -139.5,124 L-141.5,79 C-142,66 -135,58 -122,56Z';
+function goggles(x) {
+  // straps
+  for (const s of [-1, 1]) { fill(x, `M${s * 150},66 L${s * 176},78 L${s * 174},150 L${s * 148},166Z`, INK); for (let i = 0; i < 5; i++) pen(x, [[s * 160, 82 + i * 15], [s * 172, 86 + i * 14]], 1.6, s < 0 ? '#2a9fd0' : PINK, FULL, 4); }
+  fill(x, 'M-15,38 L-13,-112 L13,-112 L15,38Z', INK); for (let i = 0; i < 17; i++) pen(x, [[-11, 26 - i * 8], [0, 24 - i * 8], [11, 26 - i * 8]], 1.3, '#2a6d98', FULL, 6); pen(x, [[-14, 34], [-12, -110]], 1.4, '#4ec6ea', FULL); pen(x, [[14, 34], [12, -110]], 1.4, PINK, FULL);
+  const sh = P(SHELL), le = P(LENS); fill(x, sh, INK); x.save(); x.clip(sh);
+  fill(x, 'M-150,150 C-138,172 -112,183 -84,184 C-62,184 -52,179 -42,172 C-32,165 -20,161 0,161 C20,161 32,165 42,172 C52,179 62,184 84,184 C112,183 138,172 150,150 L150,154 C138,180 112,191 84,191 C60,191 50,187 40,180 C30,173 18,169 0,169 C-18,169 -30,173 -40,180 C-50,187 -60,191 -84,191 C-112,191 -138,180 -150,154Z', '#13203c');
+  const r = rng(41); for (let i = 0; i < 30; i++) { const s = r() < .5 ? -1 : 1, a = mix(50, 146, r()); pen(x, [[s * a, 160 + 6 * r()], [s * (a - 9), 172 + 8 * r()], [s * (a - 22), 184 + 10 * r()]], 1.1, s < 0 ? '#2a7fae' : '#a02a6e', IN, 8); }
+  for (const [y, w, c] of [[164, 1.6, '#2a9fd0'], [174, 1, '#1b5b88']]) pen(x, [[-148, y - 22], [-124, y], [-90, y + 5], [-52, y - 1], [-24, y - 13], [0, y - 15]], w, c, FULL); pen(x, [[148, 142], [124, 164], [90, 169], [52, 163], [24, 151], [0, 149]], 1.8, PINK, FULL); pen(x, [[146, 154], [122, 175], [88, 180], [50, 173]], 1, '#a02a6e', FULL);
+  for (const s of [-1, 1]) { line(x, `M${s * 146},62 L${s * 153},70 L${s * 151},128`, 1.4, s < 0 ? '#2a9fd0' : PINK); for (let i = 0; i < 4; i++) line(x, `M${s * 146},${88 + i * 9} L${s * 156},${88 + i * 9}`, 2, '#1d3154'); }
+  x.restore();
+  const q = rng(44); for (let i = 0; i < 26; i++) { const u = q() * 2 - 1; pen(x, [[u * 140, 33 + 4 * q() + 8 * u * u * u * u], [u * 137, 39 + 5 * q() + 8 * u ** 4], [u * 133, 45 + 4 * q() + 8 * u ** 4]], .9, u < 0 ? '#2a7fae' : '#a02a6e', IN, 6); } for (const [a, b, w2, h2] of [[-60, 40, 26, 4]]) { x.lineWidth = 1; x.strokeStyle = a < 0 ? '#39b4e2' : '#5a7cc0'; x.strokeRect(a, b, w2, h2); }
+  // lens rim, hole for the lens, light
+  line(x, le, 9, '#0c1730'); x.save(); x.globalCompositeOperation = 'destination-out'; x.fill(le); x.restore(); line(x, le, 1.6, '#2a4f7c');
+  for (const s of [-1, 1]) pen(x, [[s * 40, 38], [s * 90, 40], [s * 130, 45]], 1.2, s < 0 ? '#2a9fd0' : '#c22a72', FULL); for (const [a, b, c] of [[-82, 41, GOLDL], [86, 41, PINK], [148, 134, '#56cdf0'], [-149, 134, PINK]]) { x.beginPath(); x.arc(a, b, 2, 0, 7); x.fillStyle = c; x.fill(); }
+  pen(x, [[-158, 110], [-159.5, 74], [-150, 46], [-124, 36.5], [-60, 31.5], [0, 31], [60, 31.5], [124, 36.5], [150, 46], [160, 74], [157, 130], [146, 167], [118, 189], [86, 198], [56, 197]], 3, PINK, u => .25 + .75 * ss(.05, .5, u), 60); pen(x, [[-157, 118], [-155, 146], [-143, 170], [-118, 188], [-88, 197], [-56, 196], [-38, 187]], 2.4, '#3fc8ee', FULL, 30);
+}
+// yellow light round the lens (its own mask: it glows)
+function neon(x) { x.strokeStyle = '#fff'; for (const s of [-1, 1]) { x.lineWidth = 5; x.stroke(P(`M${s * 98},60 C${s * 110},60.5 ${s * 117},61 ${s * 122},62.5 C${s * 133},65 ${s * 136},70 ${s * 135.5},79 L${s * 133.5},124 C${s * 132},140 ${s * 125},147 ${s * 111},148.5 L${s * 96},149.5`)); x.lineWidth = 1.6; x.stroke(P(`M${s * 90},59.5 L${s * 40},57 M${s * 88},150 C${s * 68},150.5 ${s * 56},147 ${s * 46},141`)); } x.lineWidth = 3.4; x.stroke(P('M92,69 L112,71')); }
+
+// ── the wall of broken code, drawn once per size
+function wall() {
+  const c = document.createElement('canvas'), k = min(1, 2400 / max(W, H)); c.width = W * k; c.height = H * k; const x = c.getContext('2d'), w = c.width, h = c.height, u = h / 408 * (W > H ? 1 : .55), r = rng(77); x.fillStyle = '#0f3050'; x.fillRect(0, 0, w, h); { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#1d78a8'); g.addColorStop(.42, '#154c74'); g.addColorStop(.62, '#2a1a48'); g.addColorStop(1, '#6a1c58'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+  const cold = ['#123a5c', '#1a6490', '#2a94c2', '#46bfe6', '#7ad6ef', '#0c1f38'], hot = ['#2a1140', '#5a1a58', '#a8246c', '#f03c86', '#ff6aa6', '#120f2c'], pick = (X, l) => { const p = sat((X / w - .52) * 2.6 + (r() - .5) * .7); return (r() < p ? hot : cold)[l]; };
+  for (let i = 0; i < 260; i++) { const X = r() * w, Y = r() * h; x.globalAlpha = .35 + .5 * r(); x.fillStyle = pick(X, floor(r() ** 1.5 * 4)); x.fillRect(X - 30 * u, Y, (18 + 90 * r()) * u, (4 + 34 * r() * r()) * u); }
+  // dry brush: blocks broken into slivers
+  for (let i = 0; i < 300; i++) { const X = r() * w, Y = r() * h, L = (10 + 34 * r()) * u, N = 5 + r() * 26; x.fillStyle = pick(X, r() < .25 ? 5 : 1 + floor(r() * 4)); for (let j = 0; j < N; j++) { x.globalAlpha = .4 + .6 * r(); x.fillRect(X + (r() < .3 ? (r() - .5) * 16 * u : 0), Y + j * 1.5 * u, L * (r() < .35 ? .3 + 1.1 * r() : 1), 1.25 * u); } }
+  for (let i = 0; i < 90; i++) { const X = r() * w, Y = r() * h, N = 6 + r() * 22; x.fillStyle = pick(X, 3 + floor(r() * 2)); x.globalAlpha = .85; for (let j = 0; j < N; j++) if (r() < .7) x.fillRect(X + j * 2.1 * u, Y, 1.1 * u, (3 + 5 * r()) * u); }
+  x.globalAlpha = .55; for (let i = 0; i < 70; i++) { const X = floor(r() * 60) / 60 * w, Y = floor(r() * 34) / 34 * h, L = (40 + 200 * r()) * u; x.fillStyle = pick(X, 4); r() < .55 ? x.fillRect(X, Y, L, .7 * u) : x.fillRect(X, Y, .7 * u, L * .6); }
+  const T = 'auksas idėja šviesa akys gold more faster prompt token model weights dream now again yes 0x4155 { } => return if (light) while(true) await think();'.split(' '); x.textBaseline = 'top'; for (let i = 0; i < 46; i++) { const X = r() * w, Y = r() * h, n = 2 + r() * 7; x.font = `${(4.2 + 2 * r()) * u}px Consolas,Menlo,monospace`; x.fillStyle = pick(X, 3 + floor(r() * 2)); for (let j = 0; j < n; j++) { x.globalAlpha = .45 + .5 * r(); x.fillText(Array.from({ length: 1 + floor(r() * 5) }, () => T[floor(r() * T.length)]).join(' '), X + floor(r() * 3) * 6 * u, Y + j * 6.4 * u); } }
+  return c;
+}
+// a tile of circuit traces for the gold
+function board() { const n = 32, k = 16, c = document.createElement('canvas'); c.width = c.height = n * k; const x = c.getContext('2d'), E = new Set(), r = rng(9), id = (a, b) => ((a + n) % n) + ',' + ((b + n) % n); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 4; for (let q = 0; q < 170; q++) { let a = floor(r() * n), b = floor(r() * n), d = floor(r() * 4); if (E.has(id(a, b))) continue; E.add(id(a, b)); const dot = (X, Y) => { x.beginPath(); x.arc(X * k + 8, Y * k + 8, 5, 0, 7); x.fill(); }; dot(a, b); for (let i = 0; i < 3 + r() * 12; i++) { if (r() < .25) d = (d + (r() < .5 ? 1 : 3)) % 4; const A = a + [1, 0, -1, 0][d], B = b + [0, 1, 0, -1][d]; if (A < 0 || B < 0 || A >= n || B >= n || E.has(id(A, B))) break; x.beginPath(); x.moveTo(a * k + 8, b * k + 8); x.lineTo(A * k + 8, B * k + 8); x.stroke(); a = A; b = B; E.add(id(a, b)); } dot(a, b); } return c; }
+
+// ── gold: rivers from under the goggles. Only a height map; the shader makes it metal.
+const RIV = [[5.6, [[-63, 180], [-66, 206], [-68, 230], [-67, 252], [-62, 272], [-57, 293]], 392], [2.7, [[-79, 178], [-81, 204], [-82, 226], [-81, 246], [-78, 262]], 0], [2.0, [[-51, 186], [-52, 204], [-54, 216], [-54, 224]], 0], [4.8, [[61, 180], [64, 208], [66, 232], [65, 254], [60, 274], [56, 293]], 362], [2.6, [[78, 178], [81, 204], [82, 228], [80, 252], [75, 279]], 410], [1.9, [[50, 184], [51, 206], [54, 224], [55, 238]], 0]]
+  .map(([w, p, drip], n) => { const c = curve(p, 34), e = c[c.length - 1]; if (drip) for (let y = e[1] + 5; y < drip; y += 5) c.push([e[0] + sin(y * .03 + n) * 1.1, y]); return { w, c, n, m: 34, drip }; });
+let gc, gx; function gold() {
+  const k = gc.width / W; gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-over'; gx.fillStyle = '#000'; gx.fillRect(0, 0, gc.width, gc.height); gx.setTransform(S * k, 0, 0, S * k, OX * k, OY * k); gx.globalCompositeOperation = 'lighter'; gx.fillStyle = 'rgb(43,43,43)';
+  for (const { w, c, n, m, drip } of RIV) { const N = c.length, last = drip ? N : m + 1, half = c.map((p, i) => { const f = i > m, y = p[1]; let q = w * (f ? mix(.42, .16, (i - m) / (N - m)) : mix(1.15, .72, i / m)) * (1 + .24 * sin(i * .27 - t * 1.1 + n * 2) + .12 * sin(i * .63 - t * 1.7 + n)); q *= 1 + 1.1 * exp(-i * .30); if (drip && abs(i - m) < 5) q = max(q, w * .62 * (1 - abs(i - m) / 6)); if (f) { const s = ((t * .13 + n * .23) % 1) ** 1.6, Y = mix(c[m][1], drip, s), d = (y - Y) / (w * .55 + 2.2); q += w * .42 * exp(-d * d); } if (!drip && i > m - 8) { const z = (i - m + 4) / 4; q = w * 1.3 * Math.sqrt(max(0, 1 - z * z)); } if (drip && i > N - 6) { const z = (i - N + 3.5) / 2.6; q = max(q * (1 - ss(N - 4, N, i)), w * .40 * Math.sqrt(max(0, 1 - z * z))); } return q; }), len = min(last, N);
+    if (drip) for (let b = 0; b < 2; b++) { const s = (t * .16 + b * .5 + n * .37) % 1, y = drip + 4 + 260 * s * s, R = w * .30 + 1.3; for (let z = 0; z < 6; z++) { const f = 1 - z / 6.5; gx.beginPath(); gx.moveTo(c[N - 1][0], y - R * 2.6 * f); gx.bezierCurveTo(c[N - 1][0] + R * 1.5 * f, y, c[N - 1][0] + R * f, y + R * 1.3 * f, c[N - 1][0], y + R * 1.3 * f); gx.bezierCurveTo(c[N - 1][0] - R * f, y + R * 1.3 * f, c[N - 1][0] - R * 1.5 * f, y, c[N - 1][0], y - R * 2.6 * f); gx.fill(); } }
+    for (let z = 0; z < 6; z++) { const f = 1 - z / 6.5; gx.beginPath(); for (let i = 0; i < len; i++) { const X = c[i][0] - half[i] * f; i ? gx.lineTo(X, c[i][1]) : gx.moveTo(X, c[i][1]); } for (let i = len - 1; i >= 0; i--) gx.lineTo(c[i][0] + half[i] * f, c[i][1]); gx.fill(); } }
+}
+
+const VS = `#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`, FS = `#version 300 es
+precision highp float;uniform sampler2D A,B,C,D,E,F,G,N;uniform vec2 R,O;uniform float S,t;out vec4 o;
+float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*7.13+p.x*3.7);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+vec4 L(sampler2D s,vec2 q){vec2 u=(q-vec2(${X0},${Y0}))/vec2(${TW},${TH});return u.x<0.||u.y<0.||u.x>1.||u.y>1.?vec4(0):texture(s,u);}
+vec3 wall(vec2 u,float amp){ // slabs of the wall slide past each other, slowly
+ float r=floor(u.y*46.),b=floor(u.y*9.);float d=(sin(t*.22+h1(vec2(b,3.))*40.)*.010+sin(t*.35+h1(vec2(r,7.))*40.)*.0045)*amp;float k=floor(t*2.5);if(h1(vec2(r,k))>.975)d+=(h1(vec2(r,k+9.))-.5)*.05*amp;
+ vec2 v=vec2(u.x+d,u.y);vec3 c=texture(A,v).rgb;c.r=mix(c.r,texture(A,v+vec2(.0022,0)).r,.8);vec2 g=floor(vec2(u.x*70.,u.y*52.));float f=h1(g+floor(t*1.6+h1(g)*9.)*.37);if(f>.988)c=mix(c,u.x>.52+.2*(h1(g.yx)-.5)?vec3(1.,.25,.55):vec3(.45,.9,1.),.75);c*=.98+.10*sin(t*.5+h1(vec2(b,1.))*30.);c=mix(vec3(dot(c,vec3(.33))),c,1.15);return c;}
+float gh(vec2 p){vec2 u=p/R,e=1.6*S/R;return (texture(F,u).r*2.+texture(F,u+vec2(e.x,0)).r+texture(F,u-vec2(e.x,0)).r+texture(F,u+vec2(0,e.y)).r+texture(F,u-vec2(0,e.y)).r)/6.;}
+void over(inout vec3 c,vec4 s){c=c*(1.-s.a)+s.rgb;}
+uniform vec2 Q,V;void main(){vec2 p=gl_FragCoord.xy/Q*V,u=p/R,q=(p-O)/S;vec3 c=vec3(0);
+ c*=1.-.45*exp(-pow(length((q-vec2(0,190))/vec2(230,250)),4.));
+ float id=0.;float w=smoothstep(60.,350.,q.y);w*=w;float s=q.x<0.?0.:1.7;vec2 sway=vec2(sin(t*.62+q.y*.016+s)*7.+sin(t*1.17+q.y*.035+q.x*.02)*2.6,sin(t*.8+q.x*.03)*1.6)*w*(.6+.9*smoothstep(110.,210.,abs(q.x)));
+ {vec2 hz=q-sway;vec3 hc=q.x<0.?vec3(.16,.62,.86):vec3(.86,.16,.48);vec4 b=L(B,hz);over(c,b);c+=hc*b.a*(1.-L(B,hz+vec2(sign(q.x)*1.5,1.)).a)*.85;if(b.a>.5)id=.25;}
+ vec4 f=L(C,q);over(c,f);if(f.a>.5)id=.5;
+ // gold, sliced by the glitch
+ float row=floor(q.y/3.2),tk=floor(t*5.);vec2 gp=p;float gl=step(.975,h1(vec2(row,tk)))+step(.93,h1(vec2(floor(q.y/11.),tk*.5+.3)))*step(.5,h1(vec2(row,3.)));gl*=step(207.,q.y);if(gl>0.)gp.x+=(h1(vec2(row,tk+4.))-.5)*7.*S;
+ float h=gh(gp),e=1.3*S;vec2 n=vec2(gh(gp-vec2(e,0))-gh(gp+vec2(e,0)),gh(gp-vec2(0,e))-gh(gp+vec2(0,e)));
+ float lit=0.;{vec2 z=vec2(9.*S);for(int i=0;i<12;i++){float a=float(i)*2.4,r=sqrt(float(i)+.5)/3.5;lit+=texture(F,(p+vec2(cos(a),sin(a))*r*z*1.6)/R).r;}lit/=12.;}
+ c+=vec3(1.,.55,.12)*lit*(.30+.10*sin(t*1.1))*(1.-step(.09,h));
+ if(h>.035){float fl=ns(vec2(q.x*.22,q.y*.055-t*.55)),f2=ns(vec2(q.x*.5+9.,q.y*.12-t*1.1));float v=.57+dot(n,vec2(-.62,-.5))*1.5*-1.+(fl-.5)*.75+(f2-.5)*.28;
+  float aa=.035;vec3 g=vec3(.42,.17,.03);g=mix(g,vec3(.80,.42,.04),smoothstep(.28-aa,.28+aa,v));g=mix(g,vec3(1.,.72,.10),smoothstep(.45-aa,.45+aa,v));g=mix(g,vec3(1.,.90,.42),smoothstep(.64-aa,.64+aa,v));g=mix(g,vec3(1.,.99,.88),smoothstep(.80-aa,.80+aa,v));
+  // the board, on top of the metal, in colours gold does not have
+  float z=ns(vec2(q.x*.045+3.,q.y*.035-t*.12))+.12*ns(q*.2),on=smoothstep(.56,.60,z);float ph=floor(t*.55+ns(q*.03+t*.05)*2.4+(gl>0.?2.:0.));float m=mod(ph,5.);vec3 ne=m<1.?vec3(0,1,.95):m<2.?vec3(1,.12,.62):m<3.?vec3(.55,.30,1.):m<4.?vec3(.55,1,.12):vec3(.15,.55,1);
+  float tr=texture(G,vec2(q.x,q.y-t*2.5)/104.).a;float pu=smoothstep(.75,1.,sin(q.y*.10-t*2.4+q.x*.05));g=mix(g,g*vec3(.62,.46,.46),on*.8);g=mix(g,ne*1.1+pu*.7,on*tr);vec2 cell=floor(q/2.4);if(h1(cell+tk*.7)>.985)g=ne;if(gl>0.)g=mix(g,ne,.8);
+  float edge=smoothstep(.035,.055,h),ink=1.-smoothstep(.10,.17,h);g=mix(g,vec3(.10,.035,.02),ink);c=mix(c,g,edge);if(h>.06)id=.75;}
+ // goggles: the lens is a darker window on the same wall
+ vec4 k=L(D,q);float ne=L(N,q).r,le=L(N,q).g;
+ {vec2 lu=vec2(.5)+vec2(q.x,q.y-104.)*vec2(-1.,1.)/vec2(560.,300.)+vec2(.06*sin(t*.11),0);vec3 l=wall(lu,1.6);float y=dot(l,vec3(.3,.5,.2));float side=smoothstep(-60.,90.,-q.x+60.*(h1(vec2(floor(q.y/5.),1.))-.5));l=mix(vec3(.10,.42,.66),vec3(.98,.20,.50),clamp(side*.75+(l.r-l.b)*.6,0.,1.))*smoothstep(.12,.62,y)*1.25+vec3(.02,.045,.11);l*=.80+.2*smoothstep(150.,60.,q.y);l+=vec3(.35,.8,1.)*.07*step(abs(q.x*.8+q.y-60.+0.),16.);over(c,vec4(l*le,le));}
+ {vec4 z=L(E,q-sway);over(c,z);if(z.a>.5)id=.25;}over(c,k);if(k.a>.5)id=.4;if(le>.5)id=1.;
+ float gw=0.;for(int i=0;i<18;i++){float a=float(i)*2.4,r=sqrt(float(i)+.5)*3.1;gw+=L(N,q+vec2(cos(a),sin(a))*r).r*exp(-r*r*.012);}gw/=9.;float bl=.93+.07*sin(t*1.7);c+=vec3(1.,.60,.03)*gw*1.05*bl;c=mix(c,vec3(1.,.84,.06),smoothstep(.2,.7,ne));c=mix(c,vec3(1.,.96,.55),smoothstep(.93,1.,gw)*ne*.5);
+ vec2 vv=u-.5;c*=1.-dot(vv,vv)*.55;o=vec4(c,id);}`;
+// ── characters
+const SET = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '─│╱╲┌┐└┘●▄▌', NG = SET.length, TXT = 'auksas idėja šviesa akys gold more faster prompt token model weights dream now again yes return if (light) while(true) await think(); 0x4155 { } => '.normalize('NFD').replace(/[^\x20-\x7e]/g, '');
+let cw, ch, cols, rows; function glyphs() { const c = document.createElement('canvas'); c.width = 16 * cw; c.height = ceil(NG / 16) * ch; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = x.strokeStyle = '#fff'; x.textAlign = 'center'; x.font = `600 ${ch * .95}px ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,Menlo,monospace`; x.lineWidth = max(1, cw * .22); x.lineCap = 'square';
+  [...SET].forEach((s, i) => { const X = i % 16 * cw, Y = floor(i / 16) * ch, k = i - 95, mx = X + cw / 2, my = Y + ch / 2, l = (...p) => { x.beginPath(); p.forEach(([a, b], n) => n ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); }; x.save(); x.beginPath(); x.rect(X, Y, cw, ch); x.clip(); const LF = [X, my], RT = [X + cw, my], UP = [mx, Y], DN = [mx, Y + ch], C = [mx, my];
+    if (k < 0) x.fillText(s, mx, Y + ch * .77); else if (k === 0) l(LF, RT); else if (k === 1) l(UP, DN); else if (k === 2) l([X, Y + ch], [X + cw, Y]); else if (k === 3) l([X, Y], [X + cw, Y + ch]); else if (k < 8) l([RT, LF, RT, LF][k - 4], C, [DN, DN, UP, UP][k - 4]); else if (k === 8) { x.beginPath(); x.arc(mx, my, cw * .4, 0, 7); x.fill(); } else if (k === 9) x.fillRect(X, my, cw, ch); else x.fillRect(X, Y, cw / 2, ch); x.restore(); });
+  const d = x.getImageData(0, 0, c.width, c.height).data, raw = new Float32Array(NG * 24), nor = new Float32Array(NG * 24); for (let g = 0; g < NG; g++) { const X = g % 16 * cw, Y = floor(g / 16) * ch, n = new Float32Array(24); for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const q = min(5, floor((j + .5) * 6 / ch)) * 4 + min(3, floor((i + .5) * 4 / cw)); raw[g * 24 + q] += d[((Y + j) * c.width + X + i) * 4 + 3] / 255; n[q]++; } let m = 0; for (let q = 0; q < 24; q++) m += (raw[g * 24 + q] /= n[q] || 1) / 24; let e = 0; for (let q = 0; q < 24; q++) e += (raw[g * 24 + q] - m) ** 2; e = Math.sqrt(e) || 1e9; for (let q = 0; q < 24; q++) nor[g * 24 + q] = (raw[g * 24 + q] - m) / e; }
+  return { c, raw, nor }; }
+// one pass per cell: fit a character
+const FC = `#version 300 es
+precision highp float;precision highp int;uniform sampler2D I,N,M,T;uniform vec2 Z;uniform float t;layout(location=0)out vec4 a;layout(location=1)out vec4 b;
+float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*7.13+p.x*3.7);}
+int tx(float i){return int(texelFetch(T,ivec2(int(mod(i,${TXT.length}.)),0),0).r*255.+.5);}
+void main(){ivec2 c=ivec2(gl_FragCoord.xy),o=c*ivec2(4,6);vec2 f=vec2(c);vec4 L[6];vec3 P[24];float m=0.,id=texelFetch(I,o+ivec2(2,3),0).a;vec3 avg=vec3(0);
+ for(int j=0;j<6;j++)for(int i=0;i<4;i++){vec3 v=min(texelFetch(I,o+ivec2(i,j),0).rgb,1.);P[j*4+i]=v;avg+=v;float l=dot(v,vec3(.35,.45,.20));L[j][i]=l;m+=l;}
+ m/=24.;avg/=24.;float e=0.;for(int j=0;j<6;j++){L[j]-=m;e+=dot(L[j],L[j]);}e=sqrt(e/24.);
+ int g=0;bool rev=false;vec3 A,B;
+ if(e>.040){float best=-1.;for(int k=1;k<${NG};k++){float s=0.;for(int j=0;j<6;j++)s+=dot(L[j],texelFetch(N,ivec2(j,k),0));float w=abs(s)*(k>103?.90:1.);if(w>best){best=w;g=k;rev=s<0.;}}
+  A=B=vec3(0);float wa=1e-4,wb=1e-4;for(int j=0;j<6;j++){vec4 r=texelFetch(M,ivec2(j,g),0);for(int i=0;i<4;i++){A+=P[j*4+i]*r[i];wa+=r[i];B+=P[j*4+i]*(1.-r[i]);wb+=1.-r[i];}}A/=wa;B/=wb;A=mix(A,A+(A-B)*.35,1.);A=max(A,0.);}
+ else{ // flat: running text, by what the cell belongs to
+  float k=0.,n=0.;
+  if(id<.1||id>.9){float r=floor(h1(vec2(f.y,3.))*900.),sp=(h1(vec2(f.y,8.))-.5)*5.;n=f.x+r+floor(t*sp);float z=h1(vec2(floor(f.x/9.),floor(f.y/3.))+floor(t*.7+h1(floor(f/vec2(9.,3.)))*5.)*.31);if(z>.93)n=h1(f+floor(t*12.))*${TXT.length}.;k=.42;}
+  else if(id>.7){n=f.y-floor(t*6.+h1(vec2(f.x,1.))*90.)+f.x*37.;k=.30;}
+  else if(id>.45){n=f.x+f.y*17.;k=.17;}else{n=f.x*3.+f.y*29.;k=.35;}
+  g=tx(n);if(id<.1)k*=smoothstep(.0,.06,max(avg.r,max(avg.g,avg.b)));A=avg*(1.+k)+k*.10;B=avg*(1.-k*.62);}
+ a=vec4(A,float(g)/255.);b=vec4(B,1);}`, FD = `#version 300 es
+precision highp float;uniform sampler2D A,B,G,W;uniform vec2 R,Z,K;out vec4 o;
+void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);ivec2 c=ivec2(p/Z);vec4 a=texelFetch(A,c,0);int g=int(a.a*255.+.5);float k=texelFetch(G,ivec2(g%16,g/16)*ivec2(Z)+ivec2(mod(p,Z)),0).a;vec3 s=mix(texelFetch(B,c,0).rgb,a.rgb,k);
+ vec2 u=p/(K*Z);vec3 gl=vec3(0);float w=0.;for(int i=0;i<16;i++){float r=sqrt(float(i)+.5)*1.5,t=float(i)*2.4,q=exp(-r*r*.05);gl+=texture(W,u+vec2(cos(t),sin(t)*.55)*r/K).rgb*q;w+=q;}gl/=w;float m=max(gl.r,max(gl.g,gl.b));s+=gl*smoothstep(.45,1.,m)*.16;o=vec4(s,1);}`;
+const prog = fs => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); return p; };
+let fit, draw, fbS, fbC, extra = []; const uni = (p, n) => gl.getUniformLocation(p, n);
+function tex(unit, i, w, h, inner, format, type, data, filter = gl.NEAREST) { extra[i] ??= gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, extra[i]); data instanceof HTMLCanvasElement ? gl.texImage2D(gl.TEXTURE_2D, 0, inner, format, type, data) : gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, format, type, data); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, filter); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); }
+function grid() {
+  ch = max(7, Math.round(S * (+new URLSearchParams(location.search).get('ch') || 3.3))); cw = max(4, Math.round(ch * .54)); cols = ceil(W / cw); rows = ceil(H / ch); const { c, raw, nor } = glyphs(), B = gl.UNSIGNED_BYTE;
+  tex(8, 0, cols * 4, rows * 6, gl.RGBA8, gl.RGBA, B, null); tex(9, 1, 6, NG, gl.RGBA32F, gl.RGBA, gl.FLOAT, null); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); tex(9, 1, 6, NG, gl.RGBA32F, gl.RGBA, gl.FLOAT, nor); tex(10, 2, 6, NG, gl.RGBA32F, gl.RGBA, gl.FLOAT, raw); tex(11, 3, TXT.length, 1, gl.R8, gl.RED, B, null); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); tex(11, 3, TXT.length, 1, gl.R8, gl.RED, B, Uint8Array.from(TXT, k => k.charCodeAt(0) - 32)); tex(12, 4, 0, 0, gl.RGBA, gl.RGBA, B, c); tex(13, 5, cols, rows, gl.RGBA8, gl.RGBA, B, null); tex(14, 6, cols, rows, gl.RGBA8, gl.RGBA, B, null); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  fbS ??= gl.createFramebuffer(); fbC ??= gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbS); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, extra[0], 0); gl.bindFramebuffer(gl.FRAMEBUFFER, fbC); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, extra[5], 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, extra[6], 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  fit ??= prog(FC); draw ??= prog(FD); gl.useProgram(fit); [['I', 8], ['N', 9], ['M', 10], ['T', 11]].forEach(([n, u]) => gl.uniform1i(uni(fit, n), u)); gl.useProgram(draw); [['A', 13], ['B', 14], ['G', 12], ['W', 15]].forEach(([n, u]) => gl.uniform1i(uni(draw, n), u)); gl.uniform2f(uni(draw, 'R'), W, H); gl.uniform2f(uni(draw, 'Z'), cw, ch); gl.uniform2f(uni(draw, 'K'), cols, rows);
+  const sm = gl.createSampler(); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.samplerParameteri(sm, k, gl.LINEAR); gl.bindSampler(15, sm); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, extra[6]);
+  gl.useProgram(pr); gl.uniform2f(U('Q'), cols * 4, rows * 6); gl.uniform2f(U('V'), cols * cw, rows * ch);
+}
+let pr, U, tx = []; function size() {
+  const D = min(devicePixelRatio || 1, 2); W = Math.round(innerWidth * D); H = Math.round(innerHeight * D); cv.width = W; cv.height = H; const a = W / H; S = a > 1.2 ? max(H / 408, W / 980) : min(W / 372, H / 408); OX = W * .5; OY = a > 1.2 ? (H - 408 * S) * .4 : H * .40 - 150 * S;
+  if (!pr) { pr = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(pr, h); } gl.linkProgram(pr); gl.useProgram(pr); U = n => gl.getUniformLocation(pr, n); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); [...'ABCDEFGN'].forEach((n, i) => { tx[i] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tx[i]); gl.uniform1i(U(n), i); }); }
+  gc = document.createElement('canvas'); gc.width = ceil(W / 2); gc.height = ceil(H / 2); gx = gc.getContext('2d'); const mask = layer(x => { x.fillStyle = '#000'; x.fillRect(X0, Y0, TW, TH); fill(x, LENS, 'rgb(0,255,0)'); x.globalCompositeOperation = 'lighter'; const m = layer(neon), n = m.getContext('2d'); n.setTransform(1, 0, 0, 1, 0, 0); n.globalCompositeOperation = 'source-in'; n.fillStyle = '#f00'; n.fillRect(0, 0, m.width, m.height); x.drawImage(m, X0, Y0, TW, TH); });
+  [wall(), layer(hairBack), layer(body), layer(goggles), layer(hairFront), gc, board(), mask].forEach((c, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); const wr = i === 0 ? gl.MIRRORED_REPEAT : i === 6 ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wr); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wr); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, i === 5 ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); if (i !== 5) gl.generateMipmap(gl.TEXTURE_2D); });
+  gl.useProgram(pr); gl.uniform2f(U('R'), W, H); gl.uniform2f(U('O'), OX, OY); gl.uniform1f(U('S'), S); grid();
+}
+function render() { gold(); gl.activeTexture(gl.TEXTURE5); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, gc); gl.useProgram(pr); gl.uniform1f(U('t'), t); gl.bindFramebuffer(gl.FRAMEBUFFER, fbS); gl.viewport(0, 0, cols * 4, rows * 6); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.useProgram(fit); gl.uniform1f(uni(fit, 't'), t); gl.bindFramebuffer(gl.FRAMEBUFFER, fbC); gl.viewport(0, 0, cols, rows); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.useProgram(draw); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+let last = 0; function frame(n) { if (!live) return; requestAnimationFrame(frame); const dt = min(.05, (n - last) / 1000 || 0); last = n; t += dt; render(); }
+addEventListener('resize', () => { size(); render(); }); size(); t = 20; const q = new URLSearchParams(location.search);
+window.__gold = { run: s => { t += s; render(); }, stop: () => { live = false; }, set: () => {}, get: () => ({ t, W, H, S }) };
+if (q.has('at')) { live = false; t = +q.get('at'); render(); } else if (calm) render(); else requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
