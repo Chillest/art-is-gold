@@ -22,6 +22,8 @@
   body { font: 16px/1.5 var(--serif); -webkit-tap-highlight-color: transparent; }
   canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   canvas#scene:active { cursor: grabbing; }
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 90% at 40% 55%, transparent 55%, rgba(5,3,2,.75)); }
 
   .placard {
     position: fixed; right: 6vw; top: 50%; width: min(30rem, 38vw);
@@ -130,8 +132,7 @@
 {
   "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/",
-    "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
   }
 }
 </script>
@@ -149,7 +150,6 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import * as CANNON from 'cannon-es';
 
 const CATS = window.CATEGORIES, FACTS = window.FACTS;
 const $ = id => document.getElementById(id);
@@ -170,7 +170,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const BG = 0x0b0704;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(BG);
-scene.fog = new THREE.Fog(BG, 7, 22);
+scene.fog = new THREE.Fog(BG, 8, 30);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.22;
@@ -178,7 +178,7 @@ const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
 
 // ── The lane ──────────────────────────────────────────────────────────
 // Near to far: six bands, one per subject. A strong throw reaches the oddities.
-const START_Z = 1.6, BAND0 = 0.2, BAND = 1.8, LANE_W = 3.2;
+const START_Z = 1.6, BAND0 = 0.2, BAND = 2.4, LANE_W = 3.4;
 const bandOf = z => clamp(Math.floor((BAND0 - z) / BAND), 0, 5);
 const bandCentre = i => BAND0 - BAND * (i + 0.5);
 const FAR_Z = BAND0 - BAND * 6 - 0.6;
@@ -214,6 +214,7 @@ const floor = new THREE.Mesh(
 );
 floor.rotation.x = -Math.PI / 2;
 floor.rotation.z = Math.PI / 2;          // grain runs down the lane
+floor.receiveShadow = true;
 scene.add(floor);
 
 // Gold inlay: the lane edges, the band lines and the carved subject names.
@@ -263,24 +264,28 @@ moon.position.set(-4, 6, -6);
 scene.add(moon);
 
 // ── The disc ──────────────────────────────────────────────────────────
-const R = 0.42, T = 0.13;
+// Kept simple in form: a thick coin of amber. The beauty is in the light:
+// a living, slowly turning pour inside, a hot heart, gold edges, a halo.
+const R = 0.46, T = 0.12;
 const disc = new THREE.Group();
 scene.add(disc);
 
 const resin = new THREE.ShaderMaterial({
   uniforms: {
-    cDeep:   { value: new THREE.Color(0x4e1402) },
-    cMid:    { value: new THREE.Color(0xc0420a) },
-    cBright: { value: new THREE.Color(0xf58216) },
-    cPeach:  { value: new THREE.Color(0xffb878) },
+    cDeep:   { value: new THREE.Color(0x3c0e02) },
+    cMid:    { value: new THREE.Color(0xb63a08) },
+    cBright: { value: new THREE.Color(0xff8a1c) },
+    cPeach:  { value: new THREE.Color(0xffc488) },
     uGlow:   { value: 1 },
+    uTime:   { value: 0 },
     uLight:  { value: new THREE.Vector3(0, 1, 0) },
     uCam:    { value: new THREE.Vector3(0, 5, 5) },
   },
   vertexShader: /* glsl */`
-    varying vec3 vN; varying vec3 vV; varying vec3 vO;
+    varying vec3 vN; varying vec3 vV; varying vec3 vO; varying float vEdge;
     void main() {
       vO = position;
+      vEdge = 1.0 - abs(normal.y);
       vec4 mv = modelViewMatrix * vec4(position, 1.0);
       vV = -mv.xyz;
       vN = normalize(normalMatrix * normal);
@@ -288,67 +293,139 @@ const resin = new THREE.ShaderMaterial({
     }`,
   fragmentShader: /* glsl */`
     uniform vec3 cDeep, cMid, cBright, cPeach, uLight, uCam;
-    uniform float uGlow;
-    varying vec3 vN; varying vec3 vV; varying vec3 vO;
+    uniform float uGlow, uTime;
+    varying vec3 vN; varying vec3 vV; varying vec3 vO; varying float vEdge;
     float hash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
     float noise(vec3 x) {
       vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
                  mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
     }
-    float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 3; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
+    float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 3; i++) { s += a * noise(p); p *= 2.07; a *= 0.5; } return s; }
     void main() {
       vec3 N = normalize(vN), V = normalize(vV);
       float ndv = clamp(dot(N, V), 0.0, 1.0);
-      // Glowing heart in the middle of the disc, seen through the resin.
+      float rad = length(vO.xz) / ${R.toFixed(3)};
+      // Looking into the resin: the deeper the ray passes near the centre, the hotter.
       vec3 rd = normalize(vO - uCam);
-      float inner = (1.0 - smoothstep(0.0, 0.5, length(cross(rd, -vO)))) * uGlow * 0.9;
-      // Swirled pour: rings of streaks around the centre, like poured resin.
-      float ang = atan(vO.z, vO.x), rad = length(vO.xz);
-      float sw = fbm(vec3(cos(ang) * 2.0, rad * 9.0, sin(ang) * 2.0) + vec3(0.0, sin(ang * 3.0) * 0.4, 0.0));
-      float streak = pow(1.0 - abs(sw * 2.0 - 1.0), 4.0);
-      vec3 col = mix(cDeep, cMid, smoothstep(0.0, 0.5, inner + sw * 0.3));
-      col = mix(col, cBright, smoothstep(0.45, 0.95, inner));
-      col = mix(col, cPeach, streak * 0.32);
-      col *= 0.66 + 0.6 * sw;
+      float core = 1.0 - smoothstep(0.0, 0.55, length(cross(rd, -vO)) / ${R.toFixed(3)});
+      // A spiral pour that turns slowly, like honey stirred in a jar.
+      float ang = atan(vO.z, vO.x);
+      float twist = ang + rad * 3.2 - uTime * 0.25;
+      float sw = fbm(vec3(cos(twist) * 1.6, rad * 4.0 + uTime * 0.05, sin(twist) * 1.6));
+      float veins = pow(1.0 - abs(sw * 2.0 - 1.0), 5.0);
+      // Tiny suspended bubbles and specks of bark, as in real amber.
+      float specks = smoothstep(0.86, 0.9, noise(vO * 38.0)) * (1.0 - rad * 0.6);
+      float heat = min(core * uGlow, 1.05);
+      vec3 col = mix(cDeep, cMid, smoothstep(0.05, 0.6, sw + heat * 0.45));
+      col = mix(col, cBright, smoothstep(0.35, 0.95, heat));
+      col += cPeach * veins * (0.25 + 0.55 * heat);
+      col = mix(col, vec3(0.08, 0.02, 0.0), specks * 0.6);
+      col *= 1.0 - 0.35 * smoothstep(0.75, 1.0, rad);                       // darker towards the edge
+      // Gloss: one soft highlight and a thin bright rim of light.
       vec3 Rf = reflect(-V, N);
-      col += vec3(1.0, 0.92, 0.82) * smoothstep(0.86, 0.9, dot(Rf, normalize(uLight))) * 0.7;
-      col += cPeach * smoothstep(0.78, 0.94, 1.0 - ndv) * 0.25;
+      float spec = pow(clamp(dot(Rf, normalize(uLight)), 0.0, 1.0), 60.0);
+      col += vec3(1.0, 0.93, 0.8) * spec * 0.9;
+      col += cPeach * pow(1.0 - ndv, 3.0) * 0.22;
+      // The edge: deeper amber with the pour's layers showing as fine bands.
+      float layers = 0.5 + 0.5 * sin(vO.y * 140.0 + fbm(vO * 9.0) * 4.0);
+      vec3 edgeCol = mix(cDeep * 1.6, cMid, 0.35 + 0.4 * layers) + cBright * heat * 0.35;
+      edgeCol += vec3(1.0, 0.9, 0.75) * spec * 1.2;
+      col = mix(col, edgeCol, vEdge);
       gl_FragColor = vec4(col, 1.0);
     }`,
 });
-const goldRim = new THREE.MeshStandardMaterial({ color: 0xd8a24a, metalness: 1, roughness: 0.28, emissive: 0x2a1602, emissiveIntensity: 0.5 });
-// Cylinder groups: 0 = rim, 1 = top face, 2 = bottom face.
-const discMesh = new THREE.Mesh(new THREE.CylinderGeometry(R, R, T, 64, 1), [goldRim, resin, resin]);
+// Cylinder groups: 0 = edge, 1 and 2 = faces. All amber: the edge glows too.
+const discMesh = new THREE.Mesh(new THREE.CylinderGeometry(R, R, T, 96, 1), resin);
 disc.add(discMesh);
-// A gold sun inlaid on both faces (a Baltic sun sign).
+
+// Two hairlines of gold where the faces meet the edge.
+const goldLine = new THREE.MeshStandardMaterial({ color: 0xe3b25a, metalness: 1, roughness: 0.22, emissive: 0x6a3d08, emissiveIntensity: 0.8 });
+for (const side of [1, -1]) {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R - 0.004, 0.011, 10, 120), goldLine);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = side * T / 2;
+  disc.add(ring);
+}
+
+// A Baltic sun engraved in gold light on both faces.
 const sunTex = (() => {
   const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
   const g = c.getContext('2d');
   g.translate(N / 2, N / 2); g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round';
-  g.lineWidth = 10; g.beginPath(); g.arc(0, 0, 62, 0, Math.PI * 2); g.stroke();
-  g.beginPath(); g.arc(0, 0, 20, 0, Math.PI * 2); g.fill();
-  for (let k = 0; k < 12; k++) {
-    g.save(); g.rotate((k / 12) * Math.PI * 2);
-    g.lineWidth = k % 2 ? 7 : 11;
-    g.beginPath(); g.moveTo(0, -88); g.lineTo(0, k % 2 ? -150 : -196); g.stroke();
+  g.shadowColor = '#fff'; g.shadowBlur = 10;
+  g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 58, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.fill();
+  for (let k = 0; k < 16; k++) {
+    g.save(); g.rotate((k / 16) * Math.PI * 2);
+    const long = k % 2 === 0;
+    g.lineWidth = long ? 6 : 4;
+    g.beginPath(); g.moveTo(0, -78); g.lineTo(0, long ? -170 : -128); g.stroke();
+    if (long) { g.beginPath(); g.arc(0, -186, 6, 0, Math.PI * 2); g.fill(); }
     g.restore();
   }
-  g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 228, 0, Math.PI * 2); g.stroke();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 222, 0, Math.PI * 2); g.stroke();
+  for (let k = 0; k < 48; k++) {                                            // a ring of tiny marks, like a rim of a ritinis
+    g.save(); g.rotate((k / 48) * Math.PI * 2);
+    g.lineWidth = 2; g.beginPath(); g.moveTo(0, -230); g.lineTo(0, -242); g.stroke();
+    g.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
 })();
+const sunMat = new THREE.MeshBasicMaterial({
+  map: sunTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  color: new THREE.Color(0.95, 0.62, 0.26), opacity: 0.7, toneMapped: false,
+});
 for (const side of [1, -1]) {
-  const sun = new THREE.Mesh(
-    new THREE.PlaneGeometry(R * 1.9, R * 1.9),
-    new THREE.MeshBasicMaterial({ map: sunTex, transparent: true, depthWrite: false, color: new THREE.Color(1.25, 0.95, 0.5), opacity: 0.85 })
-  );
+  const sun = new THREE.Mesh(new THREE.PlaneGeometry(R * 1.9, R * 1.9), sunMat);
   sun.rotation.x = -Math.PI / 2 * side;
   sun.position.y = side * (T / 2 + 0.002);
   disc.add(sun);
 }
-const lamp = new THREE.PointLight(0xffa450, 5, 0, 1.5);
+
+// Its own lamp, and a soft halo of warm air around it.
+const lamp = new THREE.PointLight(0xffa04a, 5, 0, 1.5);
 disc.add(lamp);
+// A soft high key light that follows the disc, only to lay its shadow on the wood.
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+// A museum spot that follows the disc: a soft pool of light, and its shadow.
+const key = new THREE.SpotLight(0xffe0b4, 14, 0, 0.36, 0.95, 2);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.near = 1; key.shadow.camera.far = 12;
+key.shadow.radius = 5; key.shadow.bias = -0.0006;
+scene.add(key, key.target);
+discMesh.castShadow = true;
+const haloTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(255,170,90,0.32)'); grd.addColorStop(0.3, 'rgba(255,130,45,0.14)'); grd.addColorStop(1, 'rgba(255,120,30,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+halo.renderOrder = 2;
+halo.scale.setScalar(2.1);
+scene.add(halo);
 const lightWorld = new THREE.Vector3(-0.4, 0.85, 0.5).normalize();
+
+// Gold dust left on the wood where the disc has rolled; it cools and fades.
+const TRAIL = 400;
+const trailPos = new Float32Array(TRAIL * 3), trailCol = new Float32Array(TRAIL * 3), trailBorn = new Float32Array(TRAIL).fill(-99);
+let trailHead = 0;
+const trailGeo = new THREE.BufferGeometry();
+trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 3));
+function dropDust(x, z, now) {
+  for (let k = 0; k < 2; k++) {
+    trailPos.set([x + rand(-0.03, 0.03), 0.012, z + rand(-0.03, 0.03)], trailHead * 3);
+    trailBorn[trailHead] = now;
+    trailHead = (trailHead + 1) % TRAIL;
+  }
+}
 
 // ── Dust motes in the lamplight ───────────────────────────────────────
 const MOTES = 320;
@@ -395,36 +472,61 @@ function sparkle(n = 7) {
 // ── Post ──────────────────────────────────────────────────────────────
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.6, 0.82));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.55, 0.86));
 composer.addPass(new OutputPass());
 
-// ── Physics ───────────────────────────────────────────────────────────
-const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -20, 0) });
-const mDisc = new CANNON.Material('amber'), mWood = new CANNON.Material('walnut');
-world.addContactMaterial(new CANNON.ContactMaterial(mDisc, mWood, { friction: 0.5, restitution: 0.12 }));
-const ground = new CANNON.Body({ mass: 0, material: mWood, shape: new CANNON.Plane() });
-ground.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
-world.addBody(ground);
-function wall(x, z, rotY) {
-  const b = new CANNON.Body({ mass: 0, material: mWood, shape: new CANNON.Plane() });
-  b.position.set(x, 0, z); b.quaternion.setFromEuler(0, rotY, 0);
-  world.addBody(b);
-}
-wall(-LANE_W / 2, 0, Math.PI / 2);
-wall(LANE_W / 2, 0, -Math.PI / 2);
-wall(0, FAR_Z, 0);
-wall(0, START_Z + 1.2, Math.PI);
+scene.add(new THREE.Points(trailGeo, new THREE.PointsMaterial({
+  size: 0.05, map: dot, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+})));
 
-const body = new CANNON.Body({
-  mass: 1, material: mDisc, shape: new CANNON.Cylinder(R, R, T, 24),
-  linearDamping: 0.45, angularDamping: 0.45,
-});
-world.addBody(body);
+// ── Motion ────────────────────────────────────────────────────────────
+// No physics engine: the roll is choreographed from the real behaviour of a
+// rolling disc. It runs straight while fast; as it slows it starts to lean,
+// the lean steers it into a curve, it wobbles, and finally drops and whirrs flat.
+const V3 = THREE.Vector3, Q = THREE.Quaternion;
+const body = { position: new V3(), quaternion: new Q() };
+const DECEL = 2.1;                       // m/s² of rolling friction: a strong flick runs the whole lane
+const _qa = new Q(), _qb = new Q(), _e = new THREE.Euler();
+let roller = null;
+
+function pose(r) {
+  // yaw (heading) · lean about the travel direction · stand on the rim · spin on its axle
+  _e.set(0, -r.head, Math.PI / 2 + r.lean); _qa.setFromEuler(_e, 'YZX');
+  _qb.setFromAxisAngle(new V3(0, 1, 0), r.spin);
+  body.quaternion.copy(_qa).multiply(_qb);
+  const off = new V3(-Math.sin(r.lean) * R, Math.cos(r.lean) * R, 0).applyAxisAngle(new V3(0, 1, 0), -r.head);
+  body.position.set(r.x, 0, r.z).add(off);
+}
 function restAtStart() {
-  body.position.set(0, R, START_Z);
-  body.quaternion.setFromEuler(0, 0, Math.PI / 2);         // standing on its rim, ready to roll
-  body.velocity.setZero(); body.angularVelocity.setZero();
-  body.type = CANNON.Body.KINEMATIC;                       // held in hand until thrown
+  roller = { x: 0, z: START_Z, head: 0, v: 0, spin: 0, lean: 0, side: 1, t: 0, dist: 0, v0: 1 };
+  pose(roller);
+}
+
+// A soft contact shadow that knows the disc's shape: a thin sliver under the
+// rim while it rolls, opening into a round pool as it falls flat.
+const shadowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(0,0,0,0.95)'); grd.addColorStop(0.35, 'rgba(0,0,0,0.6)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+  new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.9 }));
+shadow.rotation.order = 'YXZ';
+shadow.rotation.x = -Math.PI / 2;
+shadow.position.y = 0.006;
+scene.add(shadow);
+const _axis = new V3();
+function placeShadow() {
+  _axis.set(0, 1, 0).applyQuaternion(body.quaternion);
+  const flat = Math.abs(_axis.y);
+  const along = T + 2 * R * flat + 0.25, across = 2 * R + 0.3;
+  shadow.rotation.y = Math.atan2(-_axis.z, _axis.x);           // local x follows the axle
+  shadow.scale.set(along, across, 1);
+  // Light from the lamp inside throws the shadow a touch away from the camera side.
+  shadow.position.x = body.position.x; shadow.position.z = body.position.z;
+  shadow.material.opacity = 0.85 * clamp(1.4 - (body.position.y - R * (1 - flat) - T / 2 * flat) * 3, 0.3, 1);
 }
 
 // ── Sound: wood clacks on impact, a low rumble while it rolls ────────
@@ -458,10 +560,6 @@ function clack(gain) {
   knock.connect(g2).connect(audio.destination);
   noise.start(t); knock.start(t); knock.stop(t + 0.1);
 }
-body.addEventListener('collide', e => {
-  const v = Math.abs(e.contact.getImpactVelocityAlongNormal()), now = performance.now();
-  if (v > 0.6 && now - lastClack > 35) { lastClack = now; clack(Math.min(0.7, v / 8)); flare = Math.max(flare, Math.min(1, v / 6)); }
-});
 function setMute(m) {
   muted = m; localStorage.setItem('aig-muted', m ? '1' : '0');
   $('mute').textContent = m ? 'Sound off' : 'Sound on';
@@ -517,94 +615,107 @@ $('necklace').addEventListener('click', e => {
 drawNecklace();
 
 // ── Rolling ───────────────────────────────────────────────────────────
-let state = 'ready', still = 0, auto = false, played = false, tipSign = 1;
-const _up = new CANNON.Vec3(0, 1, 0), _ax = new CANNON.Vec3(), _fw = new CANNON.Vec3();
+let state = 'ready', auto = false, played = false;
 
 function roll(dirX, power, isAuto = false) {
   if (state === 'rolling' || state === 'falling') return;
-  auto = isAuto; state = 'rolling'; still = 0; tipSign = Math.random() < 0.5 ? -1 : 1;
+  auto = isAuto; state = 'rolling';
   hidePlacard();
   restAtStart();
-  body.type = CANNON.Body.DYNAMIC;
-  // Aim: a small sideways angle from the flick; roll on the rim without slipping.
-  const yaw = clamp(dirX, -0.5, 0.5) * 0.45;
-  const fwd = new CANNON.Vec3(Math.sin(yaw), 0, -Math.cos(yaw));
-  const q = new CANNON.Quaternion().setFromEuler(0, -yaw, Math.PI / 2, 'YZX');
-  body.quaternion.copy(q);
-  body.velocity.set(fwd.x * power, 0, fwd.z * power);
-  // ω × (0, R, 0) = v  →  ω = (v.z, 0, -v.x) / R
-  body.angularVelocity.set(fwd.z * power / R, rand(-0.3, 0.3), -fwd.x * power / R);
-  body.wakeUp();
+  Object.assign(roller, {
+    head: clamp(dirX, -0.5, 0.5) * 0.3, v: power, v0: power,
+    side: Math.random() < 0.5 ? -1 : 1, wob: rand(6, 8), ph: Math.random() * 6.28,
+  });
+  clack(0.35);
 }
 
-// The fall, scripted like a coin's last moments (Euler's disk): it tips over its
-// bottom edge, lands, and whirrs down in a fast, shrinking wobble.
-const V3 = THREE.Vector3, Q = THREE.Quaternion;
+function stepRoll(dt) {
+  const r = roller;
+  r.t += dt;
+  r.v = Math.max(0, r.v - (DECEL + 0.05 * r.v) * dt);
+  // Balance: upright while fast; below ~3 m/s the lean grows, with a wobble on top.
+  const slow = 1 - clamp((r.v - 0.6) / 2.6, 0, 1);
+  const leanTarget = r.side * (0.04 + 0.5 * slow * slow) + Math.sin(r.t * r.wob + r.ph) * 0.05 * slow;
+  r.lean += (leanTarget - r.lean) * (1 - Math.pow(0.02, dt));
+  // A leaning wheel turns towards its lean (bicycle physics, softened).
+  const turn = clamp(9.8 * Math.tan(r.lean) / Math.max(r.v, 0.8), -2.2, 2.2) * 0.45;
+  r.head += turn * dt;
+  const fx = Math.sin(r.head), fz = -Math.cos(r.head);
+  r.x += fx * r.v * dt; r.z += fz * r.v * dt;
+  r.spin += (r.v / R) * dt;
+  r.dist += r.v * dt;
+  // The lane's gold edges are a low rail: it glances off them.
+  const lim = LANE_W / 2 - 0.12;
+  if (Math.abs(r.x) > lim) { r.x = Math.sign(r.x) * lim; r.head = -r.head; r.v *= 0.82; r.side = -Math.sign(r.x); clack(0.45); flare = 0.6; }
+  if (r.z < FAR_Z + 0.4) { r.z = FAR_Z + 0.4; r.head = Math.PI - r.head; r.v *= 0.7; clack(0.6); flare = 0.8; }
+  pose(r);
+  if (Math.random() < r.v * dt * 9) dropDust(r.x, r.z, time);
+  if (r.v < 0.55) startFall();
+}
+
+// The fall, like a coin's last moments (Euler's disk): it tips over its lower
+// edge, lands, and whirrs down in a fast, shrinking wobble.
 let fall = null;
 function startFall() {
   state = 'falling';
-  const q0 = new Q(body.quaternion.x, body.quaternion.y, body.quaternion.z, body.quaternion.w);
-  const ax = new V3(0, 1, 0).applyQuaternion(q0);
-  const fw = new V3().crossVectors(ax, new V3(0, 1, 0)).normalize();
-  const p0 = new V3(body.position.x, body.position.y, body.position.z);
-  fall = { t: 0, q0, fw, p0, contact: p0.clone().setY(0), vel: new V3(body.velocity.x, 0, body.velocity.z),
-           landed: false, psi: Math.random() * 6.28, sign: tipSign };
-  body.type = CANNON.Body.KINEMATIC;
-  body.velocity.setZero(); body.angularVelocity.setZero();
+  const r = roller;
+  const fw = new V3(Math.sin(r.head), 0, -Math.cos(r.head));
+  const contact = new V3(r.x, 0, r.z);
+  fall = {
+    t: 0, fw, contact, q0: body.quaternion.clone(), arm: body.position.clone().sub(contact),
+    dir: -Math.sign(r.lean || 1), total: Math.PI / 2 - Math.abs(r.lean), drift: r.v,
+    spin: r.v / R, landed: false, psi: Math.random() * 6.28,
+  };
 }
-const TIP = 0.62, WOBBLE = 1.6;
+const TIP = 0.55, WOBBLE = 1.9;
 function stepFall(dt) {
   const f = fall; f.t += dt;
-  const q = new Q(), pos = new V3();
   if (f.t < TIP) {
-    const u = f.t / TIP, phi = f.sign * u * u * Math.PI / 2;        // gravity: slow, then fast
-    f.contact.addScaledVector(f.vel, dt * (1 - u));
-    q.setFromAxisAngle(f.fw, phi).multiply(f.q0);
-    pos.copy(new V3(0, R, 0).applyAxisAngle(f.fw, phi)).add(f.contact);
-    pos.y = Math.max(pos.y, T / 2 + 0.001) + (T / 2) * Math.abs(Math.sin(phi));
+    const u = f.t / TIP, phi = f.dir * f.total * u * u;               // gravity: slow, then fast
+    f.contact.addScaledVector(f.fw, f.drift * dt * (1 - u));
+    _qa.setFromAxisAngle(f.fw, phi);
+    body.quaternion.copy(_qa).multiply(f.q0);
+    body.position.copy(f.arm).applyAxisAngle(f.fw, phi).add(f.contact);
+    body.position.y = Math.max(body.position.y, T / 2);
   } else {
     if (!f.landed) {
-      f.landed = true; clack(0.6); flare = Math.max(flare, 0.8);
-      f.q1 = new Q().setFromAxisAngle(f.fw, f.sign * Math.PI / 2).multiply(f.q0);
-      f.p1 = new V3(0, R, 0).applyAxisAngle(f.fw, f.sign * Math.PI / 2).add(f.contact).setY(T / 2);
+      f.landed = true; clack(0.65); flare = Math.max(flare, 0.9);
+      _qa.setFromAxisAngle(f.fw, f.dir * f.total);
+      f.q1 = _qa.clone().multiply(f.q0);
+      f.p1 = f.arm.clone().applyAxisAngle(f.fw, f.dir * f.total).add(f.contact).setY(T / 2);
+      for (let k = 0; k < 14; k++) dropDust(f.p1.x + rand(-0.4, 0.4), f.p1.z + rand(-0.4, 0.4), time);
     }
     const u = Math.min(1, (f.t - TIP) / WOBBLE);
-    const amp = 0.11 * Math.pow(1 - u, 1.6);
-    f.psi += dt * (9 + u * 34);                                       // the whirr speeds up as it dies
-    const tiltAxis = new V3(Math.cos(f.psi), 0, Math.sin(f.psi));
-    q.setFromAxisAngle(tiltAxis, amp).multiply(f.q1);
-    pos.copy(f.p1).setY(T / 2 + R * Math.sin(amp));
-    if (rumble && !muted) { rumble.g.gain.value = amp * 1.8; rumble.lp.frequency.value = 400 + u * 900; }
+    const amp = 0.12 * Math.pow(1 - u, 1.7);
+    f.psi += dt * (8 + u * 38);                                       // the whirr quickens as it dies
+    f.spin *= Math.pow(0.15, dt);
+    _qa.setFromAxisAngle(new V3(Math.cos(f.psi), 0, Math.sin(f.psi)), amp);
+    _qb.setFromAxisAngle(new V3(0, 1, 0), f.spin * dt);
+    f.q1.premultiply(_qb);                                            // keeps turning a little on the wood
+    body.quaternion.copy(_qa).multiply(f.q1);
+    body.position.copy(f.p1).setY(T / 2 + R * Math.sin(amp));
+    if (rumble && !muted) { rumble.g.gain.value = amp * 1.6; rumble.lp.frequency.value = 400 + u * 1100; }
     if (u >= 1) {
-      body.position.set(f.p1.x, T / 2, f.p1.z);
-      body.quaternion.set(f.q1.x, f.q1.y, f.q1.z, f.q1.w);
+      body.quaternion.copy(f.q1); body.position.copy(f.p1);
       if (rumble) rumble.g.gain.value = 0;
-      fall = null; settle(); return;
+      fall = null; settle();
     }
   }
-  body.position.set(pos.x, pos.y, pos.z);
-  body.quaternion.set(q.x, q.y, q.z, q.w);
 }
 
 // Lay the disc flat in band i (for shared links and beads).
 function layFlat(ci) {
   state = 'rested';
-  body.type = CANNON.Body.KINEMATIC;
   body.position.set(rand(-0.6, 0.6), T / 2, bandCentre(ci));
-  body.quaternion.setFromEuler(0, rand(0, Math.PI * 2), 0);
-  body.velocity.setZero(); body.angularVelocity.setZero();
-  camFocus.set(body.position.x, 0, body.position.z); camMode = 'rest';
+  body.quaternion.setFromAxisAngle(new V3(0, 1, 0), rand(0, Math.PI * 2));
+  camFocus.set(body.position.x, 0, body.position.z);
 }
 
 function settle() {
-  const up = new CANNON.Vec3(0, 1, 0), axis = body.quaternion.vmult(up);
-  if (Math.abs(axis.y) < 0.85) {                         // stuck on its rim against a wall: tip it
-    body.angularVelocity.set(rand() * 3, 0, rand() * 3); still = 0; return;
-  }
   state = 'rested';
   const ci = bandOf(body.position.z);
   const fact = pickFact(ci);
-  present(fact, START_Z - body.position.z);
+  present(fact, roller ? roller.dist : null);
   flare = 1.2;
   if (!reduce) sparkle();
   if (!auto) {
@@ -629,26 +740,26 @@ canvas.addEventListener('pointerup', e => {
   const dist = Math.hypot(dx, dy);
   if (dist > 24 && dy < 0) {
     const speed = dist / dt;                               // px per ms
-    roll(dx / dist, clamp(2.2 + speed * 3.2, 2.4, 9.5));
-  } else roll(rand(-0.3, 0.3), rand(3, 8));              // a tap rolls with a random force
+    roll(dx / dist, clamp(2.6 + speed * 3.4, 3.2, 9.6));
+  } else roll(rand(-0.3, 0.3), rand(4, 9));              // a tap rolls with a random force
   down = null; userPlayed();
 });
 addEventListener('keydown', e => {
-  if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); unlockAudio(); roll(rand(-0.3, 0.3), rand(3, 8)); userPlayed(); }
+  if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); unlockAudio(); roll(rand(-0.3, 0.3), rand(4, 9)); userPlayed(); }
 });
 let lastShake = 0;
 addEventListener('devicemotion', e => {
   const a = e.acceleration; if (!a || a.x == null) return;
   const m = Math.hypot(a.x, a.y, a.z), now = performance.now();
-  if (m > 16 && now - lastShake > 1500 && state !== 'rolling') { lastShake = now; roll(rand(-0.3, 0.3), clamp(2.5 + m * 0.25, 3, 9.5)); userPlayed(); }
+  if (m > 16 && now - lastShake > 1500 && state !== 'rolling') { lastShake = now; roll(rand(-0.3, 0.3), clamp(3 + m * 0.3, 3.5, 9.5)); userPlayed(); }
 });
 function userPlayed() { if (!played) { played = true; $('hint').classList.add('gone'); } }
 if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Flick up to roll · or shake your phone';
 
 // ── Camera: follows the disc down the lane, then leans in where it falls ──
 let camMode = 'overview';
-const camFocus = new THREE.Vector3(0, 0, -3.2);
-const camLook = camFocus.clone(), camPos = new THREE.Vector3(1.5, 4.4, 4.2);
+const camFocus = new THREE.Vector3(0, 0, -0.9);
+const camLook = camFocus.clone(), camPos = new THREE.Vector3(innerWidth > 760 ? 1.3 : 0.4, 3.0, 3.5);
 let wide = true, camK = 1;
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -671,30 +782,27 @@ let time = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1);
   time += dt;
-  world.step(1 / 60, dt, 8);
-
-  if (state === 'rolling') {
-    // As it slows, a rolling disc loses its balance: it leans, falls and spins down flat.
-    body.quaternion.vmult(_up, _ax);
-    if (Math.abs(_ax.y) < 0.5 && Math.hypot(body.velocity.x, body.velocity.z) < 0.7) startFall();
-    const slow = body.velocity.length() < 0.05 && body.angularVelocity.length() < 0.08;
-    still = slow ? still + 1 : 0;
-    if (still > 20) settle();
-  } else if (state === 'falling') stepFall(dt);
+  if (state === 'rolling') stepRoll(dt);
+  else if (state === 'falling') stepFall(dt);
   disc.position.copy(body.position);
   disc.quaternion.copy(body.quaternion);
+  halo.position.copy(body.position);
+  placeShadow();
+  key.position.copy(body.position).add(new THREE.Vector3(-2.0, 3.0, -2.4));
+  key.target.position.copy(body.position);
 
-  // Camera
-  const speed = body.velocity.length();
-  if (state === 'rolling') camFocus.set(body.position.x * 0.4, 0, body.position.z - 1.2);
-  else if (state === 'rested') camFocus.set(body.position.x * 0.6, 0, body.position.z);
-  const offset = state === 'rested'
-    ? new THREE.Vector3(0.9, 2.5, 2.8)
-    : new THREE.Vector3(1.5, 3.4, 4.4);
+  // Camera: chases low behind the disc while it runs, settles in close where it falls.
+  const speed = state === 'rolling' ? roller.v : 0;
+  if (state === 'rolling') camFocus.set(body.position.x * 0.5, 0, body.position.z - 1.4 - speed * 0.12);
+  else if (state === 'falling' || state === 'rested') camFocus.set(body.position.x * 0.6, 0, body.position.z);
+  const offset = state === 'rolling' ? new THREE.Vector3(1.4, 2.6, 4.0)
+    : state === 'ready' ? new THREE.Vector3(1.3, 3.0, 4.4)
+    : new THREE.Vector3(0.9, 2.3, 2.7);
+  if (!wide) offset.x *= 0.3;                     // phones: keep the disc in the middle of the screen
   offset.multiplyScalar(camK);
-  const ease = 1 - Math.pow(0.04, dt);
+  const ease = 1 - Math.pow(state === 'rolling' ? 0.02 : 0.05, dt);
   camLook.lerp(camFocus, ease);
-  camPos.lerp(camFocus.clone().add(offset), ease * 0.8);
+  camPos.lerp(camFocus.clone().add(offset), ease * 0.85);
   const sway = reduce ? 0 : 1;
   camera.position.set(camPos.x + Math.sin(time * 0.13) * 0.25 * sway, camPos.y, camPos.z + Math.cos(time * 0.11) * 0.15 * sway);
   camera.lookAt(camLook);
@@ -702,17 +810,27 @@ function frame() {
   // The lamp: brighter while it rolls, a flare when it lands.
   flare *= Math.pow(0.08, dt);
   const breath = 1 + 0.06 * Math.sin(time * 1.3) + 0.03 * Math.sin(time * 7.1) * Math.sin(time * 3.3);
-  const glow = breath + Math.min(1, speed / 6) * 0.4 + flare * 1.3;
-  lamp.intensity = 4 * glow;
-  resin.uniforms.uGlow.value = 0.82 + 0.22 * glow;
+  const glow = breath + Math.min(1, speed / 6) * 0.35 + flare * 1.2;
+  lamp.intensity = 2.3 * glow;
+  halo.material.opacity = 0.55 + 0.35 * Math.min(1.5, glow - 0.8);
+  resin.uniforms.uGlow.value = 0.85 + 0.22 * glow;
+  resin.uniforms.uTime.value = time;
+  sunMat.opacity = 0.5 + 0.2 * Math.min(1, glow - 0.85);
   resin.uniforms.uLight.value.copy(lightWorld).transformDirection(camera.matrixWorldInverse);
   disc.updateMatrixWorld();
   resin.uniforms.uCam.value.copy(camera.position); disc.worldToLocal(resin.uniforms.uCam.value);
 
+  // Gold dust: bright when dropped, cooling to nothing over a few seconds.
+  for (let i = 0; i < TRAIL; i++) {
+    const age = time - trailBorn[i], b = age < 0 ? 0 : Math.max(0, 1 - age / 5) ** 2 * 1.4;
+    trailCol[i * 3] = b; trailCol[i * 3 + 1] = b * 0.6; trailCol[i * 3 + 2] = b * 0.22;
+  }
+  trailGeo.attributes.position.needsUpdate = true;
+  trailGeo.attributes.color.needsUpdate = true;
+
   // Rumble while the rim is on the wood.
   if (rumble && !muted && state !== 'falling') {
-    const onRim = state === 'rolling' && body.position.y > T && body.position.y < R + 0.05;
-    rumble.g.gain.value = lerp(rumble.g.gain.value, onRim ? Math.min(0.22, speed * 0.04) : 0, 0.2);
+    rumble.g.gain.value = lerp(rumble.g.gain.value, state === 'rolling' ? Math.min(0.2, speed * 0.035) : 0, 0.2);
     rumble.lp.frequency.value = 160 + speed * 90;
   }
 
@@ -753,7 +871,7 @@ if (shared) {
   setTimeout(() => present(shared), 400);
 } else {
   restAtStart();
-  setTimeout(() => roll(rand(-0.2, 0.2), rand(4, 7), true), 900);
+  setTimeout(() => roll(rand(-0.2, 0.2), rand(5.5, 8.5), true), 1100);
 }
 frame();
 </script>
