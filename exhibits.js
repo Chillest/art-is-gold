@@ -16,10 +16,10 @@ window.ART_EXHIBITS = [
     title: 'Pilnos akys aukso',
     subtitle: 'Eyes Full of Gold',
     statement:
-      'Lithuanian speaks of eyes full of tears. These are full of gold: bright ideas rain down, melt, and are poured ' +
-      'straight in, all day, through every screen we own. It is beautiful, and it burns. Keep pouring and see what is left.',
-    materials: 'three.js, hand-written shaders, a head sculpted from equations, Web Audio · no scans, no photos, no recordings',
-    interaction: 'Press and hold (or hold space) to pour. Let go and it slows. Move to look around.',
+      'Lithuanian speaks of eyes full of tears. Hers are full of gold. She looks into a light we never see, and the bright ' +
+      'ideas pour in faster than she can hold them, until the board behind the picture burns through. She stays calm. It hurts.',
+    materials: 'three.js, hand-written paint, brush and ink shaders, a figure sculpted from equations, Web Audio · no scans, no photos, no recordings',
+    interaction: 'Press and hold (or hold space) and the gold spreads. Let go and it draws back. Move and she follows a little.',
   },
   {
     id: '2027-01-ritinys',

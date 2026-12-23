@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pilnos akys aukso · Art Is Gold No. 001</title>
+<meta name="description" content="Eyes full of gold. Molten gold pours into a pair of open eyes for as long as you keep watching.">
+<style>
+  :root {
+    --bg: #050407; --paper: #efe4cf; --muted: #9a8a72; --gold: #f0b64a;
+    --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --top: 14px;
+  }
+  .embedded { --top: 58px; }               /* clear the gallery's top bar */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--paper); overflow: hidden; }
+  body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; opacity: 0; transition: opacity .8s ease; outline: none; }
+  .ready canvas { opacity: 1; }
+  .hint, .after { position: fixed; left: 0; right: 0; text-align: center; pointer-events: none; transition: opacity 1.2s ease; }
+  .hint { bottom: max(4.5vh, 22px); font: 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--paper); text-shadow: 0 0 12px #000, 0 0 4px #000; }
+  .hint.gone { opacity: 0; }
+  .after { bottom: max(4vh, 18px); opacity: 0; text-shadow: 0 0 24px #000, 0 0 8px #000; }
+  .after.show { opacity: 1; transition-duration: 3s; }
+  .after b { display: block; font: 300 clamp(34px, 5vw, 64px)/1.1 var(--serif); color: #fff0cd; }
+  .after span { font: italic 300 18px/1.6 var(--serif); color: #d9c39a; }
+  #mute { position: fixed; right: clamp(14px, 3vw, 40px); top: var(--top); font: 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); background: none; border: 1px solid rgba(240,182,74,.25); padding: 7px 10px; cursor: pointer; }
+  #mute:hover, #mute:focus-visible { color: var(--gold); border-color: var(--gold); }
+  .fallback { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; font: 20px/1.5 var(--serif); }
+  .failed .fallback { display: grid; }
+  .failed .hint, .failed #mute { display: none; }
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="A bald head thrown back, mouth open. Two streams of molten gold fall into the open eyes, steam, and run down the face. Press and hold, or hold the space bar, to pour more."></canvas>
+<div class="after" id="after" aria-live="polite"></div>
+<div class="hint" id="hint">Press and hold to pour</div>
+<button id="mute" type="button" aria-pressed="false">Sound on</button>
+<div class="fallback"><p>This piece needs WebGL 2 and a connection.<br>Your eyes are safe for now.</p></div>
+
+<script>
+  if (window.top !== window.self) document.documentElement.classList.add('embedded');
+  addEventListener('unhandledrejection', () => document.documentElement.classList.add('failed'));
+  setTimeout(() => { if (!window.__goldStarted) document.documentElement.classList.add('failed'); }, 20000);
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+/*
+  Pilnos akys aukso (Eyes Full of Gold) — Art Is Gold No. 001 — December 2026
+  Lithuanian says "pilnos akys ašarų", eyes full of tears. These are full of gold.
+  Symbols rain down, melt into two streams and land in the eyes. The gold follows
+  gravity over the face; hold to pour until nothing of the person is left uncovered.
+  The head is a formula, not a scan of anyone: see sculpt.mjs.
+*/
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const embedded = root.classList.contains('embedded');
+
+const canvas = $('scene');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
+catch (e) { root.classList.add('failed'); throw e; }
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050407);
+scene.fog = new THREE.Fog(0x050407, 6.5, 11);
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 40);
+
+// Shared by every shader
+const U = { uT: { value: 0 }, uFront: { value: 0.2 }, uHeat: { value: 1 }, uPour: { value: 0.5 }, uFlow: { value: 0 } };
+
+const NOISE = /* glsl */`
+  float h13(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+  float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),
+               mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z); }
+  float fbm(vec3 p){ return vn(p)*.5 + vn(p*2.03+7.1)*.25 + vn(p*4.1+3.7)*.125 + vn(p*8.2+1.3)*.0625; }
+  // Molten metal by temperature: dark, red, orange, yellow-white
+  vec3 glow(float t){ return vec3(1.,.30,.045)*smoothstep(0.,.55,t)*1.1 + vec3(1.,.50,.09)*smoothstep(.4,1.,t)*1.0 + vec3(1.,.80,.42)*smoothstep(.95,1.6,t)*2.0; }`;
+
+// ── The room the gold reflects: warm slot above, a wall of cold screens in front ──
+{
+  const env = new THREE.Scene();
+  const box = (w, h, x, y, z, c, k) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
+  };
+  env.background = new THREE.Color(0x07060a);
+  box(5, 1.6, 0, 7, 1, 0xffb45a, 9);
+  box(1.0, 6, -7, 1, -2, 0x5f8dff, 7);
+  box(1.2, 5, 7, 2, -1, 0xffa04a, 4);
+  for (let i = 0; i < 12; i++) box(1.1, .7, (i % 4 - 1.5) * 1.6, -2.4 + (i / 4 | 0) * 1.0, 7, i % 3 ? 0x7fa6ff : 0xdfe9ff, i % 5 === 2 ? .3 : 1.7);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(env, 0.02).texture;
+  scene.environmentIntensity = 0.55;
+}
+
+// ── Lights ────────────────────────────────────────────────────────────
+const rim = new THREE.DirectionalLight(0x6f96ff, 2.4); rim.position.set(-4, 2.2, -2.6);
+const rim2 = new THREE.DirectionalLight(0xff9a4a, 0.9); rim2.position.set(4, 3, -3);
+const screen = new THREE.DirectionalLight(0xa9c2ff, 0.5); screen.position.set(1.5, -1.5, 5);     // the display we are all looking at
+const key = new THREE.DirectionalLight(0xffc27a, 1.0); key.position.set(-1.2, 5, 2.2);
+scene.add(rim, rim2, screen, key);
+
+// ── The head ──────────────────────────────────────────────────────────
+const TILT = 42 * Math.PI / 180;
+const bust = new THREE.Group(); scene.add(bust);
+const EYE_X = 0.285, EYE_Y = 0.565, EYE_Z = 0.53;                 // where the streams land, in the room
+const eyeLights = [-1, 1].map(s => { const l = new THREE.PointLight(0xffa23c, 1, 5, 1.6); l.position.set(s * EYE_X, EYE_Y + .22, EYE_Z + .20); scene.add(l); return l; });
+
+async function loadHead() {
+  const res = await fetch('head.bin.gz');
+  if (!res.ok) throw new Error('head.bin.gz ' + res.status);
+  let b = await res.arrayBuffer();
+  const sig = new Uint8Array(b, 0, 2);                             // some servers unpack .gz on the way
+  if (sig[0] === 0x1f && sig[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const dv = new DataView(b), V = dv.getUint32(0, true), N = dv.getUint32(4, true);
+  const q = Array.from({ length: 6 }, (_, i) => dv.getFloat32(8 + i * 4, true));
+  let o = 32;
+  const q16 = new Uint16Array(b, o, V * 3); o += Math.ceil(V * 6 / 4) * 4;
+  const nor = new Int8Array(b, o, V * 4); o += V * 4;
+  const aux = new Uint8Array(b, o, V * 4); o += V * 4;
+  const di = new Int32Array(b, o, N), index = new Uint32Array(N);
+  for (let i = 0, s = 0; i < N; i++) index[i] = s += di[i];
+  const pos = new Float32Array(V * 3);
+  for (let i = 0; i < V * 3; i++) { const a = i % 3; pos[i] = q[a] + q16[i] / 65535 * (q[a + 3] - q[a]); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
+  g.setAttribute('aux', new THREE.BufferAttribute(aux, 4, true));  // occlusion, when the gold arrives, eyeball, rivulet
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  return g;
+}
+
+const skin = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, metalness: 0 });
+skin.onBeforeCompile = s => {
+  Object.assign(s.uniforms, U);
+  s.vertexShader = s.vertexShader
+    .replace('#include <common>', `#include <common>
+      attribute vec4 aux; varying vec4 vAux; varying vec3 vP; varying float vWorldY; uniform float uFront, uT;`)
+    .replace('#include <begin_vertex>', `
+      vAux = aux; vP = position;
+      float gd = smoothstep(0., .045, uFront - aux.y);
+      vec3 transformed = position + objectNormal * gd * (.010 + .020 * aux.w * (1. - aux.z));
+      vWorldY = (modelMatrix * vec4(position, 1.)).y;`);
+  s.fragmentShader = s.fragmentShader
+    .replace('#include <common>', `#include <common>
+      varying vec4 vAux; varying vec3 vP; varying float vWorldY;
+      uniform float uT, uFront, uHeat, uPour, uFlow;
+      ${NOISE}
+      float gM, gHot, gEmber, gH;
+      // Cracks that turn at right angles, half skin and half circuit board
+      vec2 crack(vec3 p){ vec3 i = floor(p), f = fract(p); float a = 9., b = 9.;
+        for (int x=-1;x<=1;x++) for (int y=-1;y<=1;y++) for (int z=-1;z<=1;z++) { vec3 g = vec3(x,y,z);
+          vec3 r = g + vec3(h13(i+g), h13(i+g+17.3), h13(i+g+41.9)) - f; float d = abs(r.x)+abs(r.y)+abs(r.z);
+          if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+        return vec2(b - a, a); }`)
+    .replace('#include <color_fragment>', `
+      float reach = vAux.y, wet = vAux.z, ao = vAux.x;
+      float n1 = fbm(vP * 5.), n2 = vn(vP * 26.);
+      float lead = uFront - reach + (n1 - .47) * .05 + (n2 - .5) * .012;
+      gM = max(smoothstep(-.004, .006, lead), smoothstep(.4, .7, wet));
+      // Gold: thick at its leading edge, rippling as it runs
+      float run = reach * 42. - uFlow;
+      float rip = vn(vec3(vP.x * 11., run * .55, vP.z * 11.)) * .6 + vn(vec3(vP.x * 25., run * 1.3, vP.z * 25.)) * .3;
+      float bead = exp(-pow((lead - .022) / .016, 2.));
+      gH = gM * (.012 + .013 * bead + rip * .013 * (.35 + .65 * uHeat));
+      gH += (1. - gM) * (vn(vP * 95.) * .0016 + vn(vP * 42.) * .0016 + n1 * .004);       // pores
+      // Skin, then scorched skin
+      vec3 sk = mix(vec3(.30,.165,.115), vec3(.17,.085,.066), smoothstep(.3,.65,n1));
+      sk = mix(sk, vec3(.33,.12,.09), smoothstep(.75,.25,ao) * .5);
+      float heatNear = smoothstep(-.17, -.0, lead) * (1. - gM);
+      float eyeNear = 1. - smoothstep(.16, .50, reach);
+      float burn = clamp(heatNear * .75 + eyeNear * .75 * uHeat, 0., 1.);
+      vec2 ck = vec2(1.), ck2 = vec2(1.);
+      if (burn > .02 && gM < .99) { ck = crack(vP * 7.5 + n1 * 1.2); ck2 = crack(vP * 17. + 4.); }
+      float line = smoothstep(.075, .0, ck.x) + .55 * smoothstep(.10, .0, ck2.x) * smoothstep(.45, .9, burn);
+      sk *= mix(1., .16, burn * (.55 + .45 * n2));
+      gH -= (1. - gM) * line * burn * .010;
+      gEmber = line * smoothstep(.25, .85, burn) * (1. - gM) * (.55 + .45 * sin(uT * 2.1 + ck.y * 9. + reach * 30.));
+      gHot = uHeat * (wet * 1.25 + (1. - wet) * (1.15 * exp(-reach * 3.6) + .28 * bead) + (rip - .45) * .55);
+      vec3 au = mix(vec3(1.,.60,.19), vec3(1.,.70,.30), rip);
+      diffuseColor.rgb = mix(sk, au, gM);
+      diffuseColor.rgb *= smoothstep(-1.9, -.35, vWorldY);                               // the body sinks into the dark`)
+    .replace('#include <roughnessmap_fragment>', `float roughnessFactor = mix(.40 + .28 * n2 + burn * .3, .20 + .14 * n2, gM);`)
+    .replace('#include <metalnessmap_fragment>', `float metalnessFactor = gM;`)
+    .replace('#include <normal_fragment_maps>', `
+      { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+        vec3 r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1);
+        vec3 gr = sign(det) * (dFdx(gH) * r1 + dFdy(gH) * r2);
+        normal = normalize(abs(det) * normal - gr); }`)
+    .replace('#include <emissivemap_fragment>', `
+      totalEmissiveRadiance += gM * glow(gHot) * .46;
+      totalEmissiveRadiance += gEmber * vec3(1.,.26,.04) * 2.6 * uHeat;
+      totalEmissiveRadiance += (1. - gM) * vec3(.9,.16,.05) * pow(eyeNear, 2.) * .10 * uHeat;  // light through the flesh`)
+    .replace('#include <aomap_fragment>', `
+      float occ = mix(ao, .35 + .65 * ao, gM); float sink = smoothstep(-1.9, -.35, vWorldY);
+      reflectedLight.directDiffuse *= mix(.25, 1., occ); reflectedLight.directSpecular *= smoothstep(.1, .7, ao) * sink;
+      reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular *= occ * sink;`);
+};
+
+// ── Two streams ───────────────────────────────────────────────────────
+const TOP = 1.75;                                                 // symbols above this, liquid below
+const streamMat = new THREE.MeshStandardMaterial({ color: 0xffa040, metalness: 1, roughness: .16, transparent: true, depthWrite: false });
+streamMat.onBeforeCompile = s => {
+  Object.assign(s.uniforms, U);
+  s.vertexShader = s.vertexShader
+    .replace('#include <common>', `#include <common>
+      uniform float uT, uFlow, uPour; varying float vK; varying float vR; varying vec3 vW; ${NOISE}
+      vec3 shape(float a, float k, float id){                      // k: 0 at the top, 1 in the eye
+        float w = .030 + .040 * uPour;
+        float r = mix(w * 1.5, w * .72, smoothstep(0., .75, k)) + .055 * smoothstep(.95, 1., k) * (.4 + uPour);
+        float y = k * 5.;
+        float n = vn(vec3(cos(a) * 1.1 + id * 9., y * 1.5 - uFlow * .9, sin(a) * 1.1)) - .5;
+        float m = vn(vec3(cos(a) * 2.2 + id * 5., y * 4.5 - uFlow * 2.2, sin(a) * 2.2)) - .5;
+        r *= 1. + n * .75 + m * .35;
+        r *= smoothstep(0., .03, uPour);
+        vec2 c = vec2(vn(vec3(y * .5 - uFlow * .3, id, 3.)) - .5, vn(vec3(y * .5 - uFlow * .3, id, 8.)) - .5) * .06 * (1. - k * k);
+        return vec3(c.x + cos(a) * r, 0., c.y + sin(a) * r); }`)
+    .replace('#include <beginnormal_vertex>', `
+      float ang = position.x, kk = position.y, sid = position.z, L = ${(TOP - EYE_Y + .35).toFixed(3)};
+      vec3 q0 = shape(ang, kk, sid); q0.y = -kk * L;
+      vec3 qa = shape(ang + .05, kk, sid); qa.y = -kk * L;
+      vec3 qk = shape(ang, kk + .006, sid); qk.y = -(kk + .006) * L;
+      vec3 objectNormal = normalize(cross(qk - q0, qa - q0)) ;
+      vK = kk; vW = q0;`)
+    .replace('#include <begin_vertex>', `vec3 transformed = q0;`);
+  s.fragmentShader = s.fragmentShader
+    .replace('#include <common>', `#include <common>
+      uniform float uT, uFlow, uHeat, uPour; varying float vK; varying vec3 vW; ${NOISE}`)
+    .replace('#include <opaque_fragment>', `
+      float st = vn(vec3(vW.x * 26., vK * 9. - uFlow * 2.4, vW.z * 26.));
+      outgoingLight += glow(uHeat * (.42 + st * .70 + vK * .15)) * .55;
+      diffuseColor.a *= smoothstep(.02, .30, vK + (st - .5) * .3) * smoothstep(0., .12, vK) * step(.02, uPour);
+      #include <opaque_fragment>`);
+};
+for (const s of [-1, 1]) {
+  const A = 28, K = 120, p = [], ix = [];
+  for (let k = 0; k <= K; k++) for (let a = 0; a <= A; a++) p.push(a / A * Math.PI * 2, k / K, s);
+  for (let k = 0; k < K; k++) for (let a = 0; a < A; a++) { const i = k * (A + 1) + a; ix.push(i, i + 1, i + A + 1, i + 1, i + A + 2, i + A + 1); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(p, 3));
+  g.setIndex(ix);
+  const m = new THREE.Mesh(g, streamMat); m.frustumCulled = false; m.renderOrder = 2;
+  m.position.set(s * EYE_X, TOP + .35, EYE_Z); scene.add(m);
+}
+
+// ── Particles: everything is a function of time, so nothing is simulated ──
+function cloud(count, attrs, material) {
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-1,-1,0, 1,-1,0, 1,1,0, -1,1,0], 3));
+  g.setIndex([0,1,2,0,2,3]); g.instanceCount = count;
+  const a = new Float32Array(count * 4), b = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) attrs(i, a, b);
+  g.setAttribute('a', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('b', new THREE.InstancedBufferAttribute(b, 4));
+  const m = new THREE.Mesh(g, material); m.frustumCulled = false; scene.add(m); return m;
+}
+const R = Math.random, fill4 = (arr, i, ...v) => arr.set(v, i * 4);
+
+// Raining symbols: the ideas, before they melt
+const CH = 'ĄČĘĖĮŠŲŪŽ01{}<>=?!#&%+/λ∑∞@$€AI*'.split('').slice(0, 32);
+const atlas = (() => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.font = '600 46px Consolas, "JetBrains Mono", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  CH.forEach((ch, i) => x.fillText(ch, (i % 8) * 64 + 32, (i >> 3) * 64 + 34));
+  const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearMipmapLinearFilter; return t;
+})();
+cloud(640, (i, a, b) => { fill4(a, i, R(), R() * 6.283, Math.pow(R(), .6), i % 2 ? 1 : -1); fill4(b, i, (R() * CH.length) | 0, .6 + R() * .8, R(), R()); },
+  new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U, map: { value: atlas } },
+    vertexShader: `attribute vec4 a, b; uniform float uT, uFlow, uPour; varying vec2 vUv; varying float vA; varying float vHot;
+      void main(){
+        float t = fract(a.x + uFlow * .035 * (.7 + b.y * .4)); float f = t * t * .6 + t * .4;
+        float y = mix(3.9, 1.45, f), fun = pow(1. - f, 1.5);
+        float r = (.035 + .62 * fun) * a.z, an = a.y + uFlow * .10 * b.y + f * 3.;
+        vec3 c = vec3(a.w * (${EYE_X} + fun * .16) + cos(an) * r, y, ${EYE_Z} + sin(an) * r);
+        float s = .046 * b.y * mix(1.15, .55, f);
+        vec4 mv = viewMatrix * vec4(c, 1.); mv.xy += position.xy * vec2(s, s * (1. + f * f * 1.6));
+        float g = mod(b.x + floor(uT * (1. + b.z * 5.) * (1. - f)), ${CH.length}.);
+        vUv = vec2((mod(g, 8.) + position.x * .5 + .5) / 8., 1. - (floor(g / 8.) + .5 - position.y * .5) / 4.);
+        vA = smoothstep(0., .15, t) * (1. - smoothstep(.86, 1., t)) * smoothstep(0., .06, uPour) * step(b.w, .35 + uPour * .65); vHot = f;
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D map; uniform float uHeat; varying vec2 vUv; varying float vA; varying float vHot;
+      void main(){ float m = texture2D(map, vUv).a; if (m < .03) discard;
+        gl_FragColor = vec4(mix(vec3(.62,.40,.13), vec3(2.6,1.15,.30), vHot * vHot), 1.) * m * vA; }`,
+  })).renderOrder = 3;
+
+// Sparks thrown up where gold meets the eye
+cloud(130, (i, a, b) => { const an = R() * 6.283, v = .25 + R() * .75; fill4(a, i, R(), Math.cos(an) * v, 1.1 + R() * 1.7, Math.sin(an) * v); fill4(b, i, i % 2 ? 1 : -1, .5 + R(), R(), .5 + R() * .7); },
+  new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: U,
+    vertexShader: `attribute vec4 a, b; uniform float uT, uPour; varying vec2 vQ; varying float vL;
+      void main(){ float t = fract(a.x + uT * .55 * b.w); float s = t * 1.15; vec3 v = a.yzw * (.55 + .6 * uPour);
+        vec3 p = vec3(b.x * ${EYE_X}, ${EYE_Y + .03}, ${EYE_Z + .03}) + v * s * .62 + vec3(0., -2.3 * s * s, 0.);
+        vec3 vel = v * .62 + vec3(0., -4.6 * s, 0.);
+        vec4 mv = viewMatrix * vec4(p, 1.); vec2 d = (viewMatrix * vec4(vel, 0.)).xy; float l = length(d); d /= max(l, .001);
+        float w = .0065 * b.y * (1. - t * .6);
+        mv.xy += d * position.y * w * (1. + l * 1.1) + vec2(-d.y, d.x) * position.x * w;
+        vQ = position.xy; vL = (1. - t) * step(b.z, uPour * 1.05) * step(.03, uPour); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec2 vQ; varying float vL; void main(){ float d = smoothstep(1., .1, length(vQ)); gl_FragColor = vec4(vec3(3.4,1.5,.35) * d * vL, 1.); }`,
+  })).renderOrder = 4;
+
+// Steam
+cloud(40, (i, a, b) => { fill4(a, i, R(), i % 2 ? 1 : -1, R() * 6.283, R()); fill4(b, i, R() - .5, R() - .5, R(), R() * 40); },
+  new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: U, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: `attribute vec4 a, b; uniform float uT, uPour, uHeat; varying vec2 vQ; varying float vA, vS, vL, vT;
+      void main(){ float t = fract(a.x + uT * (.075 + .03 * b.z)); 
+        vec3 p = vec3(a.y * (${EYE_X} + t * .30) + b.x * (.12 + t * .5) + sin(uT * .4 + a.z + t * 4.) * .16 * t, ${EYE_Y + .02} + t * 2.1, ${EYE_Z} - t * .5 + b.y * .3);
+        float s = .10 + t * .62, r = a.z + uT * .12 * (a.w - .5);
+        vec2 q = mat2(cos(r), -sin(r), sin(r), cos(r)) * position.xy;
+        vec4 mv = viewMatrix * vec4(p, 1.); mv.xy += q * s;
+        vQ = position.xy; vS = b.w; vT = t; vL = exp(-t * 3.2) * uHeat;
+        vA = smoothstep(0., .10, t) * pow(1. - t, 1.4) * (.20 + .26 * uPour) * smoothstep(.05, .5, uHeat); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uT; varying vec2 vQ; varying float vA, vS, vL, vT; ${NOISE}
+      void main(){ float d = 1. - length(vQ); if (d <= 0.) discard;
+        float n = fbm(vec3(vQ * 1.7 + vS, vS + uT * .22)) * 1.1; float w = smoothstep(.36, .78, n + d * .35 - .12) * smoothstep(0., .55, d) * vA;
+        vec3 c = mix(vec3(.16,.17,.21), vec3(1.15,.55,.20), vL); gl_FragColor = vec4(c * w, w * .75); }`,
+  })).renderOrder = 5;
+
+// ── Lens: heat haze over the eyes, bloom, grain ───────────────────────
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const lens = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, ...U, uE: { value: new THREE.Vector4() }, uAsp: { value: 1 }, uS: { value: 1 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uT, uHeat, uPour, uAsp, uS; uniform vec4 uE; varying vec2 vUv; ${NOISE}
+    float plume(vec2 e){ vec2 d = (vUv - e) * vec2(uAsp, 1.) / uS; return exp(-pow(d.x / (.10 + max(d.y, 0.) * .3), 2.)) * smoothstep(-.06, .05, d.y) * smoothstep(.75, .1, d.y); }
+    void main(){ float h = (plume(uE.xy) + plume(uE.zw)) * uHeat * (.4 + uPour);
+      vec3 q = vec3(vUv * vec2(uAsp, 1.) * 26. / uS, uT * 1.6) - vec3(0., uT * 3.2, 0.);
+      vec2 o = (vec2(vn(q), vn(q + 19.)) - .5) * .0065 * h * uS;
+      vec3 c = texture2D(tDiffuse, vUv + o).rgb;
+      vec2 v = vUv - .5; c *= 1. - dot(v, v) * .9; gl_FragColor = vec4(c, 1.); }`,
+});
+// ShaderPass clones its uniforms, so share the live ones again
+for (const k in U) lens.uniforms[k] = lens.material.uniforms[k] = U[k];
+composer.addPass(lens);
+const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .5, .45, 1.1);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grain = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uG: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uG; varying vec2 vUv;
+    float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    void main(){ gl_FragColor = vec4(texture2D(tDiffuse, vUv).rgb + (h(gl_FragCoord.xy + uG) - .5) * .035, 1.); }`,
+});
+composer.addPass(grain);
+
+// ── Framing ───────────────────────────────────────────────────────────
+let pr = Math.min(devicePixelRatio || 1, 1.75), dist = 6.6, W = 1, H = 1;
+function resize() {
+  W = Math.max(innerWidth, 1); H = Math.max(innerHeight, 1);
+  renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
+  composer.setPixelRatio(pr); composer.setSize(W, H); bloom.setSize(W * pr / 2, H * pr / 2);
+  camera.aspect = W / H;
+  const need = Math.max(3.75, 2.0 / camera.aspect);             // room for the streams, or for both ears
+  dist = need / 2 / Math.tan(camera.fov * Math.PI / 360);
+  // In the gallery the label sits bottom left: stand the figure to the right of it
+  const shift = embedded && W > 900 && camera.aspect > 1.2 ? -.10 * W : 0;
+  if (shift) camera.setViewOffset(W, H, shift, 0, W, H); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  lens.uniforms.uAsp.value = camera.aspect; lens.uniforms.uS.value = 3.05 / need;
+}
+addEventListener('resize', resize);
+
+// ── Holding ───────────────────────────────────────────────────────────
+let holding = false, touched = false, px = 0, py = 0, cx = 0, cy = 0;
+const press = () => { holding = true; if (!touched) { touched = true; } sound.start(); if (state === 'gilded' && since > 4) release(); };
+const lift = () => { holding = false; };
+canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch {} press(); });
+for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, lift);
+addEventListener('pointermove', e => { px = e.clientX / W * 2 - 1; py = e.clientY / H * 2 - 1; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (!e.repeat) press(); } });
+addEventListener('keyup', e => { if (e.code === 'Space') lift(); });
+
+// ── Sound: a furnace, a pour, a hiss. Nothing is recorded. ────────────
+const sound = (() => {
+  let ac, out, pourG, hissG, lowG, bp, muted = false;
+  function start() {
+    if (muted) return;
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = new AC(); out = ac.createGain(); out.gain.value = .7; out.connect(ac.destination);
+    const len = ac.sampleRate * 4, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const noise = (type, f, q) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = .8 + Math.random() * .3;
+      const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(out); s.start(); return [g, fl]; };
+    [pourG, bp] = noise('bandpass', 320, 1.1); [hissG] = noise('highpass', 5200, .5);
+    lowG = ac.createGain(); lowG.gain.value = 0; lowG.connect(out);
+    for (const f of [41.2, 41.7, 61.8, 82.9]) { const o = ac.createOscillator(); o.type = f > 60 ? 'sine' : 'triangle'; o.frequency.value = f; o.connect(lowG); o.start(); }
+  }
+  return {
+    start,
+    update(p, heat, t) { if (!ac) return; const n = ac.currentTime;
+      pourG.gain.setTargetAtTime(p * p * .55, n, .15); bp.frequency.setTargetAtTime(260 + p * 260 + Math.sin(t * 5) * 50 + Math.sin(t * 13.7) * 30, n, .05);
+      hissG.gain.setTargetAtTime(p * heat * .045, n, .2); lowG.gain.setTargetAtTime(.03 + p * .07, n, .4); },
+    ding() { if (!ac) return; const n = ac.currentTime; [196, 294.7, 523, 811].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.12 / (i + 1), n); g.gain.exponentialRampToValueAtTime(.0001, n + 7 - i); o.connect(g).connect(out); o.start(); o.stop(n + 7); }); },
+    toggle() { muted = !muted; if (muted) ac?.suspend(); else start(); return muted; },
+    pause(p) { if (ac && !muted) p ? ac.suspend() : ac.resume(); },
+  };
+})();
+$('mute').addEventListener('click', () => { const m = sound.toggle(); $('mute').textContent = m ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', String(m)); });
+
+// ── Time ──────────────────────────────────────────────────────────────
+const START = .165, REST = .30;                                   // how far the gold has come on arrival / unattended
+let state = 'pouring', since = 0, front = START, heat = 1, pour = .5, last = 0, t = 0;
+function release() { state = 'peeling'; since = 0; $('after').classList.remove('show'); }
+
+const v3 = new THREE.Vector3();
+function step(dt) {
+  t += dt; since += dt;
+  if (state === 'pouring') {
+    pour = ease(pour, holding ? 1 : .5, holding ? 2.2 : 1.1, dt);
+    heat = ease(heat, holding ? 1.0 : .92, 1.4, dt);
+    if (holding) front += dt * (.026 + .055 * front);
+    else if (front < REST) front += dt * .0035;
+    else front -= dt * .004;
+    if (front > 1.04) {
+      state = 'gilded'; since = 0; holding = false; sound.ding();
+      $('after').innerHTML = '<b lang="lt">Nebemato.</b><span>No longer sees.</span>';
+      setTimeout(() => state === 'gilded' && $('after').classList.add('show'), 2200);
+    }
+  } else if (state === 'gilded') {
+    pour = ease(pour, 0, 1.6, dt); heat = ease(heat, 0, .55, dt);
+    if (since > 14) release();
+  } else {                                                        // the shell lets go and it starts again
+    front = Math.max(START, front - dt * .30); 
+    if (front <= START + .02) { pour = ease(pour, .5, .9, dt); heat = ease(heat, 1, .9, dt); if (pour > .45) state = 'pouring'; }
+  }
+  $('hint').classList.toggle('gone', holding || state !== 'pouring' || (touched && front > .28));
+  U.uT.value = t; U.uFront.value = front; U.uHeat.value = heat; U.uPour.value = pour; U.uFlow.value += dt * (calm ? 1.2 : 2.2 + pour * 2.6);
+  const fl = calm ? 1 : .88 + .08 * Math.sin(t * 9.3) + .07 * Math.sin(t * 23.1 + 1) + .05 * Math.sin(t * 3.7);
+  for (const l of eyeLights) l.intensity = (.8 + pour * 1.1) * heat * fl;
+  key.intensity = .55 + pour * .9 + (1 - Math.min(heat, 1)) * 2.6;
+  screen.intensity = (.42 + (calm ? 0 : .10 * Math.sin(t * 1.7) * Math.sin(t * .61))) + (1 - Math.min(heat, 1)) * .9;
+  bloom.strength = .20 + .14 * pour * heat;
+  sound.update(pour, heat, t);
+
+  cx = ease(cx, px, 2.2, dt); cy = ease(cy, py, 2.2, dt);
+  const az = .27 + cx * .30 + (calm ? 0 : Math.sin(t * .13) * .06), el = .30 - cy * .13;
+  const shake = calm ? 0 : pour * pour * .0035 * (holding ? 1 : 0), d = dist * (1 - .10 * clamp((pour - .5) * 2, 0, 1));
+  const ty = .60;
+  camera.position.set(Math.sin(az) * Math.cos(el) * d + Math.sin(t * 61) * shake, ty + Math.sin(el) * d + Math.sin(t * 53) * shake, Math.cos(az) * Math.cos(el) * d);
+  camera.lookAt(0, ty, .1); camera.updateMatrixWorld();
+  const e = lens.uniforms.uE.value;
+  v3.set(-EYE_X, EYE_Y, EYE_Z).project(camera); e.x = v3.x * .5 + .5; e.y = v3.y * .5 + .5;
+  v3.set(EYE_X, EYE_Y, EYE_Z).project(camera); e.z = v3.x * .5 + .5; e.w = v3.y * .5 + .5;
+  // Breathing, faster under the pour; a gilded chest does not move
+  bust.position.y = calm ? 0 : Math.sin(t * (1.6 + pour * 1.5)) * .007 * Math.min(heat, 1);
+  grain.uniforms.uG.value = calm ? 0 : (t * 60 | 0) % 97 * 13.7;
+}
+
+let visible = true, slow = 0, seen = 0;
+function frame(now) {
+  if (!visible || document.hidden) { last = 0; return; }
+  requestAnimationFrame(frame);
+  const raw = last ? (now - last) / 1000 : 0; last = now;
+  step(Math.min(raw, .05));
+  composer.render();
+  // Struggling device: trade sharpness for motion
+  if (raw && ++seen > 20) { slow = slow * .95 + raw * .05; if (slow > .042 && pr > .7) { pr = Math.max(.7, pr * .8); slow = .016; seen = 0; resize(); } }
+}
+let running = 0;
+const wake = () => { cancelAnimationFrame(running); if (visible && !document.hidden && window.__goldStarted) { last = 0; running = requestAnimationFrame(frame); } sound.pause(!visible || document.hidden); };
+new IntersectionObserver(es => { const v = es[es.length - 1].isIntersecting; if (v !== visible) { visible = v; wake(); } }).observe(canvas);
+document.addEventListener('visibilitychange', wake);
+
+const geo = await loadHead();
+const head = new THREE.Mesh(geo, skin); head.rotation.x = -TILT; bust.add(head);
+resize(); step(0); composer.render();
+window.__goldStarted = true; root.classList.add('ready');
+window.__gold = { set: o => { if (o.front != null) front = o.front; if (o.hold != null) holding = o.hold; }, run: s => { for (let i = 0; i < s * 30; i++) step(1 / 30); composer.render(); }, get: () => ({ state, front, heat, pour, pr, slow }) };
+wake();
+</script>
+</body>
+</html>

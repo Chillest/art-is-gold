@@ -35,13 +35,16 @@ Every piece lives at its own permanent URL, e.g. `/2027-01-ritinys/`, and
 
 ## Exhibit No. 001: Pilnos akys aukso (Eyes Full of Gold)
 
-A head thrown back, molten gold poured into both eyes: the age of AI and screens, golden ideas
-that burn on the way in. Hold to pour; the gold follows gravity until the whole head is covered,
-sets, and starts again. This entry is `featured: true` in `exhibits.js`, so the gallery opens on it.
+A calm young woman, drawn like an inked illustration on deep red, looks up into a light that is never
+shown: the screen exists only as warmth from the left and as tiny windows reflected in her eyes. Liquid
+gold runs from them, with circuit lines burning through it. Hold and the gold spreads until her eyes
+close under it, sets, and starts again. This entry is `featured: true` in `exhibits.js`, so the gallery
+opens on it.
 
-The head is a formula (no scan, no photo). `node 2026-12-pilnos-akys-aukso/sculpt.mjs` carves it
-again and writes `head.bin.gz`, including when the gold reaches each point of the skin.
+The figure is a formula, nobody's likeness (no scan, no photo). `node 2026-12-pilnos-akys-aukso/sculpt.mjs`
+carves it again and writes `her.bin.gz`, including when the gold reaches each point of the skin.
 The piece loads that file with `fetch`, so it needs a server (it does not run straight from disk).
+Earlier versions are kept in `_sketches/eyes-*`.
 
 ## Exhibit No. 002: Ritinys (the amber disc)
 
