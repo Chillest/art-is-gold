@@ -41,10 +41,11 @@ const PLACE = { lt: [['brow', 54], ['face', 214], ['neck', 336]], en: [['brow', 
 const WORDS = {
   lt: ['Pilnos akys aukso', 'Portretas, sudėtas iš eilėraščių eilučių. Rami jauna moteris su plačiais akiniais, iš vienos pusės apšviesta žydrai, iš kitos rausvai. Stikle atsispindi degantis miestas, iš po jo teka skystas auksas iš krintančių raidžių. Už jos tamsus, tuščias miestas.'],
   en: ['Eyes Full of Gold', 'Portrait set in lines of poetry. A calm young woman in a wide visor, lit cyan from one side and pink from the other. A burning skyline is reflected in the glass, and liquid gold made of falling letters runs from under it. Behind her, a dark and empty city.'] };
-const FW = 1024; let lang, L, FLOW, SET, NG, FH, stir = 0; const code = c => max(0, SET.indexOf(c));
+const FW = 1024, DW = 24; let lang, L, DROP, FLOW, SET, NG, FH, stir = 0; const code = c => max(0, SET.indexOf(c));
 const wrap = (l, n) => { if (!n || l.length <= n) return [l]; let b = -1; for (let i = 0; i < l.length; i++) if (l[i] === ' ' && (b < 0 || abs(i - l.length / 2) < abs(b - l.length / 2))) b = i; return [l.slice(0, b), l.slice(b + 1)]; };
 function words() {
   const T = POEMS[lang]; L = {}; for (const [k, , n] of PLACE[lang]) L[k] = T[k].flatMap(l => wrap(l, n));
+  DROP = T.flow.join(' ').replace(/([—–-])(?=\S)/g, '$1 ').split(' ').filter(w => /[^\W\d]|[ąčęėįšųūž]/i.test(w)).map(w => [...w].slice(0, DW - 1));
   FLOW = [...T.flow.join(' ') + '   ']; SET = [...new Set(' ' + Object.values(T).flat().join('') + '·')]; NG = SET.length; FH = ceil(FLOW.length / FW);
 }
 function atlas() {
@@ -70,14 +71,16 @@ function verses() {
   return d;
 }
 
-// ── gold: a height map of rivers from under the glass, over the cheeks, off the jaw
+// ── gold: a height map. One full stream from under each side of the glass, down the cheek and off the jaw, and a thin one beside it
+const AX = y => 69 + 4 * ss(206, 232, y) - 10 * ss(250, 290, y);      // the middle of a stream; the letters use the same line
 const curve = (p, n) => { const o = [], m = p.length - 1; for (let i = 0; i <= n; i++) { const f = i / n * m, k = min(m - 1, floor(f)), u = f - k, g = j => p[max(0, min(m, j))], [a, b, c, d] = [g(k - 1), g(k), g(k + 1), g(k + 2)], h = q => .5 * (2 * b[q] + (c[q] - a[q]) * u + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * u ** 3); o.push([h(0), h(1)]); } return o; };
-const RIV = [[6.4, [[-68, 206], [-71, 226], [-72, 246], [-69, 266], [-62, 285]], 346], [3.2, [[-80, 204], [-82, 224], [-81, 244], [-76, 262]], 0], [2.2, [[-90, 200], [-91, 214], [-90, 226]], 0], [5.8, [[69, 206], [72, 228], [73, 248], [70, 267], [64, 286]], 322], [3.0, [[80, 206], [83, 226], [82, 248], [77, 268], [71, 280]], 372], [2.2, [[91, 200], [92, 216], [91, 232]], 0]]
+const side = s => [204, 220, 236, 252, 268, 286].map(y => [s * AX(y), y]);
+const RIV = [[9.6, side(-1), 366], [2.0, [[-89, 200], [-90, 214], [-89, 232], [-86, 246]], 0], [9.2, side(1), 344], [2.0, [[89, 200], [91, 218], [90, 240], [86, 258]], 0]]
   .map(([w, p, drip], n) => { const c = curve(p, 34), e = c[34]; if (drip) for (let y = e[1] + 5; y < drip; y += 5) c.push([e[0] + sin(y * .03 + n) * 1.1, y]); return { w, c, n, drip }; });
 let gc, gx; function gold() {
   const k = gc.width / W, m = 34; gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-over'; gx.fillStyle = '#000'; gx.fillRect(0, 0, gc.width, gc.height); gx.setTransform(S * k, 0, 0, S * k, OX * k, OY * k); gx.globalCompositeOperation = 'lighter'; gx.fillStyle = 'rgb(43,43,43)';
   for (const { w, c, n, drip } of RIV) {
-    const N = c.length, half = c.map(([, y], i) => { const f = i > m; let q = w * (f ? mix(.50, .24, (i - m) / (N - m)) : mix(1.15, .74, i / m)) * (1 + .24 * sin(i * .27 - t * 1.1 + n * 2) + .12 * sin(i * .63 - t * 1.7 + n)); q *= 1 + 1.1 * exp(-i * .30); if (f) { const s = ((t * .13 + n * .23) % 1) ** 1.6, d = (y - mix(c[m][1], drip, s)) / (w * .55 + 2.2); q += w * .5 * exp(-d * d); } if (!drip && i > m - 8) { const z = (i - m + 4) / 4; q = w * 1.3 * Math.sqrt(max(0, 1 - z * z)); } if (drip && i > N - 6) { const z = (i - N + 3.5) / 2.6; q = max(q * (1 - ss(N - 4, N, i)), w * .5 * Math.sqrt(max(0, 1 - z * z))); } return q; });
+    const N = c.length, half = c.map(([, y], i) => { const f = i > m; let q = w * (f ? mix(.80, .30, ((i - m) / (N - m)) ** .8) : mix(1.04, .80, i / m)) * (1 + .09 * sin(i * .24 - t * .9 + n * 2)); q *= 1 + .8 * exp(-i * .34); if (f) { const s = ((t * .13 + n * .23) % 1) ** 1.6, d = (y - mix(c[m][1], drip, s)) / (w * .55 + 2.2); q += w * .5 * exp(-d * d); } if (!drip && i > m - 8) { const z = (i - m + 4) / 4; q = w * 1.3 * Math.sqrt(max(0, 1 - z * z)); } if (drip && i > N - 6) { const z = (i - N + 3.5) / 2.6; q = max(q * (1 - ss(N - 4, N, i)), w * .5 * Math.sqrt(max(0, 1 - z * z))); } return q; });
     for (let z = 0; z < 6; z++) { const f = 1 - z / 6.5; gx.beginPath(); c.forEach(([x, y], i) => i ? gx.lineTo(x - half[i] * f, y) : gx.moveTo(x - half[i] * f, y)); for (let i = N - 1; i >= 0; i--) gx.lineTo(c[i][0] + half[i] * f, c[i][1]); gx.fill(); }
   }
 }
@@ -109,13 +112,15 @@ void main(){vec2 p=gl_FragCoord.xy/Q*V,q=(p-O)/S;vec3 c=city(q);float id=0.,s=q.
  vec4 b=I(Y,q-sway);over(c,b);if(b.a>.5)id=.2;
  b=I(P,q);float sk=I(E,q).r;b.rgb*=1.+.05*sin(t*.5+q.y*.012);over(c,b);if(b.a>.5)id=sk>.5?.6:(q.y<200.?.2:.4);
  // gold, sliced by the glitch
- float row=floor(q.y/3.2),tk=floor(t*5.);vec2 gp=p;float gl=step(.975,h1(vec2(row,tk)))+step(.93,h1(vec2(floor(q.y/11.),tk*.5+.3)))*step(.5,h1(vec2(row,3.)));gl*=step(226.,q.y);if(gl>0.)gp.x+=(h1(vec2(row,tk+4.))-.5)*9.*S;
+ float row=floor(q.y/3.2),tk=floor(t*5.);vec2 gp=p;float gl=step(.992,h1(vec2(row,tk)))*step(.6,h1(vec2(tk,7.)));gl*=step(226.,q.y);if(gl>0.)gp.x+=(h1(vec2(row,tk+4.))-.5)*9.*S;
  float h=gh(gp),e=1.3*S;vec2 n=vec2(gh(gp-vec2(e,0))-gh(gp+vec2(e,0)),gh(gp-vec2(0,e))-gh(gp+vec2(0,e)));
  float lit=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=sqrt(float(i)+.5)/3.5;lit+=texture(F,(p+vec2(cos(a),sin(a))*r*14.*S)/R).r;}c+=vec3(1.,.55,.12)*lit/12.*(.30+.10*sin(t*1.1))*(1.-step(.09,h));
- if(h>.035){float fl=ns(vec2(q.x*.22,q.y*.055-t*.55)),f2=ns(vec2(q.x*.5+9.,q.y*.12-t*1.1)),v=.57-dot(n,vec2(-.62,-.5))*1.5+(fl-.5)*.75+(f2-.5)*.28;
-  vec3 g=vec3(.50,.20,.03);g=mix(g,vec3(.84,.44,.04),smoothstep(.24,.32,v));g=mix(g,vec3(1.,.72,.10),smoothstep(.41,.49,v));g=mix(g,vec3(1.,.84,.26),smoothstep(.62,.70,v));g=mix(g,vec3(1.,.96,.66),smoothstep(.86,.94,v));
-  float z=ns(vec2(q.x*.045+3.,q.y*.035-t*.12))+.12*ns(q*.2),on=smoothstep(.56,.60,z),m=mod(floor(t*.55+ns(q*.03+t*.05)*2.4+(gl>0.?2.:0.)),5.);vec3 ne=m<1.?vec3(0,1,.95):m<2.?vec3(1,.12,.62):m<3.?vec3(.55,.30,1.):m<4.?vec3(.55,1,.12):vec3(.15,.55,1);
-  float tr=texture(G,vec2(q.x,q.y-t*2.5)/104.).a,pu=smoothstep(.75,1.,sin(q.y*.10-t*2.4+q.x*.05));g=mix(g,g*vec3(.62,.46,.46),on*.7);g=mix(g,ne*1.1+pu*.7,on*tr);if(h1(floor(q/2.4)+tk*.7)>.985)g=ne;if(gl>0.)g=mix(g,ne,.8);
+ if(h>.035){float fl=ns(vec2(q.x*.10,q.y*.030-t*.35)),v=.60-dot(n,vec2(-.70,-.35))*1.25+(fl-.5)*.30;
+  vec3 g=mix(vec3(.46,.17,.02),vec3(.93,.52,.05),smoothstep(.12,.46,v));g=mix(g,vec3(1.,.74,.16),smoothstep(.42,.66,v));g=mix(g,vec3(1.,.93,.60),smoothstep(.80,1.05,v));
+  g+=vec3(.30,.24,.12)*smoothstep(.93,1.,sin(q.y*.045-t*.9+q.x*.02+s));   // light sliding down it
+  // circuit lines under the surface: engraved, with a neon pulse running through them now and then
+  float tr=texture(G,vec2(q.x,q.y-t*2.)/120.).a,m=mod(floor(t*.4+s),4.);vec3 ne=m<1.?vec3(0,.95,1.):m<2.?vec3(1,.12,.62):m<3.?vec3(.50,.30,1.):vec3(.35,1,.35);
+  float pu=smoothstep(.90,1.,sin(q.y*.035-t*1.3+s*2.));g=mix(g,g*.78,tr*.6);g=mix(g,ne,tr*pu);if(gl>0.)g=mix(g,ne,.75);
   c=mix(c,g,smoothstep(.035,.07,h));if(h>.06)id=.8;}
  // the visor goes over the gold, so it runs out from below
  b=I(J,q);over(c,b);if(b.a>.5)id=.4;
@@ -125,20 +130,25 @@ void main(){vec2 p=gl_FragCoord.xy/Q*V,q=(p-O)/S;vec3 c=city(q);float id=0.,s=q.
  over(c,vec4(v.rgb*a,a));if(a>.5)id=1.;b=I(M,q);over(c,b);if(b.a>.5)id=.4;
  o=vec4(c*1.10,id);}`;
 // 2 the letters. A: colour of the cell and its glyph. B: r ground, g ink, b how much the ink follows the picture inside the cell
-const SETTER = HEAD + `uniform sampler2D I,X,T;uniform vec2 Z,O,C;uniform float t,S,LN,FN,NG,SW;layout(location=0)out vec4 A;layout(location=1)out vec4 B;
+const SETTER = HEAD + `uniform sampler2D I,X,T,D;uniform vec2 Z,O,C;uniform float t,S,LN,FN,NG,SW,NW;layout(location=0)out vec4 A;layout(location=1)out vec4 B;
 int fl(float i){i=mod(i,FN);return int(texelFetch(T,ivec2(int(mod(i,${FW}.)),int(i/${FW}.)),0).r*255.+.5);}
+// the stream carries the poem a word at a time, one under another; returns the letter for this cell, -1 for none
+int word(vec2 f,float y,float sd){float ax=69.+4.*smoothstep(206.,232.,y)-10.*smoothstep(250.,290.,y),mid=floor((sd*ax*S+O.x)/C.x),w=f.y-floor(t*.55)+(sd>0.?NW*.5:0.);
+ int i=int(mod(w,NW)),n=int(texelFetch(D,ivec2(0,i),0).r*255.+.5);float k=f.x-mid+floor(float(n)*.5);if(k<0.||k>=float(n))return -1;
+ if(h1(vec2(k+sd*9.,mod(w,NW)))<smoothstep(300.,372.,y))return -1;return int(texelFetch(D,ivec2(int(k)+1,i),0).r*255.+.5);}
 void main(){ivec2 c=ivec2(gl_FragCoord.xy),o=c*ivec2(4,6);vec2 f=vec2(c),q=((f+.5)*C-O)/S;vec3 avg=vec3(0),top=vec3(0);float tl=-1.,n0=0.,n1=0.,n2=0.,n3=0.,n4=0.,n5=0.;
  for(int j=0;j<6;j++)for(int i=0;i<4;i++){vec4 v=min(texelFetch(I,o+ivec2(i,j),0),1.);float l=dot(v.rgb,vec3(.35,.45,.20));avg+=v.rgb;if(l>tl){tl=l;top=v.rgb;}if(v.a<.1)n0++;else if(v.a<.3)n1++;else if(v.a<.5)n2++;else if(v.a<.7)n3++;else if(v.a<.9)n4++;else n5++;}avg/=24.;
  int g=fl(f.y*(Z.x*.61)+f.x+floor(t*.8*(h1(vec2(f.y,4.))-.5)));vec3 col=mix(avg,top,.4);float gr=.42,ink=1.6,fo=.6;
- if(n4>5.){ // gold: the lines fall, a column at a time, and lose their letters on the way
-  g=fl(f.x*211.+f.y-floor(t*(5.+3.*h1(vec2(f.x,2.)))));if(h1(f+floor(t*6.))<.02+.34*smoothstep(290.,430.,q.y))g=1+int(h1(f*1.3+floor(t*6.))*(NG-1.));col=mix(avg,top,.35);gr=1.;ink=.16;fo=.9;}
+ int wd0=q.y>207.&&q.y<372.&&n5<4.&&n2<14.?word(f,q.y,sign(q.x)):-1;
+ if(n4>5.){g=max(wd0,0);col=mix(avg,top,.35);gr=1.;ink=.10;fo=.95;} // clean metal, the words cut into it
+ else if(wd0>0){g=wd0;col=vec3(1.,.76,.20);gr=.30*dot(avg,vec3(1.))/1.96;ink=1.15;fo=0.;}   // a word wider than the stream: its ends glow
  else if(n5>11.){g=fl(f.y*(Z.x*.37)+f.x+floor(t*1.6*(h1(vec2(f.y,8.))-.5)*2.));gr=.62;ink=1.5;fo=1.;}
  else if(n3>11.){vec2 v=texelFetch(X,c,0).rg*255.;g=int(v.r+.5);float r=mod(floor(t*.42),LN)+1.;bool me=v.g>.5;gr=.62;ink=me?1.75:1.1;fo=1.;if(me&&abs(v.g-r)<.5){float w=fract(t*.42);ink=1.75+.9*smoothstep(0.,.15,w)*smoothstep(1.,.8,w);}}
  else if(n1>max(n2,n0)||(n1>3.&&n2<4.)){g=fl(f.x*173.+f.y);gr=.66;ink=1.3;fo=.92;}
  else if(n2>3.){g=fl(f.y*(Z.x*.71)+f.x);gr=.72;ink=1.7;fo=.85;if(tl<.16){fo=0.;gr=.35;ink=1.;col=max(col,mix(vec3(.05,.12,.20),vec3(.17,.05,.13),smoothstep(-30.,30.,q.x))*(.75+.5*h1(f)));}}
  // letters that have come loose from the gold keep falling
- float d=min(min(abs(q.x+61.),abs(q.x-63.)),abs(q.x-71.)+3.),y0=286.;
- if(q.y>y0&&d<13.&&n4<=5.){float sp=4.+6.*h1(vec2(f.x,5.)),r=floor(f.y-t*sp),th=.030+.16*exp(-(q.y-y0)/90.)*smoothstep(13.,2.,d);if(h1(vec2(f.x*3.1,r))<th*smoothstep(640.,420.,q.y)*2.){g=fl(f.x*211.+r+900.);if(g==0)g=1;float n=ns(vec2(f.x,r)*.7+t*.3);col=n>.80?vec3(.1,1.,.9):n<.16?vec3(1.,.2,.65):vec3(1.,.72,.14);col*=mix(1.,.45,smoothstep(330.,600.,q.y));gr=.3;ink=1.;fo=0.;B=vec4(gr*dot(avg,vec3(1))/max(dot(col,vec3(1)),.01),.5,0,1);A=vec4(col,float(g)/255.);return;}}
+ float d=abs(abs(q.x)-63.),y0=318.;
+ if(q.y>y0&&d<13.&&n4<=5.&&wd0<=0){float sp=4.+6.*h1(vec2(f.x,5.)),r=floor(f.y-t*sp),th=.030+.16*exp(-(q.y-y0)/90.)*smoothstep(13.,2.,d);if(h1(vec2(f.x*3.1,r))<th*smoothstep(640.,420.,q.y)*2.){g=fl(f.x*211.+r+900.);if(g==0)g=1;float n=ns(vec2(f.x,r)*.7+t*.3);col=n>.80?vec3(.1,1.,.9):n<.16?vec3(1.,.2,.65):vec3(1.,.72,.14);col*=mix(1.,.45,smoothstep(330.,600.,q.y));gr=.3;ink=1.;fo=0.;B=vec4(gr*dot(avg,vec3(1))/max(dot(col,vec3(1)),.01),.5,0,1);A=vec4(col,float(g)/255.);return;}}
  // a thin wave of rewriting passes down her, now and then
  float wd=abs(f.y/Z.y-(fract(t*.05)*1.6-.3)+.02*sin(f.x*.11+t*.3));if(n0<12.&&h1(f+floor(t*9.))<.5*smoothstep(.022,.0,wd)){g=1+int(h1(f*1.7+floor(t*12.))*(NG-1.));ink*=1.25;}
  if(SW>0.&&g>0&&h1(f*.7+floor(t*14.))<SW)g=1+int(h1(f*1.9+floor(t*14.))*(NG-1.));
@@ -159,7 +169,7 @@ const units = (p, m) => { gl.useProgram(p); for (const k in m) gl.uniform1i(p.u(
 let pic, show, f1, f2;
 function start(im) {
   im.forEach((m, i) => tex(i < 5 ? i : 7, gl.RGBA, gl.RGBA, 0, 0, m, { mip: 1, pre: 1 })); tex(6, gl.RGBA, gl.RGBA, 0, 0, board(), { mip: 1, repeat: 1 });
-  pic = prog(PIC); set = prog(SETTER); show = prog(SHOW); units(pic, { P: 0, Y: 1, J: 2, K: 3, M: 4, F: 5, G: 6, E: 7 }); units(set, { I: 8, X: 11, T: 12 }); units(show, { A: 9, B: 10, L: 13, I: 8 }); f1 = gl.createFramebuffer(); f2 = gl.createFramebuffer();
+  pic = prog(PIC); set = prog(SETTER); show = prog(SHOW); units(pic, { P: 0, Y: 1, J: 2, K: 3, M: 4, F: 5, G: 6, E: 7 }); units(set, { I: 8, X: 11, T: 12, D: 14 }); units(show, { A: 9, B: 10, L: 13, I: 8 }); f1 = gl.createFramebuffer(); f2 = gl.createFramebuffer();
 }
 function size() {
   const D = min(devicePixelRatio || 1, 3); W = round(innerWidth * D); H = round(innerHeight * D); cv.width = W; cv.height = H; const wide = W / H > 1.2;
@@ -173,7 +183,8 @@ function size() {
   gl.useProgram(set); two(set, 'Z', cols, rows); two(set, 'O', OX, OY); two(set, 'C', cw, ch); gl.uniform1f(set.u('S'), S);
   gl.useProgram(show); two(show, 'R', W, H); two(show, 'C', cw, ch); two(show, 'K', cols, rows);
 }
-function type() { const d = new Uint8Array(FW * FH); FLOW.forEach((c, i) => d[i] = code(c)); tex(12, gl.R8, gl.RED, FW, FH, d); tex(11, gl.RG8, gl.RG, cols, rows, verses()); tex(13, gl.RGBA, gl.RGBA, 0, 0, atlas()); gl.useProgram(set); gl.uniform1f(set.u('LN'), LINES); gl.uniform1f(set.u('FN'), FLOW.length); gl.uniform1f(set.u('NG'), NG); }
+function type() { const d = new Uint8Array(FW * FH); FLOW.forEach((c, i) => d[i] = code(c)); tex(12, gl.R8, gl.RED, FW, FH, d); tex(11, gl.RG8, gl.RG, cols, rows, verses()); tex(13, gl.RGBA, gl.RGBA, 0, 0, atlas()); gl.useProgram(set); gl.uniform1f(set.u('LN'), LINES); gl.uniform1f(set.u('FN'), FLOW.length); gl.uniform1f(set.u('NG'), NG);
+  const e = new Uint8Array(DW * DROP.length); DROP.forEach((w, i) => { e[i * DW] = w.length; w.forEach((c, k) => e[i * DW + 1 + k] = code(c)); }); tex(14, gl.R8, gl.RED, DW, DROP.length, e); gl.uniform1f(set.u('NW'), DROP.length); }
 
 // ── language: ?lang=, then the remembered choice, then the browser. The gallery tells an open piece when it changes.
 const aigLang = () => { const q = ask.get('lang'); if (q === 'lt' || q === 'en') return q; try { const s = localStorage.getItem('aig-lang'); if (s === 'lt' || s === 'en') return s; } catch {} return (navigator.languages || [navigator.language]).some(l => /^lt\b/i.test(l)) ? 'lt' : 'en'; };
