@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ritinys · Art Is Gold No. 002</title>
-<meta name="description" content="Flick a glowing amber disc down a dark walnut lane. Where it falls, one true, sourced fact about Lithuania appears.">
+<meta name="description" content="Roll a glowing amber disc down an endless walnut lane: steer it, push it, dodge the sticks. Where it falls, one true, sourced fact about Lithuania appears.">
 <style>
   :root {
     --bg: #0b0704;
@@ -83,6 +83,18 @@
     transition: opacity .6s;
   }
   .hint.gone { opacity: 0; }
+  .hint.teach { opacity: 1; color: #fff0c8; }
+  .score {
+    position: fixed; left: clamp(14px, 3vw, 40px); top: var(--top); pointer-events: none;
+    font: 11px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+    transition: opacity .6s;
+  }
+  .score:empty { opacity: 0; }
+  .score b { display: block; font: 300 clamp(30px, 3.4vw, 44px)/1 var(--serif); letter-spacing: 0; text-transform: none; color: #fff4dc;
+    font-variant-numeric: tabular-nums lining-nums; text-shadow: 0 0 30px rgba(242,140,30,.3); }
+  .score b small { font-size: .45em; color: var(--muted); margin-left: .2em; }
+  .score .new { color: var(--amber); }
+  .embedded .score { left: clamp(14px, 3vw, 40px); }
   .fallback { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; }
   .failed .fallback { display: grid; }
 
@@ -98,7 +110,7 @@
 </style>
 </head>
 <body>
-<canvas id="scene" aria-label="A glowing amber disc at the end of a dark walnut lane. Flick upwards to roll it."></canvas>
+<canvas id="scene" aria-label="A glowing amber disc on an endless walnut lane. Flick upwards to roll it, steer with arrows or by dragging, push with space or a tap."></canvas>
 
 <article class="placard" id="placard" aria-live="polite">
   <div class="cat" id="cat"></div>
@@ -120,7 +132,8 @@
   <div class="necklace" id="necklace" role="list" aria-label="Your amber necklace: one bead for every fact you rolled"></div>
   <button id="mute" type="button" aria-pressed="false">Sound on</button>
 </div>
-<div class="hint" id="hint">Flick up to roll the disc · farther lanes need more force</div>
+<div class="score" id="score" aria-live="off"></div>
+<div class="hint" id="hint">Flick up to roll · steer it · keep it alive</div>
 <div class="fallback"><p>This piece needs WebGL.</p></div>
 
 <script src="facts.js"></script>
@@ -170,18 +183,20 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const BG = 0x0b0704;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(BG);
-scene.fog = new THREE.Fog(BG, 8, 30);
+scene.fog = new THREE.Fog(BG, 9, 32);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.22;
 const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
 
 // ── The lane ──────────────────────────────────────────────────────────
-// Near to far: six bands, one per subject. A strong throw reaches the oddities.
+// Near to far: bands of subject, the six subjects repeating without end.
+// Only what is near the disc exists; the rest is made as it comes into the light.
 const START_Z = 1.6, BAND0 = 0.2, BAND = 2.4, LANE_W = 3.4;
-const bandOf = z => clamp(Math.floor((BAND0 - z) / BAND), 0, 5);
+const bandOf = z => Math.max(0, Math.floor((BAND0 - z) / BAND));
 const bandCentre = i => BAND0 - BAND * (i + 0.5);
-const FAR_Z = BAND0 - BAND * 6 - 0.6;
+const catOf = i => i % CATS.length;
+const AHEAD = 34, BEHIND = 8;                // metres of lane kept alive around the disc
 
 function walnut() {
   const N = 1024, c = document.createElement('canvas'); c.width = c.height = N;
@@ -225,11 +240,11 @@ function strip(w, d, x, z) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), inlay);
   m.rotation.x = -Math.PI / 2; m.position.set(x, 0.002, z);
   scene.add(m);
+  return m;
 }
-const laneLen = START_Z + 0.6 - FAR_Z;
-strip(0.025, laneLen, -LANE_W / 2, (START_Z + 0.6 + FAR_Z) / 2);
-strip(0.025, laneLen, LANE_W / 2, (START_Z + 0.6 + FAR_Z) / 2);
-for (let i = 0; i <= 6; i++) strip(LANE_W, 0.018, 0, BAND0 - BAND * i);
+const RAIL = 90;
+const rails = [strip(0.025, RAIL, -LANE_W / 2, 0), strip(0.025, RAIL, LANE_W / 2, 0)];
+const lines = Array.from({ length: 22 }, () => { const l = strip(LANE_W, 0.018, 0, 0); l.visible = false; return l; });
 strip(0.6, 0.05, 0, START_Z + 0.35);        // the throwing mark
 
 function word(text, sub) {
@@ -249,27 +264,39 @@ function word(text, sub) {
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return t;
 }
-const plates = [];
-CATS.forEach((c, i) => {
-  const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.6, 0.65),
-    new THREE.MeshStandardMaterial({
-      color: 0xd9a441, metalness: 0.85, roughness: 0.35, emissive: 0x4a2c06, emissiveIntensity: 0.5,
-      alphaMap: word(c.label.toUpperCase(), c.en.toUpperCase()), transparent: true, depthWrite: false,
-    })
-  );
-  m.rotation.x = -Math.PI / 2;
-  m.position.set(0, 0.003, bandCentre(i));
-  scene.add(m); plates.push(m);
+const plateMats = CATS.map(c => new THREE.MeshStandardMaterial({
+  color: 0xd9a441, metalness: 0.85, roughness: 0.35, emissive: 0x4a2c06, emissiveIntensity: 0.5,
+  alphaMap: word(c.label.toUpperCase(), c.en.toUpperCase()), transparent: true, depthWrite: false,
+}));
+const plateGeo = new THREE.PlaneGeometry(2.6, 0.65);
+const PLATES = 22;
+const plates = Array.from({ length: PLATES }, () => {
+  const m = new THREE.Mesh(plateGeo, plateMats[0]);
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.003; m.userData.band = -1; m.visible = false;
+  scene.add(m); return m;
 });
+// Keep the lane around the disc: rails, band lines and names, recycled.
+function keepLane(z) {
+  const near = Math.max(0, bandOf(z + BEHIND)), far = bandOf(z - AHEAD);
+  for (let i = near; i <= far + 1; i++) {
+    const m = plates[i % PLATES];
+    if (m.userData.band !== i) { m.userData.band = i; m.material = plateMats[catOf(i)]; m.position.z = bandCentre(i); m.visible = true; }
+    const l = lines[i % lines.length]; l.position.z = BAND0 - BAND * i; l.visible = true;
+  }
+  const c = Math.min(START_Z + 0.6 - RAIL / 2, z - 14);
+  rails.forEach(r => (r.position.z = c));
+  floor.position.z = Math.round((z - 6) / 15) * 15;      // the grain repeats every 15 m, so the jump never shows
+}
 // When the disc comes to rest on a name, the name slides out from under it,
 // so the disc and its word are always seen together.
 function slidePlates(dt) {
   const k = 1 - Math.pow(0.04, dt);
-  plates.forEach((m, i) => {
+  const here = bandOf(body.position.z);
+  plates.forEach(m => {
+    const i = m.userData.band; if (i < 0) return;
     const c = bandCentre(i);
     let z = c;
-    if ((state === 'rested' || state === 'falling') && bandOf(body.position.z) === i) {
+    if ((state === 'rested' || state === 'falling') && here === i) {
       const d = body.position.z - c;
       if (Math.abs(d) < 0.82) z = clamp(d > 0 ? body.position.z - 0.84 : body.position.z + 0.84, c - 0.86, c + 0.86);
     }
@@ -367,6 +394,13 @@ for (const side of [1, -1]) {
   disc.add(ring);
 }
 
+// A gold mark set into the rim. Each time it comes over the top it lights up:
+// that is the moment a push carries.
+const markMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 0.95, 0.45), toneMapped: false });
+const mark = new THREE.Mesh(new THREE.BoxGeometry(0.03, T + 0.012, 0.085), markMat);
+mark.position.set(R + 0.004, 0, 0);
+disc.add(mark);
+
 // A Baltic sun engraved in gold light on both faces.
 const sunTex = (() => {
   const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
@@ -450,7 +484,7 @@ function dropDust(x, z, now) {
 const MOTES = 320;
 const motePos = new Float32Array(MOTES * 3), moteCol = new Float32Array(MOTES * 3), moteVel = [];
 for (let i = 0; i < MOTES; i++) {
-  motePos.set([rand(-3, 3), rand(0.1, 2.5), rand(FAR_Z, START_Z + 1)], i * 3);
+  motePos.set([rand(-3, 3), rand(0.1, 2.5), rand(START_Z - 30, START_Z + 4)], i * 3);
   moteVel.push(new THREE.Vector3(rand(-0.02, 0.02), rand(-0.01, 0.015), rand(-0.02, 0.02)));
 }
 const moteGeo = new THREE.BufferGeometry();
@@ -504,7 +538,7 @@ scene.add(new THREE.Points(trailGeo, new THREE.PointsMaterial({
 // the lean steers it into a curve, it wobbles, and finally drops and whirrs flat.
 const V3 = THREE.Vector3, Q = THREE.Quaternion;
 const body = { position: new V3(), quaternion: new Q() };
-const DECEL = 2.1;                       // m/s² of rolling friction: a strong flick runs the whole lane
+const DECEL = 1.4;                       // m/s² of rolling friction: a strong flick runs some 20 m
 const _qa = new Q(), _qb = new Q(), _e = new THREE.Euler();
 let roller = null;
 
@@ -548,6 +582,74 @@ function placeShadow() {
   shadow.material.opacity = 0.85 * clamp(1.4 - (body.position.y - R * (1 - flat) - T / 2 * flat) * 3, 0.3, 1);
 }
 
+// ── Sticks ────────────────────────────────────────────────────────────
+// In ritinis the other side stops the disc with sticks. Here they lie across
+// part of the lane, reaching in from the rails; further on, they sweep.
+const stickWood = new THREE.MeshStandardMaterial({ color: 0xa8743f, roughness: 0.5, metalness: 0.05, emissive: 0x2a1406, emissiveIntensity: 1 });
+const stickTip = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 0.95, 0.4), toneMapped: false });
+const STICK_L = 2.6;
+const sticks = Array.from({ length: 10 }, () => {
+  const g = new THREE.Group();
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.052, STICK_L, 12), stickWood);
+  rod.rotation.z = Math.PI / 2; rod.position.x = STICK_L / 2; rod.castShadow = true;
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.09, 14), stickTip);
+  tip.rotation.z = Math.PI / 2; tip.position.x = 0.045;
+  g.add(rod, tip);
+  g.visible = false; g.userData = { live: false };
+  scene.add(g); return g;
+});
+let nextStick = 0, stickIdx = 0;
+function resetSticks() {
+  sticks.forEach(s => { s.visible = false; s.userData.live = false; });
+  nextStick = START_Z - 17;
+}
+function placeStick(z, side, reach, amp, w) {
+  const s = sticks[stickIdx++ % sticks.length];
+  Object.assign(s.userData, { live: true, z, side, reach, amp, w, ph: Math.random() * 6.28, hit: -9 });
+  s.rotation.y = side < 0 ? Math.PI : 0;          // the rod runs from the tip out over its rail
+  s.position.set(0, 0.05, z);
+  s.visible = true;
+}
+function spawnSticks(z) {
+  while (nextStick > z - AHEAD) {
+    const d = START_Z - nextStick;                                  // metres from the line
+    const hard = clamp((d - 15) / 200, 0, 1), extra = clamp((d - 215) / 250, 0, 1);
+    if (d > 70 && Math.random() < 0.35 + 0.3 * hard) {
+      // a gate: one stick from each side, a gap between them
+      const gap = lerp(1.6, 1.1, hard) - 0.3 * extra, c = rand(-LANE_W / 2 + gap / 2 + 0.25, LANE_W / 2 - gap / 2 - 0.25);
+      placeStick(nextStick, -1, (c - gap / 2) + LANE_W / 2, 0, 0);
+      placeStick(nextStick, 1, LANE_W / 2 - (c + gap / 2), 0, 0);
+    } else {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      const reach = lerp(1.2, 2.05, hard) + 0.3 * extra + rand(-0.15, 0.15);
+      const amp = d > 35 ? lerp(0.2, 0.55, hard) : 0;
+      placeStick(nextStick, side, reach, amp, rand(0.7, 1.3) * lerp(1, 1.8, hard));
+    }
+    nextStick -= lerp(11, 5.5, hard) - 1.5 * extra + rand(0, 3.5);
+  }
+}
+// Where a stick's tip is now: how far it reaches in from its rail.
+const tipX = u => u.side * (LANE_W / 2 - clamp(u.reach + u.amp * Math.sin(time * u.w + u.ph), 0.3, LANE_W - 0.9));
+function updateSticks() {
+  for (const s of sticks) {
+    const u = s.userData; if (!u.live) continue;
+    if (u.z > body.position.z + BEHIND + 4) { s.visible = false; u.live = false; continue; }
+    const shake = Math.max(0, 1 - (time - u.hit) / 0.6);
+    s.position.x = tipX(u) + Math.sin(time * 60) * 0.03 * shake;
+    s.position.z = u.z + Math.sin(time * 47) * 0.02 * shake;
+  }
+}
+// Did the disc cross a stick this step? Then the stick took it.
+function stickHit(z0, z1, x) {
+  for (const s of sticks) {
+    const u = s.userData; if (!u.live || u.hit > 0) continue;
+    if (!(z0 > u.z + 0.04 && z1 <= u.z + 0.04)) continue;
+    const t = tipX(u), half = T / 2 + 0.04;
+    if (u.side < 0 ? x - half < t : x + half > t) { u.hit = time; return u; }
+  }
+  return null;
+}
+
 // ── Sound: wood clacks on impact, a low rumble while it rolls ────────
 let audio, rumble, muted = localStorage.getItem('aig-muted') === '1', lastClack = 0, flare = 0;
 function unlockAudio() {
@@ -579,6 +681,16 @@ function clack(gain) {
   knock.connect(g2).connect(audio.destination);
   noise.start(t); knock.start(t); knock.stop(t + 0.1);
 }
+function chime(gain) {
+  if (muted || !audio || audio.state !== 'running') return;
+  const t = audio.currentTime;
+  for (const [f, g] of [[660, 1], [990, 0.45], [1320, 0.2]]) {
+    const o = audio.createOscillator(), a = audio.createGain();
+    o.frequency.value = f * (1 + Math.random() * 0.004);
+    a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(gain * g, t + 0.01); a.gain.exponentialRampToValueAtTime(0.0008, t + 0.9);
+    o.connect(a).connect(audio.destination); o.start(t); o.stop(t + 0.95);
+  }
+}
 function setMute(m) {
   muted = m; localStorage.setItem('aig-muted', m ? '1' : '0');
   $('mute').textContent = m ? 'Sound off' : 'Sound on';
@@ -595,9 +707,9 @@ function pickFact(ci) {
   if (!bags[key] || !bags[key].length) bags[key] = FACTS.filter(f => f.cat === key).sort(() => Math.random() - 0.5);
   return bags[key].pop();
 }
-function present(fact, metres) {
+function present(fact, metres, isBest) {
   const c = CATS.find(c => c.key === fact.cat);
-  $('cat').innerHTML = (metres != null ? `<span class="roll">Rolled ${metres.toFixed(1)} m</span>` : '') + `${c.label}<small>${c.en}</small>`;
+  $('cat').innerHTML = (metres != null ? `<span class="roll">Rolled ${metres.toFixed(1)} m${isBest ? ' · your longest' : ''}</span>` : '') + `${c.label}<small>${c.en}</small>`;
   $('value').textContent = fact.value;
   $('text').textContent = fact.text;
   $('src').textContent = fact.source;
@@ -636,17 +748,50 @@ drawNecklace();
 // ── Rolling ───────────────────────────────────────────────────────────
 let state = 'ready', auto = false, played = false;
 
+let best = +localStorage.getItem('aig-ritinys-best') || 0;
+let steerKeys = 0, steerDrag = 0, steerTilt = 0, tilt0 = null, lastPush = -9, snapCam = false;
+let taught = localStorage.getItem('aig-ritinys-taught') === '1', teachShown = 0;
+
 function roll(dirX, power, isAuto = false) {
   if (state === 'rolling' || state === 'falling') return;
   auto = isAuto; state = 'rolling';
   hidePlacard();
+  if (body.position.z < START_Z - 14) snapCam = true;   // back to the line after a long run
   restAtStart();
+  resetSticks();
+  if (isAuto) nextStick = START_Z - 34;      // the roll made for you on arrival runs clear
+  tilt0 = null;
   Object.assign(roller, {
     head: clamp(dirX, -0.5, 0.5) * 0.3, v: power, v0: power,
-    side: Math.random() < 0.5 ? -1 : 1, wob: rand(6, 8), ph: Math.random() * 6.28,
+    side: Math.random() < 0.5 ? -1 : 1, wob: rand(6, 8), ph: Math.random() * 6.28, kick: 0, steerLean: 0, pushes: 0,
   });
   clack(0.35);
 }
+function takeOver() { if (auto) { auto = false; } userPlayed(); }
+
+// How far over the top the gold mark is: 1 straight up, -1 on the wood.
+const _m = new V3();
+const markUp = () => _m.set(1, 0, 0).applyQuaternion(body.quaternion).y;
+const IN_BEAT = 0.72;
+
+// A push: carried if the mark is over the top, a stumble if not.
+function push() {
+  if (state !== 'rolling' || time - lastPush < 0.16) return;
+  lastPush = time; takeOver();
+  const r = roller;
+  if (markUp() > IN_BEAT) {
+    r.v = Math.min(8.5, r.v + Math.max(0.5, 3.0 * (1 - r.v / 9)));
+    r.kick *= 0.3; r.pushes++;
+    flare = Math.max(flare, 0.8); chime(0.09); clack(0.25);
+    pulse = 1;
+    if (!taught) { taught = true; localStorage.setItem('aig-ritinys-taught', '1'); $('hint').classList.remove('teach'); $('hint').classList.add('gone'); }
+  } else {
+    r.v = Math.max(0, r.v - 0.3);
+    r.kick += 0.09 * (Math.random() < 0.5 ? -1 : 1);
+    clack(0.3);
+  }
+}
+let pulse = 0;
 
 function stepRoll(dt) {
   const r = roller;
@@ -654,21 +799,40 @@ function stepRoll(dt) {
   r.v = Math.max(0, r.v - (DECEL + 0.05 * r.v) * dt);
   // Balance: upright while fast; below ~3 m/s the lean grows, with a wobble on top.
   const slow = 1 - clamp((r.v - 0.6) / 2.6, 0, 1);
-  const leanTarget = r.side * (0.04 + 0.5 * slow * slow) + Math.sin(r.t * r.wob + r.ph) * 0.05 * slow;
+  r.kick *= Math.pow(0.35, dt);
+  const leanTarget = r.side * (0.04 + 0.5 * slow * slow) + Math.sin(r.t * r.wob + r.ph) * (0.05 * slow + Math.abs(r.kick)) + r.kick;
   r.lean += (leanTarget - r.lean) * (1 - Math.pow(0.02, dt));
   // A leaning wheel turns towards its lean (bicycle physics, softened).
   const turn = clamp(9.8 * Math.tan(r.lean) / Math.max(r.v, 0.8), -2.2, 2.2) * 0.45;
-  r.head += turn * dt;
+  // The player leans it too: drag, tilt or arrows.
+  const steer = auto ? 0 : clamp(steerKeys || steerDrag || steerTilt, -1, 1);
+  r.steerLean += (steer * 0.2 - r.steerLean) * (1 - Math.pow(0.004, dt));
+  r.head = clamp(r.head + (turn + steer * 1.55 * clamp(0.5 + r.v / 6, 0.6, 1.2)) * dt, -1.05, 1.05);
   const fx = Math.sin(r.head), fz = -Math.cos(r.head);
+  const z0 = r.z;
   r.x += fx * r.v * dt; r.z += fz * r.v * dt;
   r.spin += (r.v / R) * dt;
-  r.dist += r.v * dt;
+  r.dist += Math.abs(fz) * r.v * dt;
   // The lane's gold edges are a low rail: it glances off them.
   const lim = LANE_W / 2 - 0.12;
-  if (Math.abs(r.x) > lim) { r.x = Math.sign(r.x) * lim; r.head = -r.head; r.v *= 0.82; r.side = -Math.sign(r.x); clack(0.45); flare = 0.6; }
-  if (r.z < FAR_Z + 0.4) { r.z = FAR_Z + 0.4; r.head = Math.PI - r.head; r.v *= 0.7; clack(0.6); flare = 0.8; }
-  pose(r);
+  if (Math.abs(r.x) > lim) { r.x = Math.sign(r.x) * lim; r.head = -r.head * 0.6; r.v *= 0.86; r.side = -Math.sign(r.x); clack(0.45); flare = 0.6; }
+  // A stick: the disc is stopped hard and knocked off balance.
+  const hit = stickHit(z0, r.z, r.x);
+  if (hit) {
+    // the stick stops it: it rebounds a little and goes down in front of it
+    r.z = hit.z + 0.12; r.v = 0.5; r.bounce = true; r.kick += -hit.side * 0.25;
+    clack(0.8); setTimeout(() => clack(0.4), 70); flare = 1;
+  }
+  pose({ ...r, lean: r.lean + r.steerLean });
   if (Math.random() < r.v * dt * 9) dropDust(r.x, r.z, time);
+  // Teach the push once, the first time a run of yours starts to slow.
+  if (!taught && !auto && r.v < 3.2 && r.t > 1 && time - teachShown > 12) {
+    teachShown = time;
+    const h = $('hint');
+    h.textContent = coarse ? 'Tap as the gold mark comes over the top' : 'Space as the gold mark comes over the top';
+    h.classList.remove('gone'); h.classList.add('teach');
+    setTimeout(() => { h.classList.remove('teach'); h.classList.add('gone'); }, 3200);
+  }
   if (r.v < 0.55) startFall();
 }
 
@@ -682,7 +846,7 @@ function startFall() {
   const contact = new V3(r.x, 0, r.z);
   fall = {
     t: 0, fw, contact, q0: body.quaternion.clone(), arm: body.position.clone().sub(contact),
-    dir: -Math.sign(r.lean || 1), total: Math.PI / 2 - Math.abs(r.lean), drift: r.v,
+    dir: -Math.sign((r.lean + (r.steerLean || 0)) || 1), total: Math.PI / 2 - Math.abs(r.lean + (r.steerLean || 0)), drift: r.bounce ? -2.3 : r.v,
     spin: r.v / R, landed: false, psi: Math.random() * 6.28,
   };
 }
@@ -732,9 +896,13 @@ function layFlat(ci) {
 
 function settle() {
   state = 'rested';
-  const ci = bandOf(body.position.z);
+  const ci = catOf(bandOf(body.position.z));
   const fact = pickFact(ci);
-  present(fact, roller ? roller.dist : null);
+  const d = roller ? roller.dist : null;
+  const isBest = !auto && d != null && d > best && d > 3;
+  if (isBest) { best = d; localStorage.setItem('aig-ritinys-best', best.toFixed(1)); }
+  present(fact, d, isBest);
+  drawScore(isBest);
   flare = 1.2;
   if (!reduce) sparkle();
   if (!auto) {
@@ -746,25 +914,66 @@ function settle() {
 
 // Flick upwards: the gesture's speed is the force, its slant is the aim.
 let down = null, motionAsked = false;
+// While it rolls: drag sideways to steer, tap to push.
 canvas.addEventListener('pointerdown', e => {
-  down = { x: e.clientX, y: e.clientY, t: performance.now() };
+  down = { x: e.clientX, y: e.clientY, t: performance.now(), rolling: state === 'rolling', moved: 0 };
+  try { canvas.setPointerCapture(e.pointerId); } catch {}
   unlockAudio();
-  if (!motionAsked && typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
-    motionAsked = true; DeviceMotionEvent.requestPermission().catch(() => {});
+  if (!motionAsked) {
+    motionAsked = true;
+    if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().catch(() => {});
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {});
   }
 });
-canvas.addEventListener('pointerup', e => {
+canvas.addEventListener('pointermove', e => {
+  if (!down || !down.rolling) return;
+  const dx = e.clientX - down.x;
+  down.moved = Math.max(down.moved, Math.abs(dx), Math.abs(e.clientY - down.y));
+  if (down.moved > 12) { steerDrag = clamp(dx / Math.max(90, innerWidth * 0.16), -1, 1); takeOver(); }
+});
+const endDrag = e => {
   if (!down) return;
   const dx = e.clientX - down.x, dy = e.clientY - down.y, dt = Math.max(16, performance.now() - down.t);
   const dist = Math.hypot(dx, dy);
-  if (dist > 24 && dy < 0) {
-    const speed = dist / dt;                               // px per ms
-    roll(dx / dist, clamp(2.6 + speed * 3.4, 3.2, 9.6));
-  } else roll(rand(-0.3, 0.3), rand(4, 9));              // a tap rolls with a random force
-  down = null; userPlayed();
-});
+  if (down.rolling) {
+    if (down.moved <= 12 && dt < 350) push();
+    steerDrag = 0;
+  } else if (state !== 'falling' && state !== 'rolling') {
+    if (dist > 24 && dy < 0) {
+      const speed = dist / dt;                               // px per ms
+      roll(dx / dist, clamp(2.6 + speed * 3.4, 3.2, 9.6));
+    } else roll(rand(-0.3, 0.3), rand(4, 9));              // a tap rolls with a random force
+    userPlayed();
+  } else if (state === 'rolling' && dist < 12) push();     // auto roll began under the finger
+  down = null;
+};
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', () => { down = null; steerDrag = 0; });
+const held = new Set();
 addEventListener('keydown', e => {
-  if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); unlockAudio(); roll(rand(-0.3, 0.3), rand(4, 9)); userPlayed(); }
+  if (e.code === 'Space' || e.key === 'Enter') {
+    e.preventDefault(); unlockAudio();
+    if (state === 'rolling') push();
+    else if (state !== 'falling') { roll(rand(-0.3, 0.3), rand(5, 8)); userPlayed(); }
+  }
+  if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) {
+    e.preventDefault(); held.add(e.code);
+    steerKeys = (held.has('ArrowRight') || held.has('KeyD') ? 1 : 0) - (held.has('ArrowLeft') || held.has('KeyA') ? 1 : 0);
+    if (state === 'rolling') takeOver();
+  }
+});
+addEventListener('keyup', e => {
+  held.delete(e.code);
+  steerKeys = (held.has('ArrowRight') || held.has('KeyD') ? 1 : 0) - (held.has('ArrowLeft') || held.has('KeyA') ? 1 : 0);
+});
+addEventListener('blur', () => { held.clear(); steerKeys = 0; steerDrag = 0; });
+// Tilt the phone to steer, measured from how it was held when the roll began.
+addEventListener('deviceorientation', e => {
+  if (e.gamma == null || state !== 'rolling') { tilt0 = null; steerTilt = 0; return; }
+  if (tilt0 == null) tilt0 = e.gamma;
+  const g = e.gamma - tilt0;
+  steerTilt = Math.abs(g) < 4 ? 0 : clamp((g - Math.sign(g) * 4) / 18, -1, 1);
+  if (steerTilt) takeOver();
 });
 let lastShake = 0;
 addEventListener('devicemotion', e => {
@@ -773,23 +982,40 @@ addEventListener('devicemotion', e => {
   if (m > 16 && now - lastShake > 1500 && state !== 'rolling') { lastShake = now; roll(rand(-0.3, 0.3), clamp(3 + m * 0.3, 3.5, 9.5)); userPlayed(); }
 });
 function userPlayed() { if (!played) { played = true; $('hint').classList.add('gone'); } }
-if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Flick up to roll · or shake your phone';
+const coarse = matchMedia('(pointer: coarse)').matches;
+$('hint').textContent = coarse ? 'Flick up to roll · drag or tilt to steer · tap to push' : 'Flick up or space to roll · ← → steer · space to push';
+
+function drawScore(fresh) {
+  const live = state === 'rolling' || state === 'falling';
+  const d = roller && (live || state === 'rested') ? roller.dist : null;
+  if (d == null || (auto && !best)) { $('score').innerHTML = best ? `Longest ${best.toFixed(1)} m` : ''; return; }
+  $('score').innerHTML = `<b>${d.toFixed(1)}<small>m</small></b>` +
+    (fresh ? '<span class="new">Your longest roll</span>' : best ? `Longest ${best.toFixed(1)} m` : '');
+}
 
 // ── Camera: follows the disc down the lane, then leans in where it falls ──
 let camMode = 'overview';
 const camFocus = new THREE.Vector3(0, 0, -0.9);
 const camLook = camFocus.clone(), camPos = new THREE.Vector3(innerWidth > 760 ? 1.3 : 0.4, 3.0, 3.5);
 let wide = true, camK = 1;
+// The frame shifts aside to leave room for the fact, and centres on the disc while it runs.
+let frameShift = 1;
+function applyFrame() {
+  const w = innerWidth, h = innerHeight;
+  if (wide) camera.setViewOffset(w, h, w * 0.2 * frameShift, 0, w, h);
+  else camera.setViewOffset(w, h, 0, h * 0.16 * frameShift, w, h);
+  camera.updateProjectionMatrix();
+}
 function resize() {
   const w = innerWidth, h = innerHeight;
   wide = w > 760 && w / h > 1;
   renderer.setSize(w, h, false);
   composer.setSize(w, h);
   camera.aspect = w / h;
-  if (wide) camera.setViewOffset(w, h, w * 0.2, 0, w, h);
-  else camera.setViewOffset(w, h, 0, h * 0.16, w, h);
-  camera.updateProjectionMatrix();
-  camK = wide ? 1 : clamp(0.75 / Math.max(camera.aspect, 0.4), 1, 1.6);
+  // Phones: a wider lens, so the whole lane and the sticks coming in from its rails stay in view.
+  camera.fov = wide ? 34 : 62;
+  applyFrame();
+  camK = wide ? 1 : clamp(0.6 / Math.max(camera.aspect, 0.4), 1, 1.3);
   drawNecklace();
 }
 addEventListener('resize', resize);
@@ -797,7 +1023,7 @@ resize();
 
 // ── Loop ──────────────────────────────────────────────────────────────
 const clock = new THREE.Clock();
-let time = 0;
+let time = 0, frameN = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1);
   time += dt;
@@ -807,29 +1033,40 @@ function frame() {
   disc.quaternion.copy(body.quaternion);
   halo.position.copy(body.position);
   placeShadow();
+  keepLane(body.position.z);
+  if (state === 'rolling') spawnSticks(body.position.z);
+  updateSticks();
   slidePlates(dt);
+  // The mark lights as it comes over the top; a carried push rings out from it.
+  pulse *= Math.pow(0.02, dt);
+  const up = state === 'rolling' ? markUp() : -1;
+  const lit = up > IN_BEAT ? 1 : clamp((up - 0.2) / (IN_BEAT - 0.2), 0, 1) * 0.35;
+  markMat.color.setRGB(1.0 + 2.2 * lit + 2 * pulse, 0.62 + 1.5 * lit + 1.4 * pulse, 0.26 + 0.6 * lit + pulse);
+  if (state === 'rolling' && (frameN++ & 7) === 0) drawScore(false);
   key.position.copy(body.position).add(new THREE.Vector3(-2.0, 3.0, -2.4));
   key.target.position.copy(body.position);
 
   // Camera: chases low behind the disc while it runs, settles in close where it falls.
   const speed = state === 'rolling' ? roller.v : 0;
-  if (state === 'rolling') camFocus.set(body.position.x * 0.5, 0, body.position.z - 1.4 - speed * 0.12);
+  if (state === 'rolling') camFocus.set(body.position.x * (wide ? 0.75 : 0.35), 0, body.position.z - 1.3 - speed * 0.16);
   else if (state === 'falling' || state === 'rested') {
     const bz = bandCentre(bandOf(body.position.z));
     camFocus.set(body.position.x * (wide ? 0.5 : 0.25), 0, (body.position.z + bz) / 2 + (wide ? 0.25 : 0.1));
   }
-  const offset = state === 'rolling' ? new THREE.Vector3(1.4, 2.6, 4.0)
+  const offset = state === 'rolling' ? new THREE.Vector3(0.35, 3.1, 4.6)
     : state === 'ready' ? new THREE.Vector3(1.3, 3.0, 4.4)
     : new THREE.Vector3(0.7, 2.9, 3.3);
   if (!wide) offset.x *= 0.3;                     // phones: keep the disc in the middle of the screen
-  if (!wide && (state === 'rested' || state === 'falling')) offset.multiplyScalar(1.3);   // room for the whole name
   offset.multiplyScalar(camK);
   const ease = 1 - Math.pow(state === 'rolling' ? 0.02 : 0.05, dt);
+  if (snapCam) { snapCam = false; camLook.copy(camFocus); camPos.copy(camFocus).add(offset); }
   camLook.lerp(camFocus, ease);
   camPos.lerp(camFocus.clone().add(offset), ease * 0.85);
   const sway = reduce ? 0 : 1;
   camera.position.set(camPos.x + Math.sin(time * 0.13) * 0.25 * sway, camPos.y, camPos.z + Math.cos(time * 0.11) * 0.15 * sway);
   camera.lookAt(camLook);
+  const shiftTo = state === 'rolling' ? 0 : 1;
+  if (Math.abs(frameShift - shiftTo) > 0.002) { frameShift += (shiftTo - frameShift) * (1 - Math.pow(0.12, dt)); applyFrame(); }
 
   // The lamp: brighter while it rolls, a flare when it lands.
   flare *= Math.pow(0.08, dt);
@@ -873,7 +1110,7 @@ function frame() {
       motePos[j] += v.x * dt * 6; motePos[j + 1] += v.y * dt * 6; motePos[j + 2] += v.z * dt * 6;
       if (Math.abs(motePos[j]) > 3) v.x *= -1;
       if (motePos[j + 1] < 0.05 || motePos[j + 1] > 2.5) v.y *= -1;
-      if (motePos[j + 2] < FAR_Z || motePos[j + 2] > START_Z + 1) v.z *= -1;
+      if (motePos[j + 2] < dp.z - 30) motePos[j + 2] += 34; else if (motePos[j + 2] > dp.z + 4) motePos[j + 2] -= 34;
     }
     const dx = motePos[j] - dp.x, dy = motePos[j + 1] - dp.y, dz = motePos[j + 2] - dp.z;
     const b = (1.5 * glow) / (1 + (dx * dx + dy * dy + dz * dz) * 1.3);
@@ -891,12 +1128,17 @@ const m = location.hash.match(/^#fact-(\d+)$/);
 const shared = m && FACTS.find(f => f.id === +m[1]);
 if (shared) {
   layFlat(CATS.findIndex(c => c.key === shared.cat));
-  camLook.copy(camFocus); camPos.copy(camFocus).add(new THREE.Vector3(wide ? 0.7 : 0.21, 2.9, 3.3).multiplyScalar(camK * (wide ? 1 : 1.3)));
+  camLook.copy(camFocus); camPos.copy(camFocus).add(new THREE.Vector3(wide ? 0.7 : 0.21, 2.9, 3.3).multiplyScalar(camK));
   setTimeout(() => present(shared), 400);
 } else {
   restAtStart();
-  setTimeout(() => roll(rand(-0.2, 0.2), rand(5.5, 8.5), true), 1100);
+  resetSticks();
+  setTimeout(() => roll(rand(-0.2, 0.2), rand(5.5, 7.5), true), 1100);
 }
+drawScore(false);
+// A small handle for testing and filming; it changes nothing on its own.
+window.__ritinys = { get state() { return state; }, get roller() { return roller; }, markUp, push, roll,
+  steer: v => (steerKeys = v), get sticks() { return sticks.filter(s => s.userData.live).map(s => ({ z: s.userData.z, side: s.userData.side, tip: tipX(s.userData) })); } };
 frame();
 </script>
 </body>
