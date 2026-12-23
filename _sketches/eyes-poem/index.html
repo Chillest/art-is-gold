@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pilnos akys aukso · Art Is Gold No. 001</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<canvas id="scene" role="img" aria-label="Portrait set entirely in lines of poetry. A calm young woman in a wide visor, lit cyan from one side and pink from the other. A burning skyline is reflected in the glass. Liquid gold made of falling letters runs from under it."></canvas>
+<script>
+/*
+  Pilnos akys aukso (Eyes Full of Gold). She is set in verse: every character on the screen belongs to a poem.
+  Forehead: Vytautas Mačernis, "Kartais žemė man atrodo" (1943). Face: "Visi tikėjimai – fantazijos žaislai" (1943).
+  Neck: "Miražai" (1937). Hair, coat, glass and gold: Lord Byron, "Darkness" (1816).
+  1 the picture is drawn at 4 x 6 points per character, 2 every cell gets its letter, 3 the letters take the picture's colour.
+  Units: x 0 is the middle of her face, y runs down, she is 660 high.
+*/
+(() => {
+const POEMS = {"byron": ["I had a dream, which was not all a dream.", "The bright sun was extinguished, and the stars", "Did wander darkling in the eternal space,", "Rayless, and pathless, and the icy Earth", "Swung blind and blackening in the moonless air;", "Morn came and went—and came, and brought no day,", "And men forgot their passions in the dread", "Of this their desolation; and all hearts", "Were chilled into a selfish prayer for light:", "And they did live by watchfires—and the thrones,", "The palaces of crownéd kings—the huts,", "The habitations of all things which dwell,", "Were burnt for beacons; cities were consumed,", "And men were gathered round their blazing homes", "To look once more into each other's face;", "Happy were those who dwelt within the eye", "Of the volcanos, and their mountain-torch:", "A fearful hope was all the World contained;", "Forests were set on fire—but hour by hour", "They fell and faded—and the crackling trunks", "Extinguished with a crash—and all was black.", "The brows of men by the despairing light", "Wore an unearthly aspect, as by fits", "The flashes fell upon them; some lay down", "And hid their eyes and wept; and some did rest", "Their chins upon their clenchéd hands, and smiled;", "And others hurried to and fro, and fed", "Their funeral piles with fuel, and looked up", "With mad disquietude on the dull sky,", "The pall of a past World; and then again", "With curses cast them down upon the dust,", "And gnashed their teeth and howled: the wild birds shrieked,", "And, terrified, did flutter on the ground,", "And flap their useless wings; the wildest brutes", "Came tame and tremulous; and vipers crawled", "And twined themselves among the multitude,", "Hissing, but stingless—they were slain for food:", "And War, which for a moment was no more,", "Did glut himself again:—a meal was bought", "With blood, and each sate sullenly apart", "Gorging himself in gloom: no Love was left;", "All earth was but one thought—and that was Death,", "Immediate and inglorious; and the pang", "Of famine fed upon all entrails—men", "Died, and their bones were tombless as their flesh;", "The meagre by the meagre were devoured,", "Even dogs assailed their masters, all save one,", "And he was faithful to a corse, and kept", "The birds and beasts and famished men at bay,", "Till hunger clung them, or the dropping dead", "Lured their lank jaws; himself sought out no food,", "But with a piteous and perpetual moan,", "And a quick desolate cry, licking the hand", "Which answered not with a caress—he died.", "The crowd was famished by degrees; but two", "Of an enormous city did survive,", "And they were enemies: they met beside", "The dying embers of an altar-place", "Where had been heaped a mass of holy things", "For an unholy usage; they raked up,", "And shivering scraped with their cold skeleton hands", "The feeble ashes, and their feeble breath", "Blew for a little life, and made a flame", "Which was a mockery; then they lifted up", "Their eyes as it grew lighter, and beheld", "Each other's aspects—saw, and shrieked, and died—", "Even of their mutual hideousness they died,", "Unknowing who he was upon whose brow", "Famine had written Fiend. The World was void,", "The populous and the powerful was a lump,", "Seasonless, herbless, treeless, manless, lifeless—", "A lump of death—a chaos of hard clay.", "The rivers, lakes, and ocean all stood still,", "And nothing stirred within their silent depths;", "Ships sailorless lay rotting on the sea,", "And their masts fell down piecemeal: as they dropped", "They slept on the abyss without a surge—", "The waves were dead; the tides were in their grave,", "The Moon, their mistress, had expired before;", "The winds were withered in the stagnant air,", "And the clouds perished; Darkness had no need", "Of aid from them—She was the Universe."], "zeme": ["Kartais žemė man atrodo", "Panaši į laužų krūvą;", "Monotonišką, vienodą,", "Kur viskas suvirtę pūva.", "Kartais žemė man kaip tyras", "Ir darnus dievų paveikslas,", "Kur kiekvienas daiktas giria", "Ritmą, kuriantį ir veikslų."], "tikejimai": ["Visi tikėjimai – fantazijos žaislai:", "Apie tikrovę nieko pasakyt negali.", "Bet kas prarado juos visus, tas amžinai", "Turės klajot po liūdną Hado šalį.", "Sunku netekt pastogės ar namų,", "Sunku gyvent ir jaustis nuskriaustu, apleistu,", "Bet dar sunkiau netekt iliuzijų visų:", "Kartu svaiginančio narkotiko ir vaisto.", "Tokia jau prigimtis žmogaus:", "Gyvent ir dievinti ką nors – tolygu.", "Ir kaip skaudu, iš melo malonaus", "Nubudus, jaust visatos šaltį dygų.", "Bet žmonės mėgsta šilumą labiau nei tiesą", "Ir bijo pasilikt vieni net valandai vienai,", "Ir, jei širdy tėvų tikėjimas atvėso,", "Jie naujo griebiasi karštai."], "mirazai": ["Tenai, per dykumą, keleivis eina", "Ir mato palmių vaizdą gražų.", "Širdis taip godžiai siurbia paskutinę laimės dainą,", "O akys ieško vis naujų miražų.", "Suklumpa jis ir saujom smėlį žarsto,", "O vietoj vyno geria kaitrą tirštą.", "Nykus šešėlis neša tyrais juodą karstą", "Ir žiūri, kaip keleivis vienui vienas miršta.", "Ateis čia karavanas ir klajoklių gaujos;", "Kaip lapas kris jie tyruos, mirs kaip musės…", "O mes kur einam, kur keliaujam,", "Kur eina visos dienos mūsų?"]};
+const cv = document.getElementById('scene'), gl = cv.getContext('webgl2', { antialias: false, alpha: false });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, { sin, cos, min, max, floor, abs, exp, ceil, round, PI } = Math;
+const mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const ask = new URLSearchParams(location.search);
+let W, H, S, OX, OY, cw, ch, cols, rows, t = 20, live = true;
+
+// ── type
+const FLOW = POEMS.byron.join(' ') + '   ', SET = [...new Set(' ' + Object.values(POEMS).flat().join('') + '·')], NG = SET.length, code = c => max(0, SET.indexOf(c));
+const FW = 1024, FH = ceil(FLOW.length / FW);
+function atlas() {
+  const c = document.createElement('canvas'); c.width = 16 * cw; c.height = ceil(NG / 16) * ch; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textAlign = 'center';
+  x.font = `600 ${ch * .98}px ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,Menlo,monospace`;
+  SET.forEach((s, i) => { const X = i % 16 * cw, Y = floor(i / 16) * ch; x.save(); x.beginPath(); x.rect(X, Y, cw, ch); x.clip(); x.fillText(s, X + cw / 2, Y + ch * .76); x.restore(); }); return c;
+}
+// one verse line per row, centred on her; what is left of the row carries the lines around it
+const PLACE = [['zeme', 52], ['tikejimai', 214], ['mirazai', 322]]; let LINES = 0;
+function verses() {
+  const d = new Uint8Array(cols * rows * 2), mid = OX / cw; LINES = 0;
+  PLACE.forEach(([k, y0], p) => {
+    const L = POEMS[k], r0 = round((y0 * S + OY) / ch), from = p ? r0 - (p === 1 ? round(60 * S / ch) : 2) : 0, to = p < 2 ? round((PLACE[p + 1][1] * S + OY) / ch) - (p ? 2 : round(60 * S / ch)) : rows;
+    for (let r = max(0, from); r < min(rows, to); r++) {
+      const i = r - r0, n = L.length, at = j => L[((i + j) % n + n) % n], main = i >= 0 && i < n, l = [...at(0)], x0 = round(mid - l.length / 2);
+      const put = (x, c, v) => { if (x >= 0 && x < cols) { d[(r * cols + x) * 2] = code(c); d[(r * cols + x) * 2 + 1] = v; } };
+      l.forEach((c, z) => put(x0 + z, c, main ? LINES + i + 1 : 0));
+      let x = x0 - 1; for (let j = 1; x > mid - 60; j++) for (const c of [...(at(-j) + ' · ')].reverse()) put(x--, c, 0);
+      x = x0 + l.length; for (let j = 1; x < mid + 60; j++) for (const c of ' · ' + at(j)) put(x++, c, 0);
+    }
+    LINES += L.length;
+  });
+  return d;
+}
+
+// ── gold: a height map of rivers from under the glass, over the cheeks, off the jaw
+const curve = (p, n) => { const o = [], m = p.length - 1; for (let i = 0; i <= n; i++) { const f = i / n * m, k = min(m - 1, floor(f)), u = f - k, g = j => p[max(0, min(m, j))], [a, b, c, d] = [g(k - 1), g(k), g(k + 1), g(k + 2)], h = q => .5 * (2 * b[q] + (c[q] - a[q]) * u + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * u ** 3); o.push([h(0), h(1)]); } return o; };
+const RIV = [[6.4, [[-68, 206], [-71, 226], [-72, 246], [-69, 266], [-62, 285]], 346], [3.2, [[-80, 204], [-82, 224], [-81, 244], [-76, 262]], 0], [2.2, [[-90, 200], [-91, 214], [-90, 226]], 0], [5.8, [[69, 206], [72, 228], [73, 248], [70, 267], [64, 286]], 322], [3.0, [[80, 206], [83, 226], [82, 248], [77, 268], [71, 280]], 372], [2.2, [[91, 200], [92, 216], [91, 232]], 0]]
+  .map(([w, p, drip], n) => { const c = curve(p, 34), e = c[34]; if (drip) for (let y = e[1] + 5; y < drip; y += 5) c.push([e[0] + sin(y * .03 + n) * 1.1, y]); return { w, c, n, drip }; });
+let gc, gx; function gold() {
+  const k = gc.width / W, m = 34; gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-over'; gx.fillStyle = '#000'; gx.fillRect(0, 0, gc.width, gc.height); gx.setTransform(S * k, 0, 0, S * k, OX * k, OY * k); gx.globalCompositeOperation = 'lighter'; gx.fillStyle = 'rgb(43,43,43)';
+  for (const { w, c, n, drip } of RIV) {
+    const N = c.length, half = c.map(([, y], i) => { const f = i > m; let q = w * (f ? mix(.50, .24, (i - m) / (N - m)) : mix(1.15, .74, i / m)) * (1 + .24 * sin(i * .27 - t * 1.1 + n * 2) + .12 * sin(i * .63 - t * 1.7 + n)); q *= 1 + 1.1 * exp(-i * .30); if (f) { const s = ((t * .13 + n * .23) % 1) ** 1.6, d = (y - mix(c[m][1], drip, s)) / (w * .55 + 2.2); q += w * .5 * exp(-d * d); } if (!drip && i > m - 8) { const z = (i - m + 4) / 4; q = w * 1.3 * Math.sqrt(max(0, 1 - z * z)); } if (drip && i > N - 6) { const z = (i - N + 3.5) / 2.6; q = max(q * (1 - ss(N - 4, N, i)), w * .5 * Math.sqrt(max(0, 1 - z * z))); } return q; });
+    for (let z = 0; z < 6; z++) { const f = 1 - z / 6.5; gx.beginPath(); c.forEach(([x, y], i) => i ? gx.lineTo(x - half[i] * f, y) : gx.moveTo(x - half[i] * f, y)); for (let i = N - 1; i >= 0; i--) gx.lineTo(c[i][0] + half[i] * f, c[i][1]); gx.fill(); }
+  }
+}
+function board() { const n = 32, k = 16, c = document.createElement('canvas'); c.width = c.height = n * k; const x = c.getContext('2d'), E = new Set(); let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, id = (a, b) => a + ',' + b; x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 4; for (let q = 0; q < 170; q++) { let a = floor(r() * n), b = floor(r() * n), d = floor(r() * 4); if (E.has(id(a, b))) continue; E.add(id(a, b)); const dot = () => { x.beginPath(); x.arc(a * k + 8, b * k + 8, 5, 0, 7); x.fill(); }; dot(); for (let i = 0; i < 3 + r() * 12; i++) { if (r() < .25) d = (d + (r() < .5 ? 1 : 3)) % 4; const A = a + [1, 0, -1, 0][d], B = b + [0, 1, 0, -1][d]; if (A < 0 || B < 0 || A >= n || B >= n || E.has(id(A, B))) break; x.beginPath(); x.moveTo(a * k + 8, b * k + 8); x.lineTo(A * k + 8, B * k + 8); x.stroke(); a = A; b = B; E.add(id(a, b)); } dot(); } return c; }
+
+// ── shaders
+const HEAD = `#version 300 es
+precision highp float;precision highp int;
+float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*7.13+p.x*3.7);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+`, VS = `#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
+// 1 the picture. alpha says what a point belongs to: 0 nothing, .2 hair, .4 coat and visor, .6 skin, .8 gold, 1 glass
+const PIC = HEAD + `uniform sampler2D P,Y,J,K,M,F,G,E;uniform vec2 R,O,Q,V;uniform float S,t;out vec4 o;
+vec4 I(sampler2D s,vec2 q){vec2 u=vec2(q.x+364.,q.y)/vec2(728.,660.);return u.x<0.||u.y<0.||u.x>1.||u.y>1.?vec4(0):texture(s,u);}
+float gh(vec2 p){vec2 u=p/R,e=1.6*S/R;return (texture(F,u).r*2.+texture(F,u+vec2(e.x,0)).r+texture(F,u-vec2(e.x,0)).r+texture(F,u+vec2(0,e.y)).r+texture(F,u-vec2(0,e.y)).r)/6.;}
+void over(inout vec3 c,vec4 s){c=c*(1.-s.a)+s.rgb;}
+void main(){vec2 p=gl_FragCoord.xy/Q*V,q=(p-O)/S;vec3 c=vec3(0);float id=0.,s=q.x<0.?0.:1.7;
+ float far=smoothstep(84.,150.,abs(q.x))*smoothstep(170.,330.,q.y);vec2 sway=vec2(sin(t*.62+q.y*.016+s)*5.+sin(t*1.17+q.y*.035+q.x*.02)*2.2,sin(t*.8+q.x*.03)*1.4)*far;
+ vec4 b=I(Y,q-sway);over(c,b);if(b.a>.5)id=.2;
+ b=I(P,q);float sk=I(E,q).r;b.rgb*=1.+.05*sin(t*.5+q.y*.012);over(c,b);if(b.a>.5)id=sk>.5?.6:(q.y<200.?.2:.4);
+ // gold, sliced by the glitch
+ float row=floor(q.y/3.2),tk=floor(t*5.);vec2 gp=p;float gl=step(.975,h1(vec2(row,tk)))+step(.93,h1(vec2(floor(q.y/11.),tk*.5+.3)))*step(.5,h1(vec2(row,3.)));gl*=step(226.,q.y);if(gl>0.)gp.x+=(h1(vec2(row,tk+4.))-.5)*9.*S;
+ float h=gh(gp),e=1.3*S;vec2 n=vec2(gh(gp-vec2(e,0))-gh(gp+vec2(e,0)),gh(gp-vec2(0,e))-gh(gp+vec2(0,e)));
+ float lit=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=sqrt(float(i)+.5)/3.5;lit+=texture(F,(p+vec2(cos(a),sin(a))*r*14.*S)/R).r;}c+=vec3(1.,.55,.12)*lit/12.*(.30+.10*sin(t*1.1))*(1.-step(.09,h));
+ if(h>.035){float fl=ns(vec2(q.x*.22,q.y*.055-t*.55)),f2=ns(vec2(q.x*.5+9.,q.y*.12-t*1.1)),v=.57-dot(n,vec2(-.62,-.5))*1.5+(fl-.5)*.75+(f2-.5)*.28;
+  vec3 g=vec3(.50,.20,.03);g=mix(g,vec3(.84,.44,.04),smoothstep(.24,.32,v));g=mix(g,vec3(1.,.72,.10),smoothstep(.41,.49,v));g=mix(g,vec3(1.,.84,.26),smoothstep(.62,.70,v));g=mix(g,vec3(1.,.96,.66),smoothstep(.86,.94,v));
+  float z=ns(vec2(q.x*.045+3.,q.y*.035-t*.12))+.12*ns(q*.2),on=smoothstep(.56,.60,z),m=mod(floor(t*.55+ns(q*.03+t*.05)*2.4+(gl>0.?2.:0.)),5.);vec3 ne=m<1.?vec3(0,1,.95):m<2.?vec3(1,.12,.62):m<3.?vec3(.55,.30,1.):m<4.?vec3(.55,1,.12):vec3(.15,.55,1);
+  float tr=texture(G,vec2(q.x,q.y-t*2.5)/104.).a,pu=smoothstep(.75,1.,sin(q.y*.10-t*2.4+q.x*.05));g=mix(g,g*vec3(.62,.46,.46),on*.7);g=mix(g,ne*1.1+pu*.7,on*tr);if(h1(floor(q/2.4)+tk*.7)>.985)g=ne;if(gl>0.)g=mix(g,ne,.8);
+  c=mix(c,g,smoothstep(.035,.07,h));if(h>.06)id=.8;}
+ // the visor goes over the gold, so it runs out from below
+ b=I(J,q);over(c,b);if(b.a>.5)id=.4;
+ float a=I(K,q).a,bb=floor(q.y/9.);vec2 z=q;z.x+=sin(t*.5+h1(vec2(bb,3.))*40.)*1.6;float k=floor(t*2.5);if(h1(vec2(floor(q.y/3.),k))>.965)z.x+=(h1(vec2(bb,k+9.))-.5)*22.;
+ vec4 v=I(K,z);if(v.a<.95)v=I(K,q);vec2 cl=floor(q/vec2(3.4,5.));float bl=h1(cl+floor(t*1.4+h1(cl)*9.)*.37);if(bl>.985&&q.y>150.)v.rgb=mix(v.rgb,bl>.992?vec3(1.,.78,.2):vec3(.25,.6,.9),.8);
+ v.rgb*=1.+.12*sin(t*.9)*smoothstep(1.5,.2,length((q-vec2(30,142))/vec2(52,50)));v.rgb+=vec3(.22,.12,.0)*smoothstep(8.,0.,abs(q.x+q.y*.5-mod(t*34.,640.)+200.));
+ over(c,vec4(v.rgb*a,a));if(a>.5)id=1.;b=I(M,q);over(c,b);if(b.a>.5)id=.4;
+ o=vec4(c*1.10,id);}`;
+// 2 the letters. A: colour of the cell and its glyph. B: r ground, g ink, b how much the ink follows the picture inside the cell
+const SETTER = HEAD + `uniform sampler2D I,X,T;uniform vec2 Z,O,C;uniform float t,S,LN;layout(location=0)out vec4 A;layout(location=1)out vec4 B;
+int fl(float i){i=mod(i,${FLOW.length}.);return int(texelFetch(T,ivec2(int(mod(i,${FW}.)),int(i/${FW}.)),0).r*255.+.5);}
+void main(){ivec2 c=ivec2(gl_FragCoord.xy),o=c*ivec2(4,6);vec2 f=vec2(c),q=((f+.5)*C-O)/S;vec3 avg=vec3(0),top=vec3(0);float tl=-1.,n0=0.,n1=0.,n2=0.,n3=0.,n4=0.,n5=0.;
+ for(int j=0;j<6;j++)for(int i=0;i<4;i++){vec4 v=min(texelFetch(I,o+ivec2(i,j),0),1.);float l=dot(v.rgb,vec3(.35,.45,.20));avg+=v.rgb;if(l>tl){tl=l;top=v.rgb;}if(v.a<.1)n0++;else if(v.a<.3)n1++;else if(v.a<.5)n2++;else if(v.a<.7)n3++;else if(v.a<.9)n4++;else n5++;}avg/=24.;
+ int g=0;vec3 col=mix(avg,top,.6);float gr=.3,ink=1.35,fo=0.;
+ if(n4>5.){ // gold: the lines fall, a column at a time, and lose their letters on the way
+  g=fl(f.x*211.+f.y-floor(t*(5.+3.*h1(vec2(f.x,2.)))));if(h1(f+floor(t*6.))<.02+.34*smoothstep(290.,430.,q.y))g=1+int(h1(f*1.3+floor(t*6.))*${NG - 1}.);col=mix(avg,top,.35);gr=1.;ink=.16;fo=.9;}
+ else if(n5>11.){g=fl(f.y*(Z.x*.37)+f.x+floor(t*1.6*(h1(vec2(f.y,8.))-.5)*2.));gr=.62;ink=1.5;fo=1.;}
+ else if(n3>11.){vec2 v=texelFetch(X,c,0).rg*255.;g=int(v.r+.5);float r=mod(floor(t*.42),LN)+1.;bool me=v.g>.5;gr=.50;ink=me?1.75:1.05;fo=1.;if(me&&abs(v.g-r)<.5){float w=fract(t*.42);ink=1.75+.9*smoothstep(0.,.15,w)*smoothstep(1.,.8,w);}}
+ else if(n1>max(n2,n0)||(n1>3.&&n2<4.)){g=fl(f.x*173.+f.y);gr=.46;ink=1.7;fo=.75;}
+ else if(n2>3.){g=fl(f.y*(Z.x*.71)+f.x);gr=.72;ink=1.7;fo=.85;if(tl<.16){fo=0.;gr=.35;ink=1.;col=max(col,mix(vec3(.05,.12,.20),vec3(.17,.05,.13),smoothstep(-30.,30.,q.x))*(.75+.5*h1(f)));}}
+ // letters that have come loose from the gold keep falling
+ float d=min(min(abs(q.x+61.),abs(q.x-63.)),abs(q.x-71.)+3.),y0=286.;
+ if(q.y>y0&&d<13.&&n4<=5.){float sp=4.+6.*h1(vec2(f.x,5.)),r=floor(f.y-t*sp),th=.030+.16*exp(-(q.y-y0)/90.)*smoothstep(13.,2.,d);if(h1(vec2(f.x*3.1,r))<th*smoothstep(640.,420.,q.y)*2.){g=fl(f.x*211.+r+900.);if(g==0)g=1;float n=ns(vec2(f.x,r)*.7+t*.3);col=n>.80?vec3(.1,1.,.9):n<.16?vec3(1.,.2,.65):vec3(1.,.72,.14);col*=mix(1.,.45,smoothstep(330.,600.,q.y));gr=.3;ink=1.;fo=0.;B=vec4(gr*dot(avg,vec3(1))/max(dot(col,vec3(1)),.01),.5,0,1);A=vec4(col,float(g)/255.);return;}}
+ // a thin wave of rewriting passes down her, now and then
+ float wd=abs(f.y/Z.y-(fract(t*.05)*1.6-.3)+.02*sin(f.x*.11+t*.3));if(n0<12.&&h1(f+floor(t*9.))<.5*smoothstep(.022,.0,wd)){g=1+int(h1(f*1.7+floor(t*12.))*${NG - 1}.);ink*=1.25;}
+ A=vec4(col,float(g)/255.);B=vec4(gr,ink*.33,fo,1);}`;
+// 3 ink on screen, and a little light around what is bright
+const SHOW = HEAD + `uniform sampler2D A,B,L,I;uniform vec2 R,C,K;out vec4 o;
+void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);ivec2 c=ivec2(p/C);vec4 a=texelFetch(A,c,0),b=texelFetch(B,c,0);int g=int(a.a*255.+.5);float k=texelFetch(L,ivec2(g%16,g/16)*ivec2(C)+ivec2(mod(p,C)),0).a;
+ vec2 u=p/(K*C);vec3 im=min(texture(I,u).rgb,1.),s=mix(mix(a.rgb,im,b.b)*b.r,max(min(mix(a.rgb,im,b.b)*b.g*3.03,vec3(1.)),b.b>.95&&b.g>.55?vec3(.36,.26,.46):vec3(0)),k);
+ vec3 gl=vec3(0);float w=0.;for(int i=0;i<16;i++){float r=sqrt(float(i)+.5)*1.7,t=float(i)*2.4,q=exp(-r*r*.05);gl+=texture(I,u+vec2(cos(t),sin(t)*.55)*r/K).rgb*q;w+=q;}gl/=w;s+=gl*smoothstep(.35,1.,max(gl.r,max(gl.g,gl.b)))*.13;o=vec4(s,1);}`;
+
+const prog = fs => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); const m = {}; p.u = n => m[n] ??= gl.getUniformLocation(p, n); return p; };
+const T = []; function tex(i, inner, format, w, h, data, { linear = 0, repeat = 0, mip = 0, pre = 0 } = {}) {
+  T[i] ??= gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, T[i]); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!pre);
+  w ? gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, format, gl.UNSIGNED_BYTE, data) : gl.texImage2D(gl.TEXTURE_2D, 0, inner, format, gl.UNSIGNED_BYTE, data); if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : linear ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_MAG_FILTER, linear || mip ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_WRAP_S, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+}
+const units = (p, m) => { gl.useProgram(p); for (const k in m) gl.uniform1i(p.u(k), m[k]); }, two = (p, n, a, b) => gl.uniform2f(p.u(n), a, b);
+let pic, set, show, f1, f2;
+function start(im) {
+  im.forEach((m, i) => tex(i < 5 ? i : 7, gl.RGBA, gl.RGBA, 0, 0, m, { mip: 1, pre: 1 })); tex(6, gl.RGBA, gl.RGBA, 0, 0, board(), { mip: 1, repeat: 1 });
+  const d = new Uint8Array(FW * FH); [...FLOW].forEach((c, i) => d[i] = code(c)); tex(12, gl.R8, gl.RED, FW, FH, d);
+  pic = prog(PIC); set = prog(SETTER); show = prog(SHOW); units(pic, { P: 0, Y: 1, J: 2, K: 3, M: 4, F: 5, G: 6, E: 7 }); units(set, { I: 8, X: 11, T: 12 }); units(show, { A: 9, B: 10, L: 13, I: 8 }); f1 = gl.createFramebuffer(); f2 = gl.createFramebuffer();
+}
+function size() {
+  const D = min(devicePixelRatio || 1, 3); W = round(innerWidth * D); H = round(innerHeight * D); cv.width = W; cv.height = H; const wide = W / H > 1.2;
+  S = wide ? max(H / 446, W / 980) : min(W / 330, H / 430); OX = W * .5; OY = wide ? min(12 * S, (H - 420 * S) * .4 + 12 * S) : H * .42 - 200 * S;
+  ch = max(7, round(S * (+ask.get('ch') || 5.2))); cw = max(4, round(ch * .54)); cols = ceil(W / cw); rows = ceil(H / ch);
+  gc = document.createElement('canvas'); gc.width = ceil(W / 2); gc.height = ceil(H / 2); gx = gc.getContext('2d');
+  tex(8, gl.RGBA8, gl.RGBA, cols * 4, rows * 6, null, { linear: 1 }); tex(9, gl.RGBA8, gl.RGBA, cols, rows, null); tex(10, gl.RGBA8, gl.RGBA, cols, rows, null); tex(11, gl.RG8, gl.RG, cols, rows, verses()); tex(13, gl.RGBA, gl.RGBA, 0, 0, atlas());
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f1); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, T[8], 0); gl.bindFramebuffer(gl.FRAMEBUFFER, f2); [9, 10].forEach((n, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, T[n], 0)); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  gl.useProgram(pic); two(pic, 'R', W, H); two(pic, 'O', OX, OY); two(pic, 'Q', cols * 4, rows * 6); two(pic, 'V', cols * cw, rows * ch); gl.uniform1f(pic.u('S'), S);
+  gl.useProgram(set); two(set, 'Z', cols, rows); two(set, 'O', OX, OY); two(set, 'C', cw, ch); gl.uniform1f(set.u('S'), S); gl.uniform1f(set.u('LN'), LINES);
+  gl.useProgram(show); two(show, 'R', W, H); two(show, 'C', cw, ch); two(show, 'K', cols, rows);
+}
+function pass(p, f, w, h) { gl.useProgram(p); gl.uniform1f(p.u('t'), t); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+function render() { gold(); tex(5, gl.RGBA, gl.RGBA, 0, 0, gc, { linear: 1 }); pass(pic, f1, cols * 4, rows * 6); pass(set, f2, cols, rows); pass(show, null, W, H); }
+const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+Promise.all(['body', 'hair', 'gog', 'lens', 'hold', 'skin'].map(n => load(n + '.png'))).then(im => {
+  let last = 0; function frame(n) { if (!live) return; requestAnimationFrame(frame); t += min(.05, (n - last) / 1000 || 0); last = n; render(); }
+  start(im); size(); addEventListener('resize', () => { size(); render(); });
+  window.__gold = { run: s => { t += s; render(); }, stop: () => { live = false; }, set: () => {}, get: () => ({ t, W, H, S, ch, cw, err: gl.getError() }) };
+  if (ask.has('at')) { live = false; t = +ask.get('at'); render(); } else if (calm) render(); else requestAnimationFrame(frame);
+});
+})();
+</script>
+</body>
+</html>
