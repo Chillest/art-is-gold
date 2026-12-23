@@ -121,3 +121,16 @@ rooms replaces the one iframe, so the previous piece is unloaded, not hidden. On
 more, a quiet "Rooms" button in the top bar opens a list of stills. Each room folder keeps a `still.jpg`
 (4:3, about 1200 × 900) for that list. About and the countdown to the next room live at the foot of the
 panel behind the +. Old links still work: `#<room id>` opens that room, `#about` opens the panel.
+
+## The ritinys record
+
+One number, shared by everyone: the longest ground anyone has kept in ritinys. No names, no visitor data.
+It lives in a small Cloudflare Worker (`record/worker.js`) with a free D1 database, at
+`https://aig-record.simas848.workers.dev/ritinys`. `GET` returns `{ best }`; `POST { total, rolls, seconds }`
+is accepted only from artisgold.lt, at most 6 a minute per connection, and only if the numbers are
+plausible (no faster than 10 m/s). The update only ever raises the number. The score comes from the
+visitor's browser, so a determined person can still fake one; the checks only keep out nonsense.
+If the service is down, the game plays as before without the record.
+
+- Deploy: `cd record && npx wrangler@3 deploy`
+- Reset the record: `npx wrangler@3 d1 execute aig-record --remote --command "UPDATE record SET best = 0, day = NULL"`

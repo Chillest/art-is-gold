@@ -1,0 +1,17 @@
+name = "aig-record"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# The free D1 database that holds the one number.
+[[d1_databases]]
+binding = "DB"
+database_name = "aig-record"
+database_id = "08c5463f-4832-407d-8b5f-0340c53080b3"
+
+# At most 6 scores a minute from one connection; nothing is kept after the minute.
+[[unsafe.bindings]]
+name = "LIMIT"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 6, period = 60 }
