@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pilnos akys aukso · Art Is Gold No. 001</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #050608; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; outline: none; }
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="A portrait made of terminal characters. A calm young woman faces us; her eyes glow, and liquid gold made of letters and circuit lines runs from them. Press and hold, or hold the space bar, and the gold spreads."></canvas>
+<script>
+/*
+  Pilnos akys aukso (Eyes Full of Gold) - terminal version. One canvas, one character grid, no libraries.
+  paint()  draws a flat, original portrait in 2D, very small
+  cells()  turns it into characters: skin by glyph shape, gold as running text, heat as box-drawing circuitry
+  show()   puts the grid on screen with a phosphor glow
+*/
+(() => {
+const cv = document.getElementById('scene'), gl = cv.getContext('webgl2', { antialias: false, alpha: false });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const { sin, cos, min, max, floor, abs, PI, exp, hypot, random } = Math, mix = (a, b, t) => a + (b - a) * t, sat = x => x < 0 ? 0 : x > 1 ? 1 : x, ss = (a, b, x) => { x = sat((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+const noise = (x, y) => { const i = floor(x), j = floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return mix(mix(hash(i, j), hash(i + 1, j), a), mix(hash(i, j + 1), hash(i + 1, j + 1), a), b); };
+const rng = s => () => hash(s++, 77);
+
+// ── characters
+const ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join(''), LINES = '─│┌┐└┘├┤┬┴┼●○█', LT = 'ąčęėįšųūž';
+const SET = ASCII + LINES + LT, G = {}; [...SET].forEach((c, i) => G[c] = i);
+const WORDS = 'auksas idėja šviesa akys gold idea light more faster think prompt token model weights signal dream attention scale compute agent next now again yes generate answer everything 0x4155 79 Au'.split(' ');
+const RIVER = (() => { let s = ''; const r = rng(5); while (s.length < 4096) s += WORDS[floor(r() * WORDS.length)] + (r() < .25 ? '();' : r() < .3 ? '=' : '.'); return Uint8Array.from(s, c => G[c] ?? 0); })();
+
+let W, H, D, cw, ch, cols, rows, sw, sh, src, sx, cells, back, atlas, table, born, chip, F;
+const K = 2, KY = 3;      // source pixels per character
+function size() {
+  D = min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D;
+  ch = max(5.5, min(H / 106, W / 84 / .56)); ch = max(6, floor(ch * D)); cw = max(4, floor(ch * .56)); cols = Math.ceil(cv.width / cw); rows = Math.ceil(cv.height / ch); sw = cols * K; sh = rows * KY;
+  src = document.createElement('canvas'); src.width = sw; src.height = sh; sx = src.getContext('2d', { willReadFrequently: true }); cells = new Uint8Array(cols * rows * 4); back = new Uint8Array(cols * rows * 4);
+  // her place: a little right of centre where there is room for the light
+  const a = W / H, s = sh * .288; F = { s, x: sw * (a > 1.15 ? .575 : .5), y: sh * (a > 1.15 ? .425 : .42), ax: K * ch / (KY * cw) }; if (a <= 1.15) F.s = min(sh * .25, sw * .44 / F.ax);
+  glyphs(); circuit(); still = null; born = new Float32Array(cols * rows); const ex = F.x / K, ey = F.y / KY;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) born[j * cols + i] = .25 + hypot((i - ex) * .56, j - ey) / rows * 1.9 + random() * 1.0;
+  setup();
+}
+function glyphs() {
+  const n = SET.length, c = document.createElement('canvas'); c.width = 16 * cw; c.height = Math.ceil(n / 16) * ch; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = `600 ${ch * .92}px ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,Menlo,monospace`; const lw = max(1, Math.round(cw * .17));
+  [...SET].forEach((s, i) => { const X = (i % 16) * cw, Y = floor(i / 16) * ch, mx = X + floor((cw - lw) / 2), my = Y + floor((ch - lw) / 2); x.save(); x.beginPath(); x.rect(X, Y, cw, ch); x.clip(); const k = LINES.indexOf(s);
+    if (k < 0) x.fillText(s, X + cw / 2, Y + ch * .76); else if (k === 13) x.fillRect(X, Y, cw, ch); else if (k > 10) { x.lineWidth = lw; x.beginPath(); x.arc(X + cw / 2, Y + ch / 2, cw * .36, 0, 7); k === 11 ? x.fill() : x.stroke(); }
+    else { const m = [0b0011, 0b1100, 0b1001, 0b1010, 0b0101, 0b0110, 0b1101, 0b1110, 0b1011, 0b0111, 0b1111][k]; // up? see below
+      const [r, l, d, u] = [[1, 1, 0, 0], [0, 0, 1, 1], [1, 0, 1, 0], [0, 1, 1, 0], [1, 0, 0, 1], [0, 1, 0, 1], [1, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 0], [1, 1, 0, 1], [1, 1, 1, 1]][k]; if (r) x.fillRect(mx, my, X + cw - mx, lw); if (l) x.fillRect(X, my, mx + lw - X, lw); if (d) x.fillRect(mx, my, lw, Y + ch - my); if (u) x.fillRect(mx, Y, lw, my + lw - Y); }
+    x.restore(); });
+  atlas = c; const px = x.getImageData(0, 0, c.width, c.height).data, V = []; let top = 0;
+  for (let g = 0; g < 95; g++) { const v = new Float32Array(6), X = (g % 16) * cw, Y = floor(g / 16) * ch; for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) v[floor(j * 3 / ch) * 2 + floor(i * 2 / cw)] += px[((Y + j) * c.width + X + i) * 4 + 3] / 255; for (let k = 0; k < 6; k++) { v[k] /= cw * ch / 6; top = max(top, v[k]); } V.push(v); }
+  table = new Uint8Array(4 << 18); const q = new Float32Array(6);   // six samples, eight levels each -> the glyph with the closest shape
+  for (let i = 0; i < 1 << 18; i++) { for (let k = 0; k < 6; k++) q[k] = ((i >> (k * 3)) & 7) / 7 * top * .82; const E = V.map((v, g) => { let e = 0; for (let k = 0; k < 6; k++) e += (v[k] - q[k]) ** 2; return e; }); let l = -1; for (let n = 0; n < 4; n++) { let b = 1e9, w = 0; for (let g = 0; g < 95; g++) if (E[g] < b && (n === 0 || (g !== table[i * 4] && g !== table[i * 4 + 1] && g !== table[i * 4 + 2]) )) { b = E[g]; w = g; } if (n === 0) l = b; table[i * 4 + n] = b < l + .02 && i ? w : table[i * 4]; } }
+}
+// box-drawing traces, routed once per size: the board under the gold
+function circuit() {
+  const E = new Uint8Array(cols * rows), r = rng(31); chip = new Uint8Array(cols * rows); const at = (i, j) => i < 0 || j < 0 || i >= cols || j >= rows ? 255 : E[j * cols + i];
+  for (let n = 0; n < cols * rows / 26; n++) { let i = floor(r() * cols), j = floor(r() * rows), d = floor(r() * 4), first = true; if (E[j * cols + i]) continue; const len = 6 + r() * 26;
+    for (let k = 0; k < len; k++) { if (r() < .16) d = (d + (r() < .5 ? 1 : 3)) % 4; const a = i + [1, 0, -1, 0][d], b = j + [0, 1, 0, -1][d]; if (at(a, b)) { d = (d + 1) % 4; if (at(i + [1, 0, -1, 0][d], j + [0, 1, 0, -1][d])) break; continue; } E[j * cols + i] |= [1, 4, 2, 8][d]; E[b * cols + a] |= [2, 8, 1, 4][d]; if (first) E[j * cols + i] |= 16; first = false; i = a; j = b; } E[j * cols + i] |= 16; }
+  const M = { 3: '─', 12: '│', 5: '┌', 6: '┐', 9: '└', 10: '┘', 13: '├', 14: '┤', 7: '┬', 11: '┴', 15: '┼', 1: '●', 2: '●', 4: '●', 8: '●' }; for (let k = 0; k < E.length; k++) { const e = E[k]; chip[k] = !e ? 0 : e & 16 ? G['●'] : G[M[e & 15]] || 0; }
+}
+
+// ── the drawing. Units: eyes at y 0, cheekbones at x ±1
+let still, t = 0, front = 0, hold = 0, holding = false, gx = 0, gy = 0, px = 0, py = 0, blinkAt = 3.4, lid = 0;
+const EX = .445, EW = .315;
+const g3 = v => `rgb(${v[0]},${v[1]},${v[2]})`, SK = k => [mix(6, 206, k) | 0, mix(9, 222, k) | 0, mix(13, 226, k) | 0];
+function place(x, br = 0) { x.setTransform(F.s * F.ax, 0, 0, F.s, F.x, F.y + br * F.s); x.rotate(-.075); }
+function blob(x, X, Y, rx, ry, k, a, rot = 0) { x.save(); x.translate(X, Y); x.rotate(rot); x.scale(rx, ry); const c = SK(k).join(), g = x.createRadialGradient(0, 0, 0, 0, 0, 1); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(${c},${a * (exp(-3.2 * (i / 8) ** 2) - .0408) / .9592})`); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); }
+const P = s => new Path2D(s);
+const FACE = P('M0,-1.36 C.52,-1.36 .90,-1.02 .95,-.46 C.97,-.18 .955,.10 .91,.40 C.86,.74 .74,1.06 .53,1.33 C.38,1.52 .22,1.66 0,1.66 C-.22,1.66 -.38,1.52 -.53,1.33 C-.74,1.06 -.86,.74 -.91,.40 C-.955,.10 -.97,-.18 -.95,-.46 C-.90,-1.02 -.52,-1.36 0,-1.36Z');
+const NECK = P('M-.50,1.0 C-.50,1.6 -.48,2.0 -.62,2.22 C-.95,2.42 -1.6,2.5 -2.2,2.86 L-2.4,4 L2.4,4 L2.2,2.86 C1.6,2.5 .95,2.42 .62,2.22 C.48,2.0 .50,1.6 .50,1.0Z');
+function strands(x, seed, n, fn) { const r = rng(seed); for (let i = 0; i < n; i++) fn(i / (n - 1), r); }
+function portrait() {      // everything that does not move by itself
+  still = document.createElement('canvas'); still.width = sw; still.height = sh; const x = still.getContext('2d'); place(x); x.lineCap = 'round'; x.lineJoin = 'round';
+  // hair behind
+  x.fillStyle = g3(SK(.035)); x.fill(P('M0,-1.86 C.9,-1.9 1.36,-1.2 1.36,-.3 C1.36,.7 1.5,1.5 1.34,2.5 L1.3,4 L-1.3,4 L-1.34,2.5 C-1.5,1.5 -1.36,.7 -1.36,-.3 C-1.36,-1.2 -.9,-1.9 0,-1.86Z'));
+  // neck, shoulders
+  x.save(); x.fillStyle = g3(SK(.30)); x.fill(NECK); x.clip(NECK); blob(x, 0, 1.62, .78, .62, .02, 1); blob(x, .42, 2.0, .36, .9, .02, .8); blob(x, -.34, 2.15, .13, .55, .62, .7, .18); blob(x, .12, 2.42, .10, .32, .5, .45, -.3); blob(x, -.95, 2.62, .8, .13, .62, .75, -.22); blob(x, .95, 2.62, .8, .12, .42, .6, .22); blob(x, 0, 2.62, .14, .12, .04, .8); blob(x, 0, 3.7, 3, .9, .01, 1); x.restore();
+  // face: light from the upper left, the far side sinks away
+  x.save(); x.fillStyle = g3(SK(.46)); x.fill(FACE); x.clip(FACE);
+  blob(x, -.40, -.50, .72, .62, .80, .85); blob(x, 1.02, .4, .78, 1.9, .02, 1); blob(x, .62, -.6, .5, .5, .16, .6); blob(x, -.42, 1.3, .3, .3, .5, .5); blob(x, .72, 1.25, .55, .55, .05, .8); blob(x, -1.05, .75, .30, 1.0, .10, .75, -.12); blob(x, -.72, 1.32, .34, .34, .12, .7, .7); blob(x, .92, -.8, .4, .8, .08, .7);
+  blob(x, -.52, .40, .34, .22, .98, .85, .25); blob(x, .44, .36, .22, .17, .72, .75, -.25); blob(x, -.66, .90, .22, .46, .12, .75, -.25); blob(x, .56, .86, .22, .40, .12, .55, .25);
+  for (const s of [-1, 1]) { blob(x, s * .44, -.17, .36, .17, .20, s < 0 ? .55 : .7, s * -.05); blob(x, s * .185, -.07, .12, .22, .14, s < 0 ? .5 : .75); blob(x, s * .44, .20, .30, .10, .30, .42, s * .12); blob(x, s * .47, -.355, .30, .06, .92, s < 0 ? .5 : .3, s * .1); }
+  // nose
+  blob(x, .115, .22, .085, .50, .12, .72, -.05); blob(x, -.045, .12, .055, .56, 1, .85); blob(x, -.035, .53, .10, .085, 1, .9); blob(x, .13, .56, .10, .10, .22, .6); blob(x, -.175, .575, .06, .08, .72, .5); blob(x, 0, .715, .24, .075, .06, .85); blob(x, .06, .80, .16, .12, .2, .4);
+  x.strokeStyle = g3(SK(.05)); x.lineWidth = .030; x.stroke(P('M-.205,.56 C-.235,.63 -.20,.675 -.15,.665 M.205,.56 C.235,.63 .20,.675 .15,.665')); x.fillStyle = g3(SK(0)); x.fill(P('M-.155,.665 C-.13,.615 -.07,.625 -.045,.675 C-.08,.69 -.12,.69 -.155,.665Z M.155,.665 C.13,.615 .07,.625 .045,.675 C.08,.69 .12,.69 .155,.665Z'));
+  // mouth: closed, held
+  blob(x, 0, 1.27, .26, .075, .10, .8); blob(x, -.33, 1.03, .07, .08, .15, .6); blob(x, .33, 1.03, .07, .08, .10, .6); blob(x, -.05, .86, .035, .07, .85, .5); blob(x, -.08, 1.45, .20, .13, .88, .65);
+  x.fillStyle = '#5b3f42'; x.fill(P('M-.32,1.035 C-.20,.985 -.12,.915 -.055,.915 C-.03,.915 -.015,.935 0,.935 C.015,.935 .03,.915 .055,.915 C.12,.915 .20,.985 .32,1.035 C.2,1.05 -.2,1.05 -.32,1.035Z')); x.fillStyle = '#946f70'; x.fill(P('M-.32,1.035 C-.2,1.045 .2,1.045 .32,1.035 C.23,1.15 .12,1.205 0,1.205 C-.12,1.205 -.23,1.15 -.32,1.035Z')); blob(x, -.06, 1.12, .13, .045, 1, .8); blob(x, .2, 1.1, .12, .1, .15, .5);
+  x.strokeStyle = g3(SK(0)); x.lineWidth = .030; x.stroke(P('M-.335,1.045 C-.2,1.03 -.09,1.048 0,1.056 C.09,1.048 .2,1.03 .335,1.045'));
+  // brows: inner ends lifted, a small knot between them
+  x.fillStyle = g3(SK(.015)); for (const s of [-1, 1]) { x.save(); x.scale(s, 1); x.fill(P('M.155,-.395 C.18,-.425 .24,-.425 .30,-.418 C.50,-.415 .68,-.375 .86,-.215 C.70,-.310 .50,-.345 .30,-.345 C.22,-.342 .165,-.350 .155,-.395Z')); x.restore(); }
+  blob(x, .05, -.36, .03, .12, .2, .7, .25); blob(x, -.065, -.36, .025, .11, .3, .55, -.2);
+  blob(x, 0, -1.32, 1.05, .36, .01, 1); x.restore();
+}
+function hairs(x) {     // the locks that drift
+  const w = calm ? 0 : t;
+  const lock = (s, seed, n) => strands(x, seed, n, (u, r) => { const a = r(), b = r(), c = r(), sway = sin(w * .55 + u * 3 + seed) * .035 + sin(w * .9 + a * 6) * .014, o = u; x.lineWidth = mix(.018, .055, b); const lit = c > .80 ? .72 : c > .62 ? .30 : .025, k = lit * (s < 0 ? 1 : .5); x.strokeStyle = g3(SK(k)); x.beginPath(); const top = mix(-1.20, -1.62, o) + (a - .5) * .05; x.moveTo(-.12 + s * (.0 + .05 * b), top); x.bezierCurveTo(s * mix(.40, .82, o) - .05, top - .03, s * mix(.86, 1.36, o), mix(-.95, -1.10, o), s * (mix(.93, 1.38, o)), mix(-.25, -.2, o)); x.bezierCurveTo(s * (mix(.97, 1.42, o) + sway * .4), mix(.4, .5, o), s * (mix(.74, 1.62, o) + sway), mix(1.0, 1.2, o), s * (mix(.92, 1.50, o) + a * .14 - .10 * sin(o * 9) + sway * 1.6), 2.1 + a * .7); x.stroke(); });
+  lock(-1, 11, 96); lock(1, 211, 96);
+  strands(x, 401, 7, (u, r) => { const s = u < .55 ? -1 : 1, a = r(), q = sin(w * .7 + u * 9) * .05; x.lineWidth = .012 + r() * .012; x.strokeStyle = g3(SK(.10 + .35 * r())); x.beginPath(); x.moveTo(-.12 + s * .1, -1.24); x.bezierCurveTo(s * (.62 + a * .15), -1.0, s * (.86 - a * .1), -.3, s * (.84 + q * .4), .2 + a * .3); x.quadraticCurveTo(s * (.80 + q), .8, s * (.92 + q), 1.2 + a * .4); x.stroke(); });
+}
+const HOT = ['#5a2503', '#b65a07', '#f2a51f', '#ffd76a', '#fff6d8'];
+function eyes(x) {
+  for (const s of [-1, 1]) { x.save(); x.translate(s * EX, 0); x.scale(s, 1); const o = 1 - lid, up = mix(.055, -.168, o), pain = .012 * sin(t * 1.3); // lower lid tense, outer corner a little high
+    const top = `C${-EW * .62},${up * .92} ${-EW * .1},${up * 1.12} ${EW * .28},${up * .98} C${EW * .62},${up * .78} ${EW * .84},${mix(.0, -.055, o)} ${EW * 1.05},-.022`, bot = `C${EW * .75},.075 ${EW * .3},.098 ${-EW * .1},.092 C${-EW * .5},.088 ${-EW * .8},.066 ${-EW},.045`;
+    const E = P(`M${-EW},.045 ${top} ${bot}Z`); if (o > .04) { x.save(); x.clip(E); const g = x.createLinearGradient(0, -.15, 0, .1); g.addColorStop(0, '#7a3604'); g.addColorStop(.4, '#e08a14'); g.addColorStop(1, HOT[3]); x.fillStyle = g; x.fillRect(-.4, -.3, .8, .6); const ix = s * (gx * .075 - .035) + .005, iy = -.040 + gy * .035; x.fillStyle = '#5c2503'; x.beginPath(); x.arc(ix, iy, .138, 0, 7); x.fill(); x.fillStyle = '#ffc84a'; x.beginPath(); x.arc(ix, iy, .114, 0, 7); x.fill(); x.fillStyle = '#fffbe8'; x.beginPath(); x.arc(ix, iy + .02, .080, 0, 7); x.fill(); x.fillStyle = '#6a2a00'; x.beginPath(); x.arc(ix, iy, .040, 0, 7); x.fill(); x.restore(); }
+    x.strokeStyle = g3(SK(0)); x.lineWidth = .062; x.stroke(P(`M${-EW},.045 ${top}`)); x.lineWidth = .034; x.stroke(P(`M${EW * .7},${mix(.0, -.075, o)} Q${EW * 1.05},-.05 ${EW * 1.32},-.105`)); x.lineWidth = .016; for (let i = 0; i < 6; i++) { const u = .15 + i * .15, X = EW * u, Y = mix(.03, -.17 + u * u * .13, o); x.beginPath(); x.moveTo(X, Y); x.quadraticCurveTo(X + .02, Y - .03 * o + .02, X + .035 + u * .04, Y - .065 * mix(-.6, 1, o)); x.stroke(); }
+    x.strokeStyle = g3(SK(.12)); x.lineWidth = .017; x.stroke(P(`M${-EW * .92},${mix(-.02, -.05, o)} C${-EW * .5},${up - .075} ${EW * .4},${up - .085} ${EW * 1.02},-.09`)); x.restore(); }
+}
+// ── gold: hand-laid rivers from the lower lids, round the cheeks, off the jaw
+const SK2 = (s, a) => a.map(([x, y]) => [x * s, y]);
+const RIV = [[-1, .175, 0, [[-.44, .085], [-.47, .30], [-.53, .62], [-.55, .92], [-.47, 1.22], [-.40, 1.46]]], [-1, .06, 2.2, [[-.27, .075], [-.245, .30], [-.29, .52], [-.365, .76], [-.41, 1.0], [-.34, 1.26], [-.24, 1.60]]], [-1, .05, 4.5, [[-.62, .055], [-.70, .30], [-.745, .58], [-.70, .88], [-.62, 1.18]]],
+  [1, .155, .35, [[.43, .085], [.49, .34], [.57, .64], [.56, .95], [.46, 1.24], [.36, 1.50]]], [1, .05, 5.2, [[.60, .06], [.69, .34], [.74, .62], [.68, .94], [.58, 1.22]]], [1, .045, 3.4, [[.27, .08], [.25, .32], [.305, .58], [.38, .82], [.36, 1.08], [.22, 1.36], [.14, 1.62]]], [-1, .03, 7.5, [[-.36, .09], [-.35, .34], [-.41, .58], [-.44, .84], [-.36, 1.10], [-.13, 1.42], [-.09, 1.64]]]]
+  .map(([s, w, d, p], n) => { const q = []; for (let i = 0; i < p.length - 1; i++) for (let k = 0; k < 10; k++) { const u = k / 10, f = j => p[max(0, min(p.length - 1, j))], a = f(i - 1), b = f(i), c = f(i + 1), e = f(i + 2), h = m => .5 * (2 * b[m] + (c[m] - a[m]) * u + (2 * a[m] - 5 * b[m] + 4 * c[m] - e[m]) * u * u + (3 * b[m] - a[m] - 3 * c[m] + e[m]) * u ** 3); q.push([h(0), h(1)]); } return { w: w * .85, d, q, n }; });
+function gold(x) {
+  for (const { w, d, q, n } of RIV) { const L = (front - d) * .30; if (L <= 0) continue; const N = min(q.length, L * 34), W1 = w * (.72 + .28 * sat(L)) * (1 + 2.4 * hold);
+    x.fillStyle = HOT[2]; x.beginPath(); const pts = []; for (let i = 0; i < N; i++) { const u = i / N, wob = 1 + .22 * sin(i * .55 - t * 1.7 + n) + .12 * sin(i * .23 + t * .8 + n * 3), tail = N < q.length ? ss(1, .55, u) * .55 + .45 : 1; pts.push([q[i][0], q[i][1], W1 * .5 * wob * tail * mix(2.0, 1, ss(0, .16, u))]); }
+    pts.forEach(([a, b, r], i) => i ? x.lineTo(a - r, b) : x.moveTo(a - r, b)); for (let i = pts.length - 1; i >= 0; i--) x.lineTo(pts[i][0] + pts[i][2], pts[i][1]); x.fill(); const e = pts[pts.length - 1]; if (e) { x.beginPath(); x.ellipse(e[0], e[1], e[2] * 1.15, e[2] * 1.5, 0, 0, 7); x.fill(); }
+    // off the jaw: a thread, and beads running down it
+    const over = L * 34 - q.length; if (over > 0) { const end = q[q.length - 1], len = min(3, over * .035), th = .016 + .022 * (n % 2) + .03 * hold; x.fillRect(end[0] - th / 2, end[1], th, len); for (let k = 0; k < 3; k++) { const f = ((t * .22 + k / 3 + n * .37) % 1) ** 1.8 * 3; if (f < len) { x.beginPath(); x.ellipse(end[0], end[1] + f, .035 + .02 * hold, .085, 0, 0, 7); x.fill(); } } } }
+  if (front > .2) for (const s of [-1, 1]) { x.lineWidth = .05 * sat(front); x.strokeStyle = HOT[3]; x.stroke(P(`M${s * (EX - EW * .85)},.075 Q${s * EX},.135 ${s * (EX + EW * .8)},.055`)); }
+  for (const s of [-1, 1]) blobGold(x, s * EX, .02, .62, .5, (.16 + .10 * hold) * (1 - lid * .8) * sat(front + .4));
+}
+function blobGold(x, X, Y, rx, ry, a) { x.save(); x.globalCompositeOperation = 'lighter'; x.translate(X, Y); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(255,150,30,${a})`); g.addColorStop(.4, `rgba(255,130,20,${a * .4})`); g.addColorStop(1, 'rgba(255,120,10,0)'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); }
+
+function paint() {
+  if (!still) portrait(); const br = calm ? 0 : sin(t * 1.15) * .010; sx.setTransform(1, 0, 0, 1, 0, 0); sx.fillStyle = '#050608'; sx.fillRect(0, 0, sw, sh); sx.drawImage(still, 0, br * F.s); place(sx, br); sx.lineCap = 'round'; eyes(sx); hairs(sx); gold(sx);
+}
+// ── ideas: words that come in from the light and go into her eyes
+const fly = Array.from({ length: 34 }, (_, i) => ({ i, u: hash(i, 3), v: .05 + .05 * hash(i, 4), w: WORDS[i % WORDS.length], y: hash(i, 6), e: i % 2 ? 1 : -1, b: hash(i, 8) }));
+function put(i, j, g, r, gr, b) { if (i < 0 || j < 0 || i >= cols || j >= rows) return; const k = (j * cols + i) * 4; cells[k] = r; cells[k + 1] = gr; cells[k + 2] = b; cells[k + 3] = g; }
+const S = new Float32Array(6), PROMPT = 'svečias@artisgold:~$ ./akys --pilnos aukso';
+function show_cells() {
+  const d = sx.getImageData(0, 0, sw, sh).data, T0 = t - 1.9, heat = sat((front - 3.5) / 5) * .55 + hold * .6;
+  for (let j = 0; j < rows; j++) { const slip = heat > .3 && hash(j >> 1, floor(t * 9)) > 1.012 - heat * .05 ? floor((hash(j >> 1, floor(t * 9) + 5) - .5) * 14) : 0;
+    for (let i = 0; i < cols; i++) { const k = (j * cols + i) * 4, I = max(0, min(cols - 1, i + slip)); let r = 0, g = 0, b = 0, hi = 0;
+      for (let q = 0; q < 6; q++) { const p = ((j * KY + (q >> 1)) * sw + I * K + (q & 1)) * 4; r += d[p]; g += d[p + 1]; b += d[p + 2]; const v = (d[p] * .35 + d[p + 1] * .5 + d[p + 2] * .15) / 255; S[q] = v; if (v > hi) hi = v; }
+      if (hi < .032) { cells[k] = cells[k + 1] = cells[k + 2] = cells[k + 3] = back[k] = back[k + 1] = back[k + 2] = 0; back[k + 3] = 255; continue; } r /= 6; g /= 6; b /= 6; const m = max(r, g, b, 1), au = (r - b) / m; let c, R, Gr, B, bg = .10; const fx = (I * K + 1 - F.x) / F.s / F.ax, fy = (j * KY + 1.5 - F.y) / F.s, ux = fx * .9972 - fy * .0749, uy = fx * .0749 + fy * .9972, eye = uy > -.2 && uy < .125 - .75 * (abs(ux) - EX) ** 2 && abs(abs(ux) - EX) < EW * 1.12;
+      const q2 = born[j * cols + i], age = T0 - q2;
+      if (eye && au > .3 && m > 60 || eye && m > 235) { let key = 0; for (let q = 0; q < 6; q++) key |= min(7, S[q] * 8 | 0) << (q * 3); c = table[key * 4]; const w = 255 / m * (.35 + .75 * hi); R = r * w; Gr = g * w; B = b * w; bg = .92; } else if (au > .62 && m > 110) { // gold: running text, and where it overheats, the board
+        const n1 = noise(i * .16, j * .16 - t * .9), n2 = noise(i * .5 + 40, j * .22 - t * 2.1), hot = noise(i * .07 + 9, j * .085 + t * .06 + 3), board = hot < heat * .60 && age > 1 && m < 262 && !(r > 250 && g > 225); let e = .30 + .62 * n1 + .28 * n2; if (g > 205) e += .5;
+        const l = floor(t * 7 + hash(i, 1) * 900); c = RIVER[(j * 1 - l + i * 131 & 4095)]; if (c === G['.']) c = G[':']; bg = .30 + .22 * n1;
+        if (board) { const z = chip[j * cols + i], edge = ss(heat * .60 - .07, heat * .60, hot), pulse = sat(1 - abs(((i + j * 1.7) * .035 + t * .55) % 1 - .5) * 9); c = z; e = z ? .72 + .5 * pulse + edge * .6 : .1; bg = edge * .55; if (edge > .6 && !z) { c = G['░'] ?? G[':']; e = .9; } }
+        e = sat(e); const w = e < .5 ? e * 2 : 1, y = e < .5 ? 0 : (e - .5) * 2; R = mix(mix(96, 236, w), 255, y); Gr = mix(mix(38, 150, w), 238, y); B = mix(mix(3, 22, w), 178, y); }
+      else { const f = hi > 0 ? 1 / hi : 0; let key = 0; for (let q = 0; q < 6; q++) { let v = S[q] * f; v = v * v * mix(1, v, .5) * hi; v = v ** .95 * 1.12; key |= min(7, v * 7 + .5 | 0) << (q * 3); } c = table[key * 4 + (hash(i, j) * 4 | 0)]; const z = .20 + 1.28 * hi; const s = 255 / m * min(1, z); R = r * s; Gr = g * s; B = b * s; bg = .26; if (hi < .035) { c = 0; } }
+      // decrypt: noise first, then her
+      if (age < 0) { c = age > -.5 && T0 > 0 && hash(i * 7 + j, floor(t * 20)) > .45 ? 33 + floor(hash(i + j * 311, floor(t * 16)) * 60) : 0; R = 40; Gr = 66; B = 72; bg = 0; if (hi < .035) c = 0; } else if (age < .45 && hi > .035) { c = age < .3 ? 1 + floor(hash(i + j * 311, floor(t * 24)) * 93) : c; const y = 1 - age / .45; R = mix(R, 210, y); Gr = mix(Gr, 240, y); B = mix(B, 235, y); }
+      cells[k] = min(255, R); cells[k + 1] = min(255, Gr); cells[k + 2] = min(255, B); cells[k + 3] = c; const a = age < 0 ? 0 : bg; back[k] = r * a; back[k + 1] = g * a; back[k + 2] = b * a; back[k + 3] = 255; } }
+  const on = ss(3.5, 7, t); if (on > 0) for (const f of fly) { const u = (f.u + t * f.v * (1 + hold * .8)) % 1, ex = (F.x + f.e * EX * F.s * F.ax) / K, ey = F.y / KY - f.e * .03 * F.s / KY, x0 = -12, y0 = rows * (f.y * .85 - .02), q = u ** 1.6, x = mix(x0, ex, q), y = mix(y0, ey, 1 - (1 - q) ** 1.5) , fade = ss(0, .1, u) * (1 - ss(.90, .99, u)) * (.22 + .78 * u * u) * on; if (abs(x - ex) < 2) continue; for (let m = 0; m < f.w.length; m++) { const i = Math.round(x) - m, j = Math.round(y); if (i < 0 || i >= cols || j < 0 || j >= rows) continue; const k = (j * cols + i) * 4; if (cells[k + 3] && back[k] + back[k + 1] > 22) continue; const e = fade * (m ? .75 : 1.1); put(i, j, G[f.w[f.w.length - 1 - m]] ?? 0, min(255, 250 * e), min(255, 170 * e), 60 * e); } }
+  if (t < 3.4) { const n = floor(sat(t / 1.35) * PROMPT.length), x = max(2, floor(cols * .5 - PROMPT.length / 2)), y = floor(rows * .47), a = 1 - ss(2.6, 3.4, t); for (let m = 0; m < n; m++) put(x + m, y, G[PROMPT[m]], (m < 20 ? 120 : 240) * a, (m < 20 ? 190 : 200) * a, (m < 20 ? 185 : 120) * a); if (t * 2.4 % 1 < .6) put(x + n, y, G['█'], 240 * a, 190 * a, 90 * a); }
+}
+
+// ── screen
+const VS = `#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`, FS = `#version 300 es
+precision highp float;uniform sampler2D C,B,A,L;uniform vec2 R,Z,N;uniform float hold;out vec4 o;
+void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);ivec2 c=ivec2(p/Z);vec2 f=mod(p,Z);vec4 k=texelFetch(C,c,0);int g=int(k.a*255.+.5);float a=texelFetch(A,ivec2(g%16,g/16)*ivec2(Z)+ivec2(f),0).a;
+vec2 u=p/(N*Z);vec3 gl=vec3(0);float w=0.;for(int i=0;i<20;i++){float r=sqrt(float(i)+.5)*1.55,t=float(i)*2.4;float q=exp(-r*r*.035);gl+=texture(L,u+vec2(cos(t),sin(t)*.56)*r/N).rgb*q;w+=q;}gl/=w;
+vec3 s=texelFetch(B,c,0).rgb+k.rgb*k.rgb*.12*a+k.rgb*a;float warm=max(0.,gl.r-gl.b);s+=gl*(.10+warm*(.95+hold*.5));s*=.94+.06*cos(p.y/Z.y*6.2832);
+vec2 v=u-.5;s*=1.-dot(v,v)*.55;o=vec4(s,1);}`;
+let pr, U, tex; function setup() {
+  if (!pr) { pr = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(h); gl.attachShader(pr, h); } gl.linkProgram(pr); gl.useProgram(pr); U = n => gl.getUniformLocation(pr, n); tex = [0, 1, 2, 3].map(i => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); const f = i === 3 ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return x; }); ['C', 'B', 'A', 'L'].forEach((n, i) => gl.uniform1i(U(n), i)); }
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U('R'), cv.width, cv.height); gl.uniform2f(U('Z'), cw, ch); gl.uniform2f(U('N'), cols, rows); glow = new Uint8Array(cols * rows * 4);
+}
+let glow; function show() {
+  for (let k = 0; k < glow.length; k += 4) { const o = cells[k + 3] ? .7 : .05; glow[k] = cells[k] * o; glow[k + 1] = cells[k + 1] * o; glow[k + 2] = cells[k + 2] * o; }
+  [cells, back, null, glow].forEach((d, i) => { if (!d) return; gl.activeTexture(gl.TEXTURE0 + i); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); }); gl.uniform1f(U('hold'), hold); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function step(dt) {
+  t += dt; hold += ((holding ? 1 : 0) - hold) * (1 - exp(-dt * (holding ? .55 : .35))); if (t > 5) front += dt * (1 + hold * 1.6);
+  const wx = px * .8 - .30 + sin(t * .31) * .18, wy = py * .7 - .30 + .35 * hold + sin(t * .23) * .12; gx += (wx - gx) * (1 - exp(-dt * 5)); gy += (wy - gy) * (1 - exp(-dt * 5));
+  const b = (t - blinkAt) / .34; lid = b < 0 || b > 1 ? 0 : b < .4 ? ss(0, .4, b) : 1 - ss(.45, 1, b); if (b > 1) blinkAt = t + 2.2 + random() * 4; lid = max(lid, .17 + .07 * hold, 1 - ss(4.0, 5.2, t)); }
+const render = () => { paint(); show_cells(); show(); };
+let last = 0, acc = 0, live = true; const FR = 1 / 30;
+function frame(n) { if (!live) return; requestAnimationFrame(frame); const dt = min(.1, (n - last) / 1000 || 0); last = n; acc += dt; if (acc < FR * .9) return; step(min(acc, .1)); acc = 0; render(); }
+addEventListener('resize', () => { size(); render(); }); addEventListener('pointermove', e => { px = e.clientX / W * 2 - 1; py = e.clientY / H * 2 - 1; }); addEventListener('pointerdown', () => { holding = true; cv.focus(); }); for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, () => holding = false); addEventListener('keydown', e => { if (e.code === 'Space') { holding = true; e.preventDefault(); } }); addEventListener('keyup', e => { if (e.code === 'Space') holding = false; }); addEventListener('contextmenu', e => e.preventDefault());
+size(); if (calm) { t = 9; front = 9; } window.__gold = { set: o => { if (o.hold != null) holding = o.hold; if (o.front != null) front = o.front; }, run: s => { for (let i = 0; i < s * 30 - 1e-6; i++) step(1 / 30); render(); }, look: (x, y) => { px = x; py = y; }, stop: () => { live = false; }, src: () => src, get: () => ({ t, front, hold, cols, rows, cw, ch }), blink: v => { blinkAt = t - v * .34; } };
+const q = new URLSearchParams(location.search); if (q.has('at')) { live = false; __gold.stop(); for (let i = 0; i < +q.get('at') * 30; i++) { if (q.has('hold') && i === floor(+q.get('hold') * 30)) holding = true; step(1 / 30); } lid = .17 + .07 * hold; render(); if (q.has('src')) { document.body.innerHTML = ''; src.style.cssText = 'width:100vw;height:100vh;position:fixed'; document.body.append(src); } } else requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
