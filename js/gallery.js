@@ -7,10 +7,10 @@
   const fmtMonth = id => { const [y, m] = id.slice(0, 7).split('-'); return `${MONTHS[+m - 1]} ${y}`; };
   const pad3 = n => String(n).padStart(3, '0');
 
-  // ── Pick the piece: #YYYY-MM in the URL, otherwise the newest ──
+  // ── Pick the piece: #YYYY-MM in the URL, otherwise the featured one, otherwise the newest ──
   function current() {
     const id = location.hash.slice(1);
-    return works.find(w => w.id === id) || works[works.length - 1];
+    return works.find(w => w.id === id) || works.find(w => w.featured) || works[works.length - 1];
   }
 
   // Read the artwork's own source and report its size: the piece is its code.
