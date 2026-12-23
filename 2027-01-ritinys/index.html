@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ritinys · Art Is Gold No. 002</title>
+<meta name="description" content="Flick a glowing amber disc down a dark walnut lane. Where it falls, one true, sourced fact about Lithuania appears.">
+<style>
+  :root {
+    --bg: #0b0704;
+    --paper: #efe4cf;
+    --muted: #9a8a72;
+    --amber: #f2a63a;
+    --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --top: 14px;
+  }
+  .embedded { --top: 58px; }               /* clear the gallery's top bar */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--paper); overflow: hidden; }
+  body { font: 16px/1.5 var(--serif); -webkit-tap-highlight-color: transparent; }
+  canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas#scene:active { cursor: grabbing; }
+
+  .placard {
+    position: fixed; right: 6vw; top: 50%; width: min(30rem, 38vw);
+    transform: translateY(calc(-50% + 10px)); opacity: 0; pointer-events: none;
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .placard.show { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
+  .placard::before { content: ""; position: absolute; inset: -60px -50px; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(11,7,4,.82), rgba(11,7,4,.55) 60%, transparent); }
+  .cat { font: 12px var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber); }
+  .cat .roll { display: block; margin-bottom: 6px; color: #fff0c8; letter-spacing: 0.18em; }
+  .cat small { color: var(--muted); letter-spacing: 0.12em; margin-left: 0.6em; }
+  .value {
+    margin: 14px 0 10px; font: 300 clamp(44px, 7vw, 100px)/0.95 var(--serif);
+    color: #fff4dc; font-variant-numeric: lining-nums;
+    text-shadow: 0 0 40px rgba(242, 140, 30, 0.35);
+  }
+  .text { margin: 0 0 22px; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.35; color: #e6d8bf; }
+  .receipt {
+    display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 14px;
+    border-top: 1px solid rgba(242, 166, 58, 0.22);
+    font: 11px/1.6 var(--mono); letter-spacing: 0.06em; color: var(--muted);
+  }
+  .receipt a, .receipt button { color: var(--muted); text-underline-offset: 3px; }
+  .receipt button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+  .receipt a:hover, .receipt button:hover { color: var(--amber); }
+  .credits { margin: 14px 0 0; font: 10px/1.6 var(--mono); letter-spacing: 0.04em; color: rgba(154,138,114,.6); }
+  .credits a { color: inherit; }
+  .credits summary { cursor: pointer; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+  .credits[open] summary { margin-bottom: 6px; }
+
+  .meta {
+    position: fixed; right: clamp(14px, 3vw, 40px); top: var(--top);
+    display: flex; gap: 14px; align-items: center;
+    font: 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  }
+  .necklace { position: relative; display: flex; gap: 5px; align-items: center; min-height: 16px; }
+  .necklace:not(:empty)::before {
+    content: ""; position: absolute; left: -10px; right: -10px; top: 50%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(242,166,58,.35) 12%, rgba(242,166,58,.35) 88%, transparent);
+  }
+  .bead {
+    position: relative; width: var(--b, 11px); height: var(--b, 11px); border-radius: 50%; padding: 0; border: 0; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #fff1c4 0 12%, hsl(var(--h, 34) 95% 58%) 35%, hsl(var(--h, 34) 90% 30%) 100%);
+    box-shadow: 0 0 8px rgba(242, 140, 30, 0.45);
+    animation: bead-in .6s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  .bead:hover, .bead:focus-visible { transform: scale(1.35); outline: none; }
+  @keyframes bead-in { from { transform: scale(0); } }
+  .more { color: var(--muted); }
+  .meta > button { font: inherit; color: inherit; background: none; border: 1px solid rgba(242,166,58,.25); padding: 5px 8px; cursor: pointer; }
+  .meta > button:hover { color: var(--amber); border-color: var(--amber); }
+
+  .hint {
+    position: fixed; left: 0; width: 60%; bottom: 6vh; text-align: center; pointer-events: none;
+    font: 11px var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+    transition: opacity .6s;
+  }
+  .hint.gone { opacity: 0; }
+  .fallback { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; }
+  .failed .fallback { display: grid; }
+
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .placard { left: 22px; right: 22px; top: auto; bottom: 22px; width: auto; transform: translateY(10px); }
+    .placard.show { transform: none; }
+    .value { margin-top: 8px; font-size: clamp(40px, 13vw, 64px); }
+    .text { font-size: 19px; margin-bottom: 16px; }
+    .hint { width: 100%; bottom: 18px; }
+    .placard.show ~ .hint { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="A glowing amber disc at the end of a dark walnut lane. Flick upwards to roll it."></canvas>
+
+<article class="placard" id="placard" aria-live="polite">
+  <div class="cat" id="cat"></div>
+  <div class="value" id="value"></div>
+  <p class="text" id="text"></p>
+  <div class="receipt">
+    <span>Source: <a id="src" target="_blank" rel="noopener"></a></span>
+    <span id="checked"></span>
+    <button id="share" type="button">Copy link</button>
+  </div>
+  <details class="credits"><summary>Data &amp; license</summary>Facts are hand-checked and written in our own words; each links to its source.
+    Data: State Data Agency of Lithuania, Lithuanian Hydrometeorological Service (meteo.lt), Wikipedia (CC BY-SA 4.0), UNESCO, LRT, VDI.
+    The fact list is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+    The game: ripka, or ritinis, a Lithuanian field game in which a disc is rolled and the other side stops it with sticks;
+    it is said to go back to the soldiers of Vytautas (<a href="https://worldethnosport.org/ripka-ritinis" target="_blank" rel="noopener">World Ethnosport</a>).</details>
+</article>
+
+<div class="meta">
+  <div class="necklace" id="necklace" role="list" aria-label="Your amber necklace: one bead for every fact you rolled"></div>
+  <button id="mute" type="button" aria-pressed="false">Sound on</button>
+</div>
+<div class="hint" id="hint">Flick up to roll the disc · farther lanes need more force</div>
+<div class="fallback"><p>This piece needs WebGL.</p></div>
+
+<script src="facts.js"></script>
+<script>
+  if (window.top !== window.self) document.documentElement.classList.add('embedded');
+  setTimeout(() => { if (!window.__ritinysStarted) document.documentElement.classList.add('failed'); }, 8000);
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/",
+    "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+  }
+}
+</script>
+<script type="module">
+/*
+  Ritinys — Art Is Gold No. 002 — January 2027
+  After ripka (ritinis), an old Lithuanian field game: a disc is rolled, the other
+  side tries to stop it. Here the disc is amber with a lamp inside. Flick it down a
+  dark walnut lane: its light travels with it, it slows, wobbles and falls, and the
+  lane it lies in chooses one true thing about Lithuania.
+*/
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import * as CANNON from 'cannon-es';
+
+const CATS = window.CATEGORIES, FACTS = window.FACTS;
+const $ = id => document.getElementById(id);
+const rand = (a = -1, b = 1) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── Renderer, scene ───────────────────────────────────────────────────
+const canvas = $('scene');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { document.documentElement.classList.add('failed'); throw e; }
+window.__ritinysStarted = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const BG = 0x0b0704;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BG);
+scene.fog = new THREE.Fog(BG, 7, 22);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.22;
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
+
+// ── The lane ──────────────────────────────────────────────────────────
+// Near to far: six bands, one per subject. A strong throw reaches the oddities.
+const START_Z = 1.6, BAND0 = 0.2, BAND = 1.8, LANE_W = 3.2;
+const bandOf = z => clamp(Math.floor((BAND0 - z) / BAND), 0, 5);
+const bandCentre = i => BAND0 - BAND * (i + 0.5);
+const FAR_Z = BAND0 - BAND * 6 - 0.6;
+
+function walnut() {
+  const N = 1024, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d');
+  g.fillStyle = '#24170e'; g.fillRect(0, 0, N, N);
+  for (let i = 0; i < 520; i++) {
+    const y0 = Math.random() * N, amp = 3 + Math.random() * 16, k = 1 + (Math.random() * 3 | 0);
+    const f = (Math.PI * 2 * k) / N, ph = Math.random() * 6.28;
+    g.strokeStyle = `rgba(${58 + Math.random() * 40 | 0},${36 + Math.random() * 22 | 0},${20 + Math.random() * 12 | 0},${0.04 + Math.random() * 0.14})`;
+    g.lineWidth = 0.4 + Math.random() * 1.6;
+    for (const dy of [-N, 0, N]) {
+      g.beginPath();
+      for (let x = 0; x <= N; x += 8) {
+        const y = y0 + dy + Math.sin(x * f + ph) * amp + Math.sin(x * f * 3 + ph * 2) * amp * 0.25;
+        x ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(4, 4);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(60, 60),
+  new THREE.MeshStandardMaterial({ map: walnut(), roughness: 0.42, envMapIntensity: 0.2 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.rotation.z = Math.PI / 2;          // grain runs down the lane
+scene.add(floor);
+
+// Gold inlay: the lane edges, the band lines and the carved subject names.
+const inlay = new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 0.85, roughness: 0.32, emissive: 0x3a2204, emissiveIntensity: 0.6 });
+function strip(w, d, x, z) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), inlay);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.002, z);
+  scene.add(m);
+}
+const laneLen = START_Z + 0.6 - FAR_Z;
+strip(0.025, laneLen, -LANE_W / 2, (START_Z + 0.6 + FAR_Z) / 2);
+strip(0.025, laneLen, LANE_W / 2, (START_Z + 0.6 + FAR_Z) / 2);
+for (let i = 0; i <= 6; i++) strip(LANE_W, 0.018, 0, BAND0 - BAND * i);
+strip(0.6, 0.05, 0, START_Z + 0.35);        // the throwing mark
+
+function word(text, sub) {
+  const W = 1024, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '600 132px "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
+  if ('letterSpacing' in g) g.letterSpacing = '18px';
+  g.fillText(text, W / 2, H / 2 - 18);
+  g.font = '500 34px ui-monospace, Consolas, monospace';
+  if ('letterSpacing' in g) g.letterSpacing = '10px';
+  g.globalAlpha = 0.7;
+  g.fillText(sub, W / 2, H / 2 + 74);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+CATS.forEach((c, i) => {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.6, 0.65),
+    new THREE.MeshStandardMaterial({
+      color: 0xd9a441, metalness: 0.85, roughness: 0.35, emissive: 0x4a2c06, emissiveIntensity: 0.5,
+      alphaMap: word(c.label.toUpperCase(), c.en.toUpperCase()), transparent: true, depthWrite: false,
+    })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(0, 0.003, bandCentre(i));
+  scene.add(m);
+});
+
+scene.add(new THREE.HemisphereLight(0x7f8fb8, 0x140a04, 0.1));
+const moon = new THREE.DirectionalLight(0x9fb4ff, 0.22);
+moon.position.set(-4, 6, -6);
+scene.add(moon);
+
+// ── The disc ──────────────────────────────────────────────────────────
+const R = 0.42, T = 0.13;
+const disc = new THREE.Group();
+scene.add(disc);
+
+const resin = new THREE.ShaderMaterial({
+  uniforms: {
+    cDeep:   { value: new THREE.Color(0x4e1402) },
+    cMid:    { value: new THREE.Color(0xc0420a) },
+    cBright: { value: new THREE.Color(0xf58216) },
+    cPeach:  { value: new THREE.Color(0xffb878) },
+    uGlow:   { value: 1 },
+    uLight:  { value: new THREE.Vector3(0, 1, 0) },
+    uCam:    { value: new THREE.Vector3(0, 5, 5) },
+  },
+  vertexShader: /* glsl */`
+    varying vec3 vN; varying vec3 vV; varying vec3 vO;
+    void main() {
+      vO = position;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vV = -mv.xyz;
+      vN = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform vec3 cDeep, cMid, cBright, cPeach, uLight, uCam;
+    uniform float uGlow;
+    varying vec3 vN; varying vec3 vV; varying vec3 vO;
+    float hash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+    float noise(vec3 x) {
+      vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+                 mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
+    }
+    float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 3; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
+    void main() {
+      vec3 N = normalize(vN), V = normalize(vV);
+      float ndv = clamp(dot(N, V), 0.0, 1.0);
+      // Glowing heart in the middle of the disc, seen through the resin.
+      vec3 rd = normalize(vO - uCam);
+      float inner = (1.0 - smoothstep(0.0, 0.5, length(cross(rd, -vO)))) * uGlow * 0.9;
+      // Swirled pour: rings of streaks around the centre, like poured resin.
+      float ang = atan(vO.z, vO.x), rad = length(vO.xz);
+      float sw = fbm(vec3(cos(ang) * 2.0, rad * 9.0, sin(ang) * 2.0) + vec3(0.0, sin(ang * 3.0) * 0.4, 0.0));
+      float streak = pow(1.0 - abs(sw * 2.0 - 1.0), 4.0);
+      vec3 col = mix(cDeep, cMid, smoothstep(0.0, 0.5, inner + sw * 0.3));
+      col = mix(col, cBright, smoothstep(0.45, 0.95, inner));
+      col = mix(col, cPeach, streak * 0.32);
+      col *= 0.66 + 0.6 * sw;
+      vec3 Rf = reflect(-V, N);
+      col += vec3(1.0, 0.92, 0.82) * smoothstep(0.86, 0.9, dot(Rf, normalize(uLight))) * 0.7;
+      col += cPeach * smoothstep(0.78, 0.94, 1.0 - ndv) * 0.25;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+const goldRim = new THREE.MeshStandardMaterial({ color: 0xd8a24a, metalness: 1, roughness: 0.28, emissive: 0x2a1602, emissiveIntensity: 0.5 });
+// Cylinder groups: 0 = rim, 1 = top face, 2 = bottom face.
+const discMesh = new THREE.Mesh(new THREE.CylinderGeometry(R, R, T, 64, 1), [goldRim, resin, resin]);
+disc.add(discMesh);
+// A gold sun inlaid on both faces (a Baltic sun sign).
+const sunTex = (() => {
+  const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d');
+  g.translate(N / 2, N / 2); g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round';
+  g.lineWidth = 10; g.beginPath(); g.arc(0, 0, 62, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.arc(0, 0, 20, 0, Math.PI * 2); g.fill();
+  for (let k = 0; k < 12; k++) {
+    g.save(); g.rotate((k / 12) * Math.PI * 2);
+    g.lineWidth = k % 2 ? 7 : 11;
+    g.beginPath(); g.moveTo(0, -88); g.lineTo(0, k % 2 ? -150 : -196); g.stroke();
+    g.restore();
+  }
+  g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 228, 0, Math.PI * 2); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+for (const side of [1, -1]) {
+  const sun = new THREE.Mesh(
+    new THREE.PlaneGeometry(R * 1.9, R * 1.9),
+    new THREE.MeshBasicMaterial({ map: sunTex, transparent: true, depthWrite: false, color: new THREE.Color(1.25, 0.95, 0.5), opacity: 0.85 })
+  );
+  sun.rotation.x = -Math.PI / 2 * side;
+  sun.position.y = side * (T / 2 + 0.002);
+  disc.add(sun);
+}
+const lamp = new THREE.PointLight(0xffa450, 5, 0, 1.5);
+disc.add(lamp);
+const lightWorld = new THREE.Vector3(-0.4, 0.85, 0.5).normalize();
+
+// ── Dust motes in the lamplight ───────────────────────────────────────
+const MOTES = 320;
+const motePos = new Float32Array(MOTES * 3), moteCol = new Float32Array(MOTES * 3), moteVel = [];
+for (let i = 0; i < MOTES; i++) {
+  motePos.set([rand(-3, 3), rand(0.1, 2.5), rand(FAR_Z, START_Z + 1)], i * 3);
+  moteVel.push(new THREE.Vector3(rand(-0.02, 0.02), rand(-0.01, 0.015), rand(-0.02, 0.02)));
+}
+const moteGeo = new THREE.BufferGeometry();
+moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+moteGeo.setAttribute('color', new THREE.BufferAttribute(moteCol, 3));
+const dot = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const g = c.getContext('2d'), grd = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(c);
+})();
+scene.add(new THREE.Points(moteGeo, new THREE.PointsMaterial({
+  size: 0.045, map: dot, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+})));
+
+// Twinkles when the disc comes to rest.
+const starTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.translate(32, 32); g.fillStyle = '#fff'; g.beginPath();
+  for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.moveTo(0, -30); g.quadraticCurveTo(3, -3, 30, 0); g.quadraticCurveTo(3, 3, 0, 30); }
+  g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const twinkles = [];
+function sparkle(n = 7) {
+  for (let k = 0; k < n; k++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: new THREE.Color(1.6, 1.3, 0.8), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const a = Math.random() * Math.PI * 2, r = 0.45 + Math.random() * 0.35;
+    sp.position.set(disc.position.x + Math.cos(a) * r, 0.15 + Math.random() * 0.6, disc.position.z + Math.sin(a) * r * 0.7);
+    sp.userData = { t: -k * 0.06, life: 0.55 + Math.random() * 0.35, size: 0.15 + Math.random() * 0.2 };
+    sp.scale.setScalar(0.001);
+    scene.add(sp); twinkles.push(sp);
+  }
+}
+
+// ── Post ──────────────────────────────────────────────────────────────
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.6, 0.82));
+composer.addPass(new OutputPass());
+
+// ── Physics ───────────────────────────────────────────────────────────
+const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -20, 0) });
+const mDisc = new CANNON.Material('amber'), mWood = new CANNON.Material('walnut');
+world.addContactMaterial(new CANNON.ContactMaterial(mDisc, mWood, { friction: 0.5, restitution: 0.12 }));
+const ground = new CANNON.Body({ mass: 0, material: mWood, shape: new CANNON.Plane() });
+ground.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+world.addBody(ground);
+function wall(x, z, rotY) {
+  const b = new CANNON.Body({ mass: 0, material: mWood, shape: new CANNON.Plane() });
+  b.position.set(x, 0, z); b.quaternion.setFromEuler(0, rotY, 0);
+  world.addBody(b);
+}
+wall(-LANE_W / 2, 0, Math.PI / 2);
+wall(LANE_W / 2, 0, -Math.PI / 2);
+wall(0, FAR_Z, 0);
+wall(0, START_Z + 1.2, Math.PI);
+
+const body = new CANNON.Body({
+  mass: 1, material: mDisc, shape: new CANNON.Cylinder(R, R, T, 24),
+  linearDamping: 0.45, angularDamping: 0.45,
+});
+world.addBody(body);
+function restAtStart() {
+  body.position.set(0, R, START_Z);
+  body.quaternion.setFromEuler(0, 0, Math.PI / 2);         // standing on its rim, ready to roll
+  body.velocity.setZero(); body.angularVelocity.setZero();
+  body.type = CANNON.Body.KINEMATIC;                       // held in hand until thrown
+}
+
+// ── Sound: wood clacks on impact, a low rumble while it rolls ────────
+let audio, rumble, muted = localStorage.getItem('aig-muted') === '1', lastClack = 0, flare = 0;
+function unlockAudio() {
+  if (muted) return;
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state === 'suspended') audio.resume();
+  if (!rumble) {
+    const len = 2, buf = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < d.length; i++) { last = last * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = last * 6; }
+    const src = audio.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300;
+    const g = audio.createGain(); g.gain.value = 0;
+    src.connect(lp).connect(g).connect(audio.destination); src.start();
+    rumble = { lp, g };
+  }
+}
+function clack(gain) {
+  if (muted || !audio || audio.state !== 'running') return;
+  const t = audio.currentTime, len = 0.08;
+  const buf = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+  const noise = audio.createBufferSource(); noise.buffer = buf;
+  const bp = audio.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1000 + Math.random() * 700; bp.Q.value = 3;
+  const knock = audio.createOscillator(); knock.frequency.setValueAtTime(200 + Math.random() * 60, t); knock.frequency.exponentialRampToValueAtTime(90, t + 0.07);
+  const g1 = audio.createGain(); g1.gain.setValueAtTime(gain, t); g1.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+  const g2 = audio.createGain(); g2.gain.setValueAtTime(gain * 0.5, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+  noise.connect(bp).connect(g1).connect(audio.destination);
+  knock.connect(g2).connect(audio.destination);
+  noise.start(t); knock.start(t); knock.stop(t + 0.1);
+}
+body.addEventListener('collide', e => {
+  const v = Math.abs(e.contact.getImpactVelocityAlongNormal()), now = performance.now();
+  if (v > 0.6 && now - lastClack > 35) { lastClack = now; clack(Math.min(0.7, v / 8)); flare = Math.max(flare, Math.min(1, v / 6)); }
+});
+function setMute(m) {
+  muted = m; localStorage.setItem('aig-muted', m ? '1' : '0');
+  $('mute').textContent = m ? 'Sound off' : 'Sound on';
+  $('mute').setAttribute('aria-pressed', String(m));
+  if (rumble && m) rumble.g.gain.value = 0;
+}
+$('mute').addEventListener('click', () => { setMute(!muted); unlockAudio(); });
+setMute(muted);
+
+// ── Facts ─────────────────────────────────────────────────────────────
+const bags = {};
+function pickFact(ci) {
+  const key = CATS[ci].key;
+  if (!bags[key] || !bags[key].length) bags[key] = FACTS.filter(f => f.cat === key).sort(() => Math.random() - 0.5);
+  return bags[key].pop();
+}
+function present(fact, metres) {
+  const c = CATS.find(c => c.key === fact.cat);
+  $('cat').innerHTML = (metres != null ? `<span class="roll">Rolled ${metres.toFixed(1)} m</span>` : '') + `${c.label}<small>${c.en}</small>`;
+  $('value').textContent = fact.value;
+  $('text').textContent = fact.text;
+  $('src').textContent = fact.source;
+  $('src').href = fact.url;
+  $('checked').textContent = `Checked ${fact.checked}`;
+  $('placard').classList.add('show');
+  history.replaceState(null, '', `#fact-${fact.id}`);
+}
+const hidePlacard = () => $('placard').classList.remove('show');
+$('share').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; }
+  catch { $('share').textContent = location.hash; }
+  setTimeout(() => ($('share').textContent = 'Copy link'), 1800);
+});
+
+let beads = JSON.parse(localStorage.getItem('aig-beads') || '[]'), lastBeadCount = beads.length;
+function drawNecklace() {
+  const max = innerWidth < 500 ? 9 : 22, shown = beads.slice(-max);
+  const fresh = beads.length > lastBeadCount; lastBeadCount = beads.length;
+  $('necklace').innerHTML =
+    (beads.length > max ? `<span class="more">+${beads.length - max}</span>` : '') +
+    shown.map((id, k) => {
+      const f = FACTS.find(x => x.id === id); if (!f) return '';
+      const ci = CATS.findIndex(c => c.key === f.cat);
+      return `<button class="bead" role="listitem" data-id="${id}" title="${f.value} · ${CATS[ci].label}"
+        style="--h:${22 + ci * 5};--b:${9 + ((id * 7) % 5)}px;${fresh && k === shown.length - 1 ? '' : 'animation:none'}"></button>`;
+    }).join('');
+}
+$('necklace').addEventListener('click', e => {
+  const b = e.target.closest('.bead'); if (!b) return;
+  const f = FACTS.find(x => x.id === +b.dataset.id);
+  if (f) { layFlat(CATS.findIndex(c => c.key === f.cat)); present(f); }
+});
+drawNecklace();
+
+// ── Rolling ───────────────────────────────────────────────────────────
+let state = 'ready', still = 0, auto = false, played = false, tipSign = 1;
+const _up = new CANNON.Vec3(0, 1, 0), _ax = new CANNON.Vec3(), _fw = new CANNON.Vec3();
+
+function roll(dirX, power, isAuto = false) {
+  if (state === 'rolling' || state === 'falling') return;
+  auto = isAuto; state = 'rolling'; still = 0; tipSign = Math.random() < 0.5 ? -1 : 1;
+  hidePlacard();
+  restAtStart();
+  body.type = CANNON.Body.DYNAMIC;
+  // Aim: a small sideways angle from the flick; roll on the rim without slipping.
+  const yaw = clamp(dirX, -0.5, 0.5) * 0.45;
+  const fwd = new CANNON.Vec3(Math.sin(yaw), 0, -Math.cos(yaw));
+  const q = new CANNON.Quaternion().setFromEuler(0, -yaw, Math.PI / 2, 'YZX');
+  body.quaternion.copy(q);
+  body.velocity.set(fwd.x * power, 0, fwd.z * power);
+  // ω × (0, R, 0) = v  →  ω = (v.z, 0, -v.x) / R
+  body.angularVelocity.set(fwd.z * power / R, rand(-0.3, 0.3), -fwd.x * power / R);
+  body.wakeUp();
+}
+
+// The fall, scripted like a coin's last moments (Euler's disk): it tips over its
+// bottom edge, lands, and whirrs down in a fast, shrinking wobble.
+const V3 = THREE.Vector3, Q = THREE.Quaternion;
+let fall = null;
+function startFall() {
+  state = 'falling';
+  const q0 = new Q(body.quaternion.x, body.quaternion.y, body.quaternion.z, body.quaternion.w);
+  const ax = new V3(0, 1, 0).applyQuaternion(q0);
+  const fw = new V3().crossVectors(ax, new V3(0, 1, 0)).normalize();
+  const p0 = new V3(body.position.x, body.position.y, body.position.z);
+  fall = { t: 0, q0, fw, p0, contact: p0.clone().setY(0), vel: new V3(body.velocity.x, 0, body.velocity.z),
+           landed: false, psi: Math.random() * 6.28, sign: tipSign };
+  body.type = CANNON.Body.KINEMATIC;
+  body.velocity.setZero(); body.angularVelocity.setZero();
+}
+const TIP = 0.62, WOBBLE = 1.6;
+function stepFall(dt) {
+  const f = fall; f.t += dt;
+  const q = new Q(), pos = new V3();
+  if (f.t < TIP) {
+    const u = f.t / TIP, phi = f.sign * u * u * Math.PI / 2;        // gravity: slow, then fast
+    f.contact.addScaledVector(f.vel, dt * (1 - u));
+    q.setFromAxisAngle(f.fw, phi).multiply(f.q0);
+    pos.copy(new V3(0, R, 0).applyAxisAngle(f.fw, phi)).add(f.contact);
+    pos.y = Math.max(pos.y, T / 2 + 0.001) + (T / 2) * Math.abs(Math.sin(phi));
+  } else {
+    if (!f.landed) {
+      f.landed = true; clack(0.6); flare = Math.max(flare, 0.8);
+      f.q1 = new Q().setFromAxisAngle(f.fw, f.sign * Math.PI / 2).multiply(f.q0);
+      f.p1 = new V3(0, R, 0).applyAxisAngle(f.fw, f.sign * Math.PI / 2).add(f.contact).setY(T / 2);
+    }
+    const u = Math.min(1, (f.t - TIP) / WOBBLE);
+    const amp = 0.11 * Math.pow(1 - u, 1.6);
+    f.psi += dt * (9 + u * 34);                                       // the whirr speeds up as it dies
+    const tiltAxis = new V3(Math.cos(f.psi), 0, Math.sin(f.psi));
+    q.setFromAxisAngle(tiltAxis, amp).multiply(f.q1);
+    pos.copy(f.p1).setY(T / 2 + R * Math.sin(amp));
+    if (rumble && !muted) { rumble.g.gain.value = amp * 1.8; rumble.lp.frequency.value = 400 + u * 900; }
+    if (u >= 1) {
+      body.position.set(f.p1.x, T / 2, f.p1.z);
+      body.quaternion.set(f.q1.x, f.q1.y, f.q1.z, f.q1.w);
+      if (rumble) rumble.g.gain.value = 0;
+      fall = null; settle(); return;
+    }
+  }
+  body.position.set(pos.x, pos.y, pos.z);
+  body.quaternion.set(q.x, q.y, q.z, q.w);
+}
+
+// Lay the disc flat in band i (for shared links and beads).
+function layFlat(ci) {
+  state = 'rested';
+  body.type = CANNON.Body.KINEMATIC;
+  body.position.set(rand(-0.6, 0.6), T / 2, bandCentre(ci));
+  body.quaternion.setFromEuler(0, rand(0, Math.PI * 2), 0);
+  body.velocity.setZero(); body.angularVelocity.setZero();
+  camFocus.set(body.position.x, 0, body.position.z); camMode = 'rest';
+}
+
+function settle() {
+  const up = new CANNON.Vec3(0, 1, 0), axis = body.quaternion.vmult(up);
+  if (Math.abs(axis.y) < 0.85) {                         // stuck on its rim against a wall: tip it
+    body.angularVelocity.set(rand() * 3, 0, rand() * 3); still = 0; return;
+  }
+  state = 'rested';
+  const ci = bandOf(body.position.z);
+  const fact = pickFact(ci);
+  present(fact, START_Z - body.position.z);
+  flare = 1.2;
+  if (!reduce) sparkle();
+  if (!auto) {
+    beads.push(fact.id); beads = beads.slice(-120);
+    localStorage.setItem('aig-beads', JSON.stringify(beads));
+    drawNecklace();
+  }
+}
+
+// Flick upwards: the gesture's speed is the force, its slant is the aim.
+let down = null, motionAsked = false;
+canvas.addEventListener('pointerdown', e => {
+  down = { x: e.clientX, y: e.clientY, t: performance.now() };
+  unlockAudio();
+  if (!motionAsked && typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+    motionAsked = true; DeviceMotionEvent.requestPermission().catch(() => {});
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  if (!down) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y, dt = Math.max(16, performance.now() - down.t);
+  const dist = Math.hypot(dx, dy);
+  if (dist > 24 && dy < 0) {
+    const speed = dist / dt;                               // px per ms
+    roll(dx / dist, clamp(2.2 + speed * 3.2, 2.4, 9.5));
+  } else roll(rand(-0.3, 0.3), rand(3, 8));              // a tap rolls with a random force
+  down = null; userPlayed();
+});
+addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); unlockAudio(); roll(rand(-0.3, 0.3), rand(3, 8)); userPlayed(); }
+});
+let lastShake = 0;
+addEventListener('devicemotion', e => {
+  const a = e.acceleration; if (!a || a.x == null) return;
+  const m = Math.hypot(a.x, a.y, a.z), now = performance.now();
+  if (m > 16 && now - lastShake > 1500 && state !== 'rolling') { lastShake = now; roll(rand(-0.3, 0.3), clamp(2.5 + m * 0.25, 3, 9.5)); userPlayed(); }
+});
+function userPlayed() { if (!played) { played = true; $('hint').classList.add('gone'); } }
+if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Flick up to roll · or shake your phone';
+
+// ── Camera: follows the disc down the lane, then leans in where it falls ──
+let camMode = 'overview';
+const camFocus = new THREE.Vector3(0, 0, -3.2);
+const camLook = camFocus.clone(), camPos = new THREE.Vector3(1.5, 4.4, 4.2);
+let wide = true, camK = 1;
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  wide = w > 760 && w / h > 1;
+  renderer.setSize(w, h, false);
+  composer.setSize(w, h);
+  camera.aspect = w / h;
+  if (wide) camera.setViewOffset(w, h, w * 0.2, 0, w, h);
+  else camera.setViewOffset(w, h, 0, h * 0.16, w, h);
+  camera.updateProjectionMatrix();
+  camK = wide ? 1 : clamp(0.75 / Math.max(camera.aspect, 0.4), 1, 1.6);
+  drawNecklace();
+}
+addEventListener('resize', resize);
+resize();
+
+// ── Loop ──────────────────────────────────────────────────────────────
+const clock = new THREE.Clock();
+let time = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  time += dt;
+  world.step(1 / 60, dt, 8);
+
+  if (state === 'rolling') {
+    // As it slows, a rolling disc loses its balance: it leans, falls and spins down flat.
+    body.quaternion.vmult(_up, _ax);
+    if (Math.abs(_ax.y) < 0.5 && Math.hypot(body.velocity.x, body.velocity.z) < 0.7) startFall();
+    const slow = body.velocity.length() < 0.05 && body.angularVelocity.length() < 0.08;
+    still = slow ? still + 1 : 0;
+    if (still > 20) settle();
+  } else if (state === 'falling') stepFall(dt);
+  disc.position.copy(body.position);
+  disc.quaternion.copy(body.quaternion);
+
+  // Camera
+  const speed = body.velocity.length();
+  if (state === 'rolling') camFocus.set(body.position.x * 0.4, 0, body.position.z - 1.2);
+  else if (state === 'rested') camFocus.set(body.position.x * 0.6, 0, body.position.z);
+  const offset = state === 'rested'
+    ? new THREE.Vector3(0.9, 2.5, 2.8)
+    : new THREE.Vector3(1.5, 3.4, 4.4);
+  offset.multiplyScalar(camK);
+  const ease = 1 - Math.pow(0.04, dt);
+  camLook.lerp(camFocus, ease);
+  camPos.lerp(camFocus.clone().add(offset), ease * 0.8);
+  const sway = reduce ? 0 : 1;
+  camera.position.set(camPos.x + Math.sin(time * 0.13) * 0.25 * sway, camPos.y, camPos.z + Math.cos(time * 0.11) * 0.15 * sway);
+  camera.lookAt(camLook);
+
+  // The lamp: brighter while it rolls, a flare when it lands.
+  flare *= Math.pow(0.08, dt);
+  const breath = 1 + 0.06 * Math.sin(time * 1.3) + 0.03 * Math.sin(time * 7.1) * Math.sin(time * 3.3);
+  const glow = breath + Math.min(1, speed / 6) * 0.4 + flare * 1.3;
+  lamp.intensity = 4 * glow;
+  resin.uniforms.uGlow.value = 0.82 + 0.22 * glow;
+  resin.uniforms.uLight.value.copy(lightWorld).transformDirection(camera.matrixWorldInverse);
+  disc.updateMatrixWorld();
+  resin.uniforms.uCam.value.copy(camera.position); disc.worldToLocal(resin.uniforms.uCam.value);
+
+  // Rumble while the rim is on the wood.
+  if (rumble && !muted && state !== 'falling') {
+    const onRim = state === 'rolling' && body.position.y > T && body.position.y < R + 0.05;
+    rumble.g.gain.value = lerp(rumble.g.gain.value, onRim ? Math.min(0.22, speed * 0.04) : 0, 0.2);
+    rumble.lp.frequency.value = 160 + speed * 90;
+  }
+
+  for (let k = twinkles.length - 1; k >= 0; k--) {
+    const sp = twinkles[k], u = sp.userData;
+    u.t += dt;
+    sp.scale.setScalar(Math.max(0.001, Math.sin(clamp(u.t / u.life, 0, 1) * Math.PI) * u.size));
+    sp.material.rotation += dt * 1.5;
+    if (u.t > u.life) { scene.remove(sp); sp.material.dispose(); twinkles.splice(k, 1); }
+  }
+
+  const dp = disc.position;
+  for (let i = 0; i < MOTES; i++) {
+    const j = i * 3, v = moteVel[i];
+    if (!reduce) {
+      motePos[j] += v.x * dt * 6; motePos[j + 1] += v.y * dt * 6; motePos[j + 2] += v.z * dt * 6;
+      if (Math.abs(motePos[j]) > 3) v.x *= -1;
+      if (motePos[j + 1] < 0.05 || motePos[j + 1] > 2.5) v.y *= -1;
+      if (motePos[j + 2] < FAR_Z || motePos[j + 2] > START_Z + 1) v.z *= -1;
+    }
+    const dx = motePos[j] - dp.x, dy = motePos[j + 1] - dp.y, dz = motePos[j + 2] - dp.z;
+    const b = (1.5 * glow) / (1 + (dx * dx + dy * dy + dz * dz) * 1.3);
+    moteCol[j] = b; moteCol[j + 1] = b * 0.62; moteCol[j + 2] = b * 0.28;
+  }
+  moteGeo.attributes.position.needsUpdate = true;
+  moteGeo.attributes.color.needsUpdate = true;
+
+  composer.render(dt);
+  requestAnimationFrame(frame);
+}
+
+// Arrival: a shared link lies where its fact is; otherwise one roll is made for you.
+const m = location.hash.match(/^#fact-(\d+)$/);
+const shared = m && FACTS.find(f => f.id === +m[1]);
+if (shared) {
+  layFlat(CATS.findIndex(c => c.key === shared.cat));
+  camLook.copy(camFocus); camPos.copy(camFocus).add(new THREE.Vector3(0.9, 2.5, 2.8).multiplyScalar(camK));
+  setTimeout(() => present(shared), 400);
+} else {
+  restAtStart();
+  setTimeout(() => roll(rand(-0.2, 0.2), rand(4, 7), true), 900);
+}
+frame();
+</script>
+</body>
+</html>
