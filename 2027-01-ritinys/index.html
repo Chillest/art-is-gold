@@ -727,7 +727,7 @@ function layFlat(ci) {
   state = 'rested';
   body.position.set(rand(-0.8, 0.8), T / 2, bandCentre(ci) + 0.7);
   body.quaternion.setFromAxisAngle(new V3(0, 1, 0), rand(0, Math.PI * 2));
-  camFocus.set(body.position.x, 0, body.position.z);
+  camFocus.set(body.position.x * (wide ? 0.5 : 0.25), 0, (body.position.z + bandCentre(ci)) / 2 + (wide ? 0.25 : 0.1));
 }
 
 function settle() {
@@ -891,7 +891,7 @@ const m = location.hash.match(/^#fact-(\d+)$/);
 const shared = m && FACTS.find(f => f.id === +m[1]);
 if (shared) {
   layFlat(CATS.findIndex(c => c.key === shared.cat));
-  camLook.copy(camFocus); camPos.copy(camFocus).add(new THREE.Vector3(0.7, 2.9, 3.3).multiplyScalar(camK));
+  camLook.copy(camFocus); camPos.copy(camFocus).add(new THREE.Vector3(wide ? 0.7 : 0.21, 2.9, 3.3).multiplyScalar(camK * (wide ? 1 : 1.3)));
   setTimeout(() => present(shared), 400);
 } else {
   restAtStart();
