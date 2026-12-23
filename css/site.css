@@ -208,3 +208,11 @@ button { font: inherit; color: inherit; }
   .curtain.run, .scroll-cue span, .manifesto { animation: none; }
   .label { transition: none; }
 }
+
+/* Language: LT / EN, small and quiet; the one not in use is dimmed. */
+.lang-switch { margin-left: 22px; display: flex; gap: 8px; background: none; border: 0; padding: 4px 0; color: inherit; cursor: pointer; }
+.lang-switch span { opacity: .4; transition: opacity .2s, color .2s; }
+.lang-switch span.on { opacity: 1; color: var(--gold); }
+.lang-switch:hover span { opacity: .8; }
+.lang-switch:hover span.on { opacity: 1; }
+@media (max-width: 640px) { .lang-switch { margin-left: auto; } }

@@ -109,3 +109,20 @@ are our own (templates, no copied text, no LLM phrasing); no institution logos; 
 shared under CC BY-SA 4.0 because of the share-alike sources.
 
 Open: confirm the OSP site license in its footer; check each data.gov.lt dataset.
+
+## Languages
+
+The site speaks Lithuanian and English (the quiet LT / EN switch in the top bar). Each language shows
+only itself. Every page, and every piece, finds the language the same way:
+
+1. `?lang=lt` or `?lang=en` in its URL, then
+2. the visitor's saved choice, `localStorage['aig-lang']`, then
+3. the browser: any `navigator.languages` entry starting with `lt` gives Lithuanian, otherwise English.
+
+It then sets `<html lang>`. The gallery opens each piece with `?lang=…`. When the visitor switches,
+it saves the choice and calls `iframe.contentWindow.postMessage({ type: 'aig-lang', lang }, location.origin)`.
+A piece listens for that, and for the `storage` event, and changes its words in place without reloading.
+At its own address a piece shows its own small LT / EN switch, which is hidden when it is embedded.
+
+In `exhibits.js`, the text fields (`subtitle`, `statement`, `materials`, `interaction`, and optionally
+`title`) are pairs: `{ lt: '…', en: '…' }`. A plain string still works.

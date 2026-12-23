@@ -16,7 +16,7 @@
     --top: 14px;
   }
   .embedded { --top: 58px; }               /* clear the gallery's top bar */
-  .embedded .hint { bottom: 11vh; }        /* and its caption */
+  .embedded .hint { bottom: max(17vh, 120px); }   /* and its caption */
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--paper); overflow: hidden; }
   body { font: 16px/1.5 var(--serif); -webkit-tap-highlight-color: transparent; }
@@ -36,6 +36,25 @@
   .cat { font: 12px var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber); }
   .cat .roll { display: block; margin-bottom: 6px; color: #fff0c8; letter-spacing: 0.18em; }
   .cat small { color: var(--muted); letter-spacing: 0.12em; margin-left: 0.6em; }
+  /* The knowledge test: a question where the disc falls; the fact is its answer. */
+  .quiz { display: none; }
+  .placard.quizzing .quiz { display: block; }
+  .placard.quizzing.show ~ .hint { opacity: 0 !important; }   /* the question has the floor */
+  .placard.asking .value, .placard.asking .text, .placard.asking .receipt, .placard.asking .credits { display: none; }
+  .q { margin: 12px 0 16px; font: 300 clamp(22px, 2.3vw, 30px)/1.25 var(--serif); color: #fff4dc; }
+  .opts { display: grid; gap: 8px; }
+  .opt { display: flex; gap: 14px; align-items: baseline; text-align: left; font: clamp(18px, 1.7vw, 22px)/1.25 var(--serif);
+    color: #e6d8bf; background: rgba(11,7,4,.35); border: 1px solid rgba(242,166,58,.22); padding: 10px 14px; cursor: pointer;
+    transition: border-color .2s, color .2s, opacity .4s, box-shadow .4s; }
+  .opt b { flex: none; font: 500 11px var(--mono); letter-spacing: .2em; color: var(--amber); }
+  .opt:hover:not(:disabled), .opt:focus-visible { border-color: var(--amber); color: #fff4dc; outline: none; }
+  .opt:disabled { cursor: default; }
+  .opt.right { border-color: var(--amber); color: #fff4dc; box-shadow: 0 0 28px rgba(242,140,30,.28); }
+  .opt.wrong { opacity: .4; text-decoration: line-through; text-decoration-color: rgba(242,166,58,.6); }
+  .opt.dim { opacity: .35; }
+  .placard.answered .opts { margin-bottom: 4px; }
+  .verdict { margin: 14px 0 0; font: 11px/1.6 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--amber); }
+  .verdict:empty { display: none; }
   .value {
     margin: 14px 0 10px; font: 300 clamp(44px, 7vw, 100px)/0.95 var(--serif);
     color: #fff4dc; font-variant-numeric: lining-nums;
@@ -76,6 +95,10 @@
   .more { color: var(--muted); }
   .meta > button { font: inherit; color: inherit; background: none; border: 1px solid rgba(242,166,58,.25); padding: 5px 8px; cursor: pointer; }
   .meta > button:hover { color: var(--amber); border-color: var(--amber); }
+  .meta > .lang { display: flex; gap: 8px; }
+  .lang span { opacity: .45; }
+  .lang span.on { opacity: 1; color: var(--amber); }
+  .embedded .lang { display: none; }            /* inside the gallery, the gallery's switch speaks */
 
   .hint {
     position: fixed; left: 0; width: 60%; bottom: 6vh; text-align: center; pointer-events: none;
@@ -114,29 +137,28 @@
 
 <article class="placard" id="placard" aria-live="polite">
   <div class="cat" id="cat"></div>
+  <div class="quiz" id="quiz"><p class="q" id="q"></p><div class="opts" id="opts" role="group"></div></div>
+  <p class="verdict" id="verdict"></p>
   <div class="value" id="value"></div>
   <p class="text" id="text"></p>
   <div class="receipt">
-    <span>Source: <a id="src" target="_blank" rel="noopener"></a></span>
+    <span><span id="src-l">Source:</span> <a id="src" target="_blank" rel="noopener"></a></span>
     <span id="checked"></span>
     <button id="share" type="button">Copy link</button>
   </div>
-  <details class="credits"><summary>Data &amp; license</summary>Facts are hand-checked and written in our own words; each links to its source.
-    Data: State Data Agency of Lithuania, Lithuanian Hydrometeorological Service (meteo.lt), Wikipedia (CC BY-SA 4.0), UNESCO, LRT, VDI.
-    The fact list is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
-    The game: ripka, or ritinis, a Lithuanian field game in which a disc is rolled and the other side stops it with sticks;
-    it is said to go back to the soldiers of Vytautas (<a href="https://worldethnosport.org/ripka-ritinis" target="_blank" rel="noopener">World Ethnosport</a>).</details>
+  <details class="credits"><summary id="cred-s">Data &amp; license</summary><span id="cred-b"></span></details>
 </article>
 
 <div class="meta">
   <div class="necklace" id="necklace" role="list" aria-label="Your amber necklace: one bead for every fact you rolled"></div>
   <button id="mute" type="button" aria-pressed="false">Sound on</button>
+  <button id="lang" class="lang" type="button" aria-label="Kalba / Language"><span data-l="lt">LT</span><span data-l="en">EN</span></button>
 </div>
 <div class="score" id="score" aria-live="off"></div>
 <div class="hint" id="hint">Flick up to roll · steer it · keep it alive</div>
-<div class="fallback"><p>This piece needs WebGL.</p></div>
+<div class="fallback"><p id="nogl">This piece needs WebGL.</p></div>
 
-<script src="facts.js"></script>
+<script src="facts.js?v=3"></script>
 <script>
   if (window.top !== window.self) document.documentElement.classList.add('embedded');
   setTimeout(() => { if (!window.__ritinysStarted) document.documentElement.classList.add('failed'); }, 8000);
@@ -170,6 +192,68 @@ const rand = (a = -1, b = 1) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, k) => a + (b - a) * k;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── Language ──────────────────────────────────────────────────────────
+// The site's shared rule: ?lang= first, then the visitor's saved choice, then the browser.
+// The gallery tells an open piece about a change with postMessage({ type: 'aig-lang', lang }).
+const aigLang = () => {
+  const q = new URLSearchParams(location.search).get('lang'); if (q === 'lt' || q === 'en') return q;
+  try { const s = localStorage.getItem('aig-lang'); if (s === 'lt' || s === 'en') return s; } catch {}
+  return (navigator.languages || [navigator.language]).some(l => /^lt\b/i.test(l)) ? 'lt' : 'en';
+};
+let lang = aigLang();
+const WORDS = {
+  en: {
+    title: 'Ritinys · Art Is Gold No. 002',
+    desc: 'Roll a glowing amber disc down an endless walnut lane: steer it, push it, dodge the sticks. Where it falls, one true, sourced fact about Lithuania appears.',
+    canvas: 'A glowing amber disc on an endless walnut lane. Flick upwards to roll it, steer with arrows or by dragging, push with space or a tap.',
+    hintCoarse: 'Flick up to roll · drag or tilt to steer · tap to push',
+    hintFine: 'Flick up or space to roll · ← → steer · space to push',
+    teachCoarse: 'Tap as the gold mark comes over the top',
+    teachFine: 'Space as the gold mark comes over the top',
+    rolled: m => `Rolled ${m} m`, yourLongest: ' · your longest',
+    longest: m => `Your best ${m} m`, newLongest: 'Your best today', record: m => `Record ${m} m`,
+    source: 'Source:', checked: d => `Checked ${d}`, copy: 'Copy link', copied: 'Link copied',
+    soundOn: 'Sound on', soundOff: 'Sound off',
+    question: 'Question', right: 'Right. Roll again: the metres add up.', noQuiz: 'No question here. Roll on.',
+    over: t => `Not quite. That was the last roll: ${t} m in all.`, rollN: n => `Roll ${n}`, inAll: 'in all',
+    necklace: 'Your amber necklace: one bead for every fact you rolled',
+    nogl: 'This piece needs WebGL.',
+    credS: 'Data &amp; license',
+    credB: `Facts are hand-checked and written in our own words; each links to its source.
+      Data: State Data Agency of Lithuania, Lithuanian Hydrometeorological Service (meteo.lt), Wikipedia (CC BY-SA 4.0), UNESCO, LRT, VDI.
+      The fact list is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+      The game: ripka, or ritinis, a Lithuanian field game in which a disc is rolled and the other side stops it with sticks;
+      it is said to go back to the soldiers of Vytautas (<a href="https://worldethnosport.org/ripka-ritinis" target="_blank" rel="noopener">World Ethnosport</a>).`,
+  },
+  lt: {
+    title: 'Ritinys · Art Is Gold Nr. 002',
+    desc: 'Ridenkite švytintį gintaro ritinį begaliniu riešutmedžio taku: vairuokite, stumkite, išsisukite nuo lazdų. Kur jis nukris, pasirodys vienas tikras faktas apie Lietuvą su šaltiniu.',
+    canvas: 'Švytintis gintaro ritinys begaliniame riešutmedžio take. Brūkštelėkite aukštyn, kad nuriedėtų; vairuokite rodyklėmis ar tempdami, stumkite tarpu ar bakstelėję.',
+    hintCoarse: 'Brūkštelėkite aukštyn – ridenti · tempkite ar pakreipkite – vairuoti · bakstelėkite – stumti',
+    hintFine: 'Brūkštelėkite aukštyn ar tarpas – ridenti · ← → vairuoti · tarpas – stumti',
+    teachCoarse: 'Bakstelėkite, kai aukso žymė pasiekia viršų',
+    teachFine: 'Spauskite tarpą, kai aukso žymė pasiekia viršų',
+    rolled: m => `Nuriedėjo ${m} m`, yourLongest: ' · jūsų rekordas',
+    longest: m => `Jūsų geriausias ${m} m`, newLongest: 'Jūsų geriausias šiandien', record: m => `Rekordas ${m} m`,
+    source: 'Šaltinis:', checked: d => `Patikrinta ${d}`, copy: 'Kopijuoti nuorodą', copied: 'Nuoroda nukopijuota',
+    soundOn: 'Garsas įjungtas', soundOff: 'Garsas išjungtas',
+    question: 'Klausimas', right: 'Teisingai. Ridenkite vėl – metrai sumuojasi.', noQuiz: 'Čia klausimo nėra. Ridenkite toliau.',
+    over: t => `Ne visai. Tai buvo paskutinis ridenimas: iš viso ${t} m.`, rollN: n => `Ridenimas ${n}`, inAll: 'iš viso',
+    necklace: 'Jūsų gintaro vėrinys: po karolį už kiekvieną faktą',
+    nogl: 'Šiam kūriniui reikia WebGL.',
+    credS: 'Duomenys ir licencija',
+    credB: `Faktai patikrinti ranka ir parašyti mūsų žodžiais; prie kiekvieno – nuoroda į šaltinį.
+      Duomenys: Valstybės duomenų agentūra, Lietuvos hidrometeorologijos tarnyba (meteo.lt), Vikipedija (CC BY-SA 4.0), UNESCO, LRT, VDI.
+      Faktų sąrašas skelbiamas pagal <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.lt" target="_blank" rel="noopener">CC BY-SA 4.0</a> licenciją.
+      Žaidimas: ripka, arba ritinis, – lietuvių lauko žaidimas, kai ridenamas ratas, o kita komanda jį stabdo lazdomis;
+      sakoma, kad jis siekia Vytauto karių laikus (<a href="https://worldethnosport.org/ripka-ritinis" target="_blank" rel="noopener">World Ethnosport</a>).`,
+  },
+};
+const tr = () => WORDS[lang];
+const num = (x, d = 1) => (lang === 'lt' ? x.toFixed(d).replace('.', ',') : x.toFixed(d));
+const catName = c => (lang === 'lt' ? c.label : c.en);
+const factIn = f => (lang === 'lt' && f.lt ? { ...f, ...f.lt } : f);
 
 // ── Renderer, scene ───────────────────────────────────────────────────
 const canvas = $('scene');
@@ -247,7 +331,7 @@ const rails = [strip(0.025, RAIL, -LANE_W / 2, 0), strip(0.025, RAIL, LANE_W / 2
 const lines = Array.from({ length: 22 }, () => { const l = strip(LANE_W, 0.018, 0, 0); l.visible = false; return l; });
 strip(0.6, 0.05, 0, START_Z + 0.35);        // the throwing mark
 
-function word(text, sub) {
+function word(text) {
   const W = 1024, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -255,19 +339,18 @@ function word(text, sub) {
   let size = 132, sp = 18;
   const fit = () => { g.font = `600 ${size}px "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif`; if ('letterSpacing' in g) g.letterSpacing = sp + 'px'; return g.measureText(text).width; };
   while (fit() > W - 90 && size > 60) { size -= 4; sp = Math.max(8, sp - 1); }
-  g.fillText(text, W / 2, H / 2 - 14);
-  g.font = '500 34px ui-monospace, Consolas, monospace';
-  if ('letterSpacing' in g) g.letterSpacing = '10px';
-  g.globalAlpha = 0.7;
-  g.fillText(sub, W / 2, H / 2 + 74);
+  g.fillText(text, W / 2, H / 2 + 6);
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return t;
 }
 const plateMats = CATS.map(c => new THREE.MeshStandardMaterial({
   color: 0xd9a441, metalness: 0.85, roughness: 0.35, emissive: 0x4a2c06, emissiveIntensity: 0.5,
-  alphaMap: word(c.label.toUpperCase(), c.en.toUpperCase()), transparent: true, depthWrite: false,
+  alphaMap: word(catName(c).toUpperCase()), transparent: true, depthWrite: false,
 }));
+function renamePlates() {
+  plateMats.forEach((m, i) => { m.alphaMap.dispose(); m.alphaMap = word(catName(CATS[i]).toUpperCase()); m.needsUpdate = true; });
+}
 const plateGeo = new THREE.PlaneGeometry(2.6, 0.65);
 const PLATES = 22;
 const plates = Array.from({ length: PLATES }, () => {
@@ -693,7 +776,7 @@ function chime(gain) {
 }
 function setMute(m) {
   muted = m; localStorage.setItem('aig-muted', m ? '1' : '0');
-  $('mute').textContent = m ? 'Sound off' : 'Sound on';
+  $('mute').textContent = m ? tr().soundOff : tr().soundOn;
   $('mute').setAttribute('aria-pressed', String(m));
   if (rumble && m) rumble.g.gain.value = 0;
 }
@@ -701,28 +784,81 @@ $('mute').addEventListener('click', () => { setMute(!muted); unlockAudio(); });
 setMute(muted);
 
 // ── Facts ─────────────────────────────────────────────────────────────
-const bags = {};
+// Each subject is a deck: no fact comes back until every fact in it has been seen.
+// What was seen is kept on this device, so a return visit carries on through the deck.
+let seen = {};
+try { seen = JSON.parse(localStorage.getItem('aig-ritinys-seen') || '{}') || {}; } catch {}
+let lastFact = null;
 function pickFact(ci) {
-  const key = CATS[ci].key;
-  if (!bags[key] || !bags[key].length) bags[key] = FACTS.filter(f => f.cat === key).sort(() => Math.random() - 0.5);
-  return bags[key].pop();
+  let key = CATS[ci].key, all = FACTS.filter(f => f.cat === key);
+  if (!all.length) { key = '*'; all = FACTS; }                         // a subject with no facts yet: any fact
+  let done = (seen[key] || []).filter(id => all.some(f => f.id === id));
+  let left = all.filter(f => !done.includes(f.id));
+  if (!left.length) { done = []; left = all.filter(f => f.id !== lastFact || all.length < 2); }   // a fresh deck, never the same card twice running
+  const f = left[Math.floor(Math.random() * left.length)];
+  done.push(f.id); seen[key] = done; lastFact = f.id;
+  try { localStorage.setItem('aig-ritinys-seen', JSON.stringify(seen)); } catch {}
+  return f;
 }
-function present(fact, metres, isBest) {
-  const c = CATS.find(c => c.key === fact.cat);
-  $('cat').innerHTML = (metres != null ? `<span class="roll">Rolled ${metres.toFixed(1)} m${isBest ? ' · your longest' : ''}</span>` : '') + `${c.label}<small>${c.en}</small>`;
+// ── The knowledge test ────────────────────────────────────────────────
+// Where the disc falls, a question from that subject, A / B / C. Right: roll again,
+// and the metres add up. Wrong: the fact is shown all the same, and the game ends.
+let game = null, onPlacard = null;
+const newGame = () => (game = { total: 0, rolls: 0, over: false, fresh: false });
+function quizOf(f) {
+  const l = lang === 'lt' && f.lt ? f.lt : f;
+  const q = l.q, wrong = l.wrong, answer = l.answer || l.value;
+  return q && wrong && wrong.length >= 2 ? { q, options: [answer, wrong[0], wrong[1]] } : null;
+}
+function present(fact, metres, isBest) {                   // a fact, plainly (arrival, links, beads)
+  onPlacard = { fact, metres, isBest, mode: 'fact' };
+  renderPlacard();
+}
+function renderPlacard() {
+  const P = onPlacard; if (!P) return;
+  const fact = factIn(P.fact), c = CATS.find(c => c.key === fact.cat), w = tr();
+  const quiz = P.mode !== 'fact' ? quizOf(P.fact) : null;
+  const asking = P.mode === 'ask';
+  $('placard').classList.toggle('quizzing', !!quiz);
+  $('placard').classList.toggle('asking', asking);
+  $('placard').classList.toggle('answered', P.mode === 'answered');
+  $('cat').innerHTML = (P.metres != null ? `<span class="roll">${w.rolled(num(P.metres))}${P.isBest ? w.yourLongest : ''}</span>` : '') +
+    (asking ? `${w.question} · ` : '') + catName(c);
+  if (quiz) {
+    $('q').textContent = quiz.q;
+    $('opts').innerHTML = P.order.map((k, i) => {
+      const cls = P.mode === 'answered' ? (k === 0 ? 'right' : i === P.picked ? 'wrong' : 'dim') : '';
+      return `<button type="button" class="opt ${cls}" data-i="${i}" ${asking ? '' : 'disabled'}><b>${'ABC'[i]}</b><span>${esc(quiz.options[k])}</span></button>`;
+    }).join('');
+  }
+  $('verdict').textContent = P.verdict === 'right' ? w.right : P.verdict === 'over' ? w.over(num(game ? game.total : 0)) : P.verdict === 'noQuiz' ? w.noQuiz : '';
   $('value').textContent = fact.value;
   $('text').textContent = fact.text;
   $('src').textContent = fact.source;
   $('src').href = fact.url;
-  $('checked').textContent = `Checked ${fact.checked}`;
+  $('checked').textContent = w.checked(fact.checked);
   $('placard').classList.add('show');
-  history.replaceState(null, '', `#fact-${fact.id}`);
+  if (!asking) history.replaceState(null, '', `#fact-${fact.id}`);   // the link would give the answer away
+  if (asking && !coarse) setTimeout(() => $('opts').querySelector('.opt')?.focus({ preventScroll: true }), 50);
 }
+function answer(i) {
+  const P = onPlacard; if (!P || P.mode !== 'ask') return;
+  P.mode = 'answered'; P.picked = i;
+  if (P.order[i] === 0) { P.verdict = 'right'; chime(0.08); flare = 1; }
+  else {
+    P.verdict = 'over'; game.over = true; clack(0.3);
+    const isBest = game.total > best && game.total > 3;
+    if (isBest) best = game.total;
+    game.fresh = isBest;
+  }
+  renderPlacard(); drawScore(game.fresh);
+}
+$('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) { unlockAudio(); answer(+b.dataset.i); } });
 const hidePlacard = () => $('placard').classList.remove('show');
 $('share').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; }
+  try { await navigator.clipboard.writeText(location.href); $('share').textContent = tr().copied; }
   catch { $('share').textContent = location.hash; }
-  setTimeout(() => ($('share').textContent = 'Copy link'), 1800);
+  setTimeout(() => ($('share').textContent = tr().copy), 1800);
 });
 
 let beads = JSON.parse(localStorage.getItem('aig-beads') || '[]'), lastBeadCount = beads.length;
@@ -734,7 +870,7 @@ function drawNecklace() {
     shown.map((id, k) => {
       const f = FACTS.find(x => x.id === id); if (!f) return '';
       const ci = CATS.findIndex(c => c.key === f.cat);
-      return `<button class="bead" role="listitem" data-id="${id}" title="${f.value} · ${CATS[ci].label}"
+      return `<button class="bead" role="listitem" data-id="${id}" title="${factIn(f).value} · ${catName(CATS[ci])}"
         style="--h:${22 + ci * 5};--b:${9 + ((id * 7) % 5)}px;${fresh && k === shown.length - 1 ? '' : 'animation:none'}"></button>`;
     }).join('');
 }
@@ -748,12 +884,19 @@ drawNecklace();
 // ── Rolling ───────────────────────────────────────────────────────────
 let state = 'ready', auto = false, played = false;
 
-let best = +localStorage.getItem('aig-ritinys-best') || 0;
+// Your best is kept for this visit only, and nothing about you is saved.
+// (Scores and names saved by an earlier version are cleared.) The site-wide record,
+// one number with no name, will sit in #record once there is a place to keep it.
+let best = 0, record = null;
+try { ['aig-ritinys-best', 'aig-ritinys-best-name'].forEach(k => localStorage.removeItem(k)); } catch {}
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let steerKeys = 0, steerDrag = 0, steerTilt = 0, tilt0 = null, lastPush = -9, snapCam = false;
 let taught = localStorage.getItem('aig-ritinys-taught') === '1', teachShown = 0;
 
 function roll(dirX, power, isAuto = false) {
   if (state === 'rolling' || state === 'falling') return;
+  if (onPlacard && onPlacard.mode === 'ask') return;                  // answer first
+  if (!isAuto && (!game || game.over)) newGame();
   auto = isAuto; state = 'rolling';
   hidePlacard();
   if (body.position.z < START_Z - 14) snapCam = true;   // back to the line after a long run
@@ -767,7 +910,7 @@ function roll(dirX, power, isAuto = false) {
   });
   clack(0.35);
 }
-function takeOver() { if (auto) { auto = false; } userPlayed(); }
+function takeOver() { if (auto) { auto = false; if (!game || game.over) newGame(); } userPlayed(); }
 
 // How far over the top the gold mark is: 1 straight up, -1 on the wood.
 const _m = new V3();
@@ -829,7 +972,7 @@ function stepRoll(dt) {
   if (!taught && !auto && r.v < 3.2 && r.t > 1 && time - teachShown > 12) {
     teachShown = time;
     const h = $('hint');
-    h.textContent = coarse ? 'Tap as the gold mark comes over the top' : 'Space as the gold mark comes over the top';
+    h.textContent = coarse ? tr().teachCoarse : tr().teachFine;
     h.classList.remove('gone'); h.classList.add('teach');
     setTimeout(() => { h.classList.remove('teach'); h.classList.add('gone'); }, 3200);
   }
@@ -899,10 +1042,14 @@ function settle() {
   const ci = catOf(bandOf(body.position.z));
   const fact = pickFact(ci);
   const d = roller ? roller.dist : null;
-  const isBest = !auto && d != null && d > best && d > 3;
-  if (isBest) { best = d; localStorage.setItem('aig-ritinys-best', best.toFixed(1)); }
-  present(fact, d, isBest);
-  drawScore(isBest);
+  if (auto || !game) { present(fact, d); drawScore(false); }          // the roll made for you: just a fact
+  else {
+    game.total += d; game.rolls++;
+    onPlacard = quizOf(fact)
+      ? { fact, metres: d, mode: 'ask', order: [0, 1, 2].sort(() => Math.random() - 0.5) }
+      : { fact, metres: d, mode: 'fact', verdict: 'noQuiz' };
+    renderPlacard(); drawScore(false);
+  }
   flare = 1.2;
   if (!reduce) sparkle();
   if (!auto) {
@@ -951,6 +1098,12 @@ canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', () => { down = null; steerDrag = 0; });
 const held = new Set();
 addEventListener('keydown', e => {
+  if (onPlacard && onPlacard.mode === 'ask') {
+    const k = { KeyA: 0, KeyB: 1, KeyC: 2, Digit1: 0, Digit2: 1, Digit3: 2 }[e.code];
+    if (k != null) { e.preventDefault(); unlockAudio(); answer(k); }
+    return;
+  }
+  if (e.target.closest && e.target.closest('input, textarea, button, a, summary')) return;   // typing a name is not playing
   if (e.code === 'Space' || e.key === 'Enter') {
     e.preventDefault(); unlockAudio();
     if (state === 'rolling') push();
@@ -983,14 +1136,21 @@ addEventListener('devicemotion', e => {
 });
 function userPlayed() { if (!played) { played = true; $('hint').classList.add('gone'); } }
 const coarse = matchMedia('(pointer: coarse)').matches;
-$('hint').textContent = coarse ? 'Flick up to roll · drag or tilt to steer · tap to push' : 'Flick up or space to roll · ← → steer · space to push';
+$('hint').textContent = coarse ? tr().hintCoarse : tr().hintFine;
 
 function drawScore(fresh) {
   const live = state === 'rolling' || state === 'falling';
+  const rec = [best ? tr().longest(num(best)) : '', record ? tr().record(num(record)) : ''].filter(Boolean).join(' · ');
+  if (game && !auto) {
+    const t = game.total + (live ? roller.dist : 0);
+    $('score').innerHTML = `<b>${num(t)}<small>m</small></b>` +
+      (fresh || game.fresh ? `<span class="new">${tr().newLongest}</span>` : [tr().rollN(game.rolls + (live ? 1 : 0)), rec].filter(Boolean).join(' · '));
+    return;
+  }
   const d = roller && (live || state === 'rested') ? roller.dist : null;
-  if (d == null || (auto && !best)) { $('score').innerHTML = best ? `Longest ${best.toFixed(1)} m` : ''; return; }
-  $('score').innerHTML = `<b>${d.toFixed(1)}<small>m</small></b>` +
-    (fresh ? '<span class="new">Your longest roll</span>' : best ? `Longest ${best.toFixed(1)} m` : '');
+  if (d == null || (auto && !best)) { $('score').innerHTML = best ? rec : ''; return; }
+  $('score').innerHTML = `<b>${num(d)}<small>m</small></b>` +
+    (fresh ? `<span class="new">${tr().newLongest}</span>` : best ? rec : '');
 }
 
 // ── Camera: follows the disc down the lane, then leans in where it falls ──
@@ -1136,6 +1296,37 @@ if (shared) {
   setTimeout(() => roll(rand(-0.2, 0.2), rand(5.5, 7.5), true), 1100);
 }
 drawScore(false);
+// Every word on the page, in the visitor's language; called again when it changes.
+function applyLang() {
+  const w = tr();
+  document.documentElement.lang = lang;
+  document.title = w.title;
+  document.querySelector('meta[name="description"]').content = w.desc;
+  canvas.setAttribute('aria-label', w.canvas);
+  $('src-l').textContent = w.source;
+  $('share').textContent = w.copy;
+  $('cred-s').innerHTML = w.credS;
+  $('cred-b').innerHTML = w.credB;
+  $('nogl').textContent = w.nogl;
+  $('necklace').setAttribute('aria-label', w.necklace);
+  $('mute').textContent = muted ? w.soundOff : w.soundOn;
+  if (!$('hint').classList.contains('teach')) $('hint').textContent = coarse ? w.hintCoarse : w.hintFine;
+  document.querySelectorAll('#lang [data-l]').forEach(el => el.classList.toggle('on', el.dataset.l === lang));
+  $('lang').setAttribute('aria-label', lang === 'lt' ? 'Kalba: lietuvių. Switch to English' : 'Language: English. Perjungti į lietuvių');
+  renderPlacard();
+  drawScore(false); drawNecklace();
+}
+function setLang(l, save) {
+  if ((l !== 'lt' && l !== 'en') || l === lang) return;
+  lang = l;
+  if (save) try { localStorage.setItem('aig-lang', l); } catch {}
+  renamePlates(); applyLang();
+}
+addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'aig-lang') setLang(e.data.lang); });
+addEventListener('storage', e => { if (e.key === 'aig-lang') setLang(e.newValue); });
+$('lang').addEventListener('click', () => setLang(lang === 'lt' ? 'en' : 'lt', true));
+applyLang();
+
 // A small handle for testing and filming; it changes nothing on its own.
 window.__ritinys = { get state() { return state; }, get roller() { return roller; }, markUp, push, roll,
   steer: v => (steerKeys = v), get sticks() { return sticks.filter(s => s.userData.live).map(s => ({ z: s.userData.z, side: s.userData.side, tip: tipX(s.userData) })); } };
