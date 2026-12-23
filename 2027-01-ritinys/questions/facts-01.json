@@ -1,0 +1,517 @@
+[
+ {
+  "cat": "kainos",
+  "level": "easy",
+  "q": "What did the state order its officials to buy in 1934?",
+  "wrong": [
+   "Radios",
+   "Bicycles"
+  ],
+  "value": "Geese",
+  "text": "Germany had stopped importing them. Officials bought by pay grade: grade one took one goose, grade two took two. Many paid but never collected.",
+  "source": "Money Museum, Bank of Lithuania",
+  "url": "https://www.pinigumuziejus.lt/en/news/geese-cards",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką valstybė 1934 m. liepė pirkti savo valdininkams?",
+   "wrong": [
+    "Radijus",
+    "Dviračius"
+   ],
+   "answer": "Žąsis",
+   "value": "Žąsys",
+   "text": "Vokietija nustojo jas pirkti. Pirmos kategorijos valdininkas turėjo įsigyti vieną žąsį, antros – dvi. Daugelis sumokėjo, bet žąsų taip ir nepasiėmė.",
+   "source": "Lietuvos banko Pinigų muziejus, 2020-04-10",
+   "url": "https://www.pinigumuziejus.lt/lt/naujienos/zasu-korteles"
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "easy",
+  "q": "What did the state put up for auction in Molėtai in 2025?",
+  "wrong": [
+   "Half a rowing boat",
+   "Half a garden sauna"
+  ],
+  "answer": "Half an outdoor toilet",
+  "value": "€30",
+  "text": "The starting price for half of a one-square-metre outhouse and half of the path. The state inherits up to 400 properties a year.",
+  "source": "LRT, 27 July 2025",
+  "url": "https://www.lrt.lt/naujienos/verslas/4/2620219/kaminas-tvartas-ir-puse-lauko-tualeto-ka-valstybe-daro-su-paveldetu-menkaverciu-turtu",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką valstybė 2025 m. pardavinėjo aukcione Molėtuose?",
+   "wrong": [
+    "Pusę irklinės valties",
+    "Pusę sodo pirties"
+   ],
+   "answer": "Pusę lauko tualeto",
+   "value": "30 €",
+   "text": "Tokia pradinė pusės vieno kvadratinio metro būdelės ir pusės takelio kaina. Valstybė kasmet paveldi iki 400 nekilnojamojo turto objektų.",
+   "source": "LRT, 2025 m. liepos 27 d."
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "In 16th-century Lithuania, how much could a dog for hunting bears cost?",
+  "wrong": [
+   "As much as two sheep",
+   "As much as two saddles"
+  ],
+  "answer": "As much as two horses",
+  "value": "2 horses",
+  "text": "A big-game hound was worth 600 to 1,200 groschen. A working horse was priced at 600.",
+  "source": "15min, 19 June 2013",
+  "url": "https://www.15min.lt/naujiena/aktualu/istorija/ldk-istorija-zmogus-ir-suo-xvi-amziuje-582-346527",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek XVI a. Lietuvoje galėjo kainuoti šuo meškoms medžioti?",
+   "wrong": [
+    "Kaip dvi avys",
+    "Kaip du balnai"
+   ],
+   "answer": "Kaip du arkliai",
+   "value": "2 arkliai",
+   "text": "Stambių žvėrių medžioklei skirtas šuo kainavo 600–1 200 grašių, o darbinis arklys buvo vertinamas 600 grašių.",
+   "source": "15min, 2013 m. birželio 19 d."
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "The Bank of Lithuania made a gold coin shaped like a cube. What does it honour?",
+  "wrong": [
+   "The Baltic amber trade",
+   "The game of basketball"
+  ],
+  "answer": "Artificial intelligence",
+  "value": "8 min",
+  "text": "That is about how long it took all 750 gold cubes to sell out in 2024. They cost some €1,340 each, though the coin says €100.",
+  "source": "Rzeczpospolita, 5 December 2024",
+  "url": "https://www.rp.pl/banki/art41543151-zlota-moneta-szescian-banku-litwy-robi-furore-na-rynku-kolekcjonerskim",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Lietuvos bankas išleido kubo formos auksinę monetą. Kam ji skirta?",
+   "wrong": [
+    "Baltijos gintarui",
+    "Lietuvos krepšiniui"
+   ],
+   "answer": "Dirbtiniam intelektui",
+   "value": "8 min.",
+   "text": "Maždaug per tiek 2024 m. išpirkti visi 750 auksinių kubelių. Vienas kainavo apie 1 340 €, nors ant monetos parašyta 100 €.",
+   "source": "„Rzeczpospolita“, 2024 m. gruodžio 5 d."
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "hard",
+  "q": "In 2018, 49 hand-raised aquatic warblers were freed in Žuvintas. How many were back after winter?",
+  "wrong": [
+   "1",
+   "4"
+  ],
+  "value": "11",
+  "text": "Europe’s rarest songbirds were brought from Belarus as chicks. Scientists would have called ten a full success.",
+  "source": "BirdGuides",
+  "url": "https://birdguides.com/news/aquatic-warblers-successfully-translocated-to-lithuania/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "2018 m. Žuvinte paleistos 49 žmonių užaugintos meldinės nendrinukės. Kiek jų grįžo po žiemos?",
+   "wrong": [
+    "1",
+    "4"
+   ],
+   "value": "11",
+   "text": "Rečiausi Europos paukščiai giesmininkai čia atvežti iš Baltarusijos dar jaunikliai. Mokslininkai ir dešimt būtų laikę visiška sėkme.",
+   "source": "15min, 2020 m. sausio 23 d.",
+   "url": "https://www.15min.lt/naujiena/laisvalaikis/ivairenybes/naujas-mokslinis-tyrimas-meldiniu-nendrinukiu-perkelimas-gali-buti-sekmingesnis-nei-manyta-941-1264902"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "easy",
+  "q": "How many birds can fly over Ventė Cape on a single autumn day?",
+  "wrong": [
+   "10,000",
+   "100,000"
+  ],
+  "value": "1,000,000",
+  "text": "One bird for every three people in Lithuania. Vytautas Jusys, who runs the station there, has ringed a million birds himself.",
+  "source": "Šiandien.info, 11 September 2025",
+  "url": "https://www.siandien.info/ventes-rago-ornitologines-stoties-vedejas-vytautas-jusys-suziedavo-milijona-pauksciu/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek paukščių virš Ventės rago gali praskristi per vieną rudens dieną?",
+   "wrong": [
+    "10 000",
+    "100 000"
+   ],
+   "value": "1 000 000",
+   "text": "Po vieną paukštį trims Lietuvos gyventojams. Stoties vedėjas Vytautas Jusys pats yra sužiedavęs milijoną paukščių.",
+   "source": "„Šiandien“, 2025 m. rugsėjo 11 d."
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "hard",
+  "q": "How do Curonian Lagoon fishermen traditionally drive smelt into nets under the ice?",
+  "wrong": [
+   "By lowering a lantern",
+   "By dropping hot stones"
+  ],
+  "answer": "By drumming on a board",
+  "value": "4 m",
+  "text": "The length of the board they push under the ice and beat with sticks. The noise drives the fish into the net. Some chant to them too.",
+  "source": "Alkas.lt, February 2023",
+  "url": "https://alkas.lt/?p=569881",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kaip Kuršių marių žvejai nuo seno suvaro stintas į tinklą po ledu?",
+   "wrong": [
+    "Nuleisdami žibintą",
+    "Mėtydami karštus akmenis"
+   ],
+   "answer": "Daužydami lentą",
+   "value": "4 m",
+   "text": "Tokio ilgio lenta kišama po ledu ir daužoma medinėmis buožėmis. Triukšmas gena žuvis į tinklą, o kai kas dar ir užkalba: „stinta pūkis“.",
+   "source": "Alkas.lt, 2023 m. vasaris"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "Simas Kudirka got 10 years for leaping onto a US ship in 1970. What helped free him?",
+  "wrong": [
+   "A prisoner’s confession",
+   "A forged passport"
+  ],
+  "answer": "His mother’s birthplace",
+  "value": "Brooklyn",
+  "text": "His mother turned out to have been born there. The Soviet prisoner could claim US citizenship, and in 1974 he was let go.",
+  "source": "LRT English",
+  "url": "https://www.lrt.lt/en/news-in-english/19/1262600/jump-for-freedom-the-stranger-than-fiction-tale-of-lithuanian-defector-simas-kudirka",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Už šuolį į JAV laivą 1970 m. Simas Kudirka gavo 10 metų. Kas padėjo jam išeiti į laisvę?",
+   "wrong": [
+    "Kito kalinio parodymai",
+    "Suklastotas pasas"
+   ],
+   "answer": "Motinos gimimo vieta",
+   "value": "Bruklinas",
+   "text": "Paaiškėjo, kad ten gimė jo mama. Sovietų kalinys galėjo siekti JAV pilietybės ir 1974 m. buvo paleistas.",
+   "source": "„Vakarų ekspresas“",
+   "url": "https://ve.lt/gyvenimas/suoliu-i-laisve-visa-pasauli-pries-50-metu-sukretes-s-kudirka-papasakojo-kaip-susikloste"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "easy",
+  "q": "Who chaired the first sitting of Lithuania’s Constituent Assembly in 1920?",
+  "wrong": [
+   "An army general",
+   "A Catholic bishop"
+  ],
+  "answer": "A woman writer",
+  "value": "15 May 1920",
+  "text": "Gabrielė Petkevičaitė-Bitė, 59, took the chair and a woman of 24 was secretary. A future president called it a global sensation.",
+  "source": "LRT English, 28 August 2022",
+  "url": "https://www.lrt.lt/en/news-in-english/19/1764949/key-women-in-lithuania-s-history-first-parliament-members-and-drive-for-modernisation",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kas 1920 m. pirmininkavo pirmajam Steigiamojo Seimo posėdžiui?",
+   "wrong": [
+    "Generolas",
+    "Vyskupas"
+   ],
+   "answer": "Rašytoja",
+   "value": "1920-05-15",
+   "text": "Pirmininkavo 59 metų Gabrielė Petkevičaitė-Bitė, sekretoriavo 24 metų Ona Muraškaitė. Kazys Grinius tai pavadino pasauline sensacija.",
+   "source": "LRT",
+   "url": "https://www.lrt.lt/naujienos/lietuvoje/2/1757674/steigiamojo-seimo-moterys-pasauline-sensacija-ir-iki-siol-nauda-duodantys-darbai"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "easy",
+  "q": "Which word does “bičiulis”, Lithuanian for a close friend, come from?",
+  "wrong": [
+   "Bread",
+   "Brother"
+  ],
+  "value": "Bee",
+  "text": "At first a bičiulis was the person you kept bees with. The honey came first, the friendship later.",
+  "source": "Vilnius University etymological database",
+  "url": "https://etimologija.baltnexus.lt/?w=bi%C4%8Diulis",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Iš kokio žodžio kilo „bičiulis“?",
+   "wrong": [
+    "Bičas",
+    "Būti"
+   ],
+   "value": "Bitė",
+   "text": "Iš pradžių bičiuliu vadintas tas, su kuriuo kartu laikomos bitės. Pirma buvo medus, draugystė atsirado vėliau.",
+   "source": "Lietuvių kalbos etimologinio žodyno duomenų bazė"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "In 1918 Lithuania elected a German duke as King Mindaugas II. What did he never do?",
+  "wrong": [
+   "Study Lithuanian",
+   "Accept the offer"
+  ],
+  "answer": "Set foot in Lithuania",
+  "value": "114 days",
+  "text": "That is how long he was king, on paper only. He was learning the language in his castle near Stuttgart when Lithuania changed its mind.",
+  "source": "Wikipedia: Wilhelm Karl, Duke of Urach",
+  "url": "https://en.wikipedia.org/wiki/Wilhelm_Karl,_Duke_of_Urach",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "1918 m. Lietuvos karaliumi išrinktas vokiečių hercogas. Ko Mindaugas II taip ir nepadarė?",
+   "wrong": [
+    "Nesimokė lietuviškai",
+    "Nepriėmė pasiūlymo"
+   ],
+   "answer": "Neatvyko į Lietuvą",
+   "value": "114 dienų",
+   "text": "Tiek jis buvo karalius, ir tik popieriuje. Kol savo pilyje prie Štutgarto mokėsi lietuvių kalbos, Lietuva persigalvojo.",
+   "source": "Vikipedija (angl.): Wilhelm Karl, Duke of Urach"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "easy",
+  "q": "Lithuania’s Act of Independence was missing for decades. Where was it found in 2017?",
+  "wrong": [
+   "In an old beehive",
+   "In a Vilnius cellar"
+  ],
+  "answer": "In a German archive",
+  "value": "2 days",
+  "text": "That is about how long Professor Liudas Mažylis needed once he had the archive’s list of files. A €1 million reward had been promised.",
+  "source": "LRT English, 16 February 2020",
+  "url": "https://www.lrt.lt/en/news-in-english/19/1142217/losing-and-finding-lithuania-s-act-of-independence",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Lietuvos Nepriklausomybės Aktas buvo dingęs dešimtmečius. Kur jis rastas 2017 m.?",
+   "wrong": [
+    "Sename avilyje",
+    "Vilniaus rūsyje"
+   ],
+   "answer": "Vokietijos archyve",
+   "value": "2 dienos",
+   "text": "Maždaug tiek užtruko profesorius Liudas Mažylis, kai gavo archyvo bylų sąrašą. Už radinį buvo pažadėtas milijonas eurų.",
+   "source": "LRT, 2020 m. vasario 16 d."
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "Near Kaunas, a secret press ran under the KGB’s nose for ten years. How did you get in?",
+  "wrong": [
+   "Behind a kitchen stove",
+   "Through a dry well"
+  ],
+  "answer": "Under a greenhouse pool",
+  "value": "3 tonnes",
+  "text": "The weight of the pool that moved aside to open a tunnel. The press printed 138,000 copies, and the KGB never found it.",
+  "source": "Cold War Sites",
+  "url": "https://coldwarsites.net/country/lithuania/the-ab-underground-printing-house-kaunas",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Prie Kauno dešimt metų veikė slapta spaustuvė. Kur buvo įėjimas?",
+   "wrong": [
+    "Už virtuvės krosnies",
+    "Sausame šulinyje"
+   ],
+   "answer": "Po šiltnamio baseinu",
+   "value": "3 tonos",
+   "text": "Tiek svėrė baseinas, kurį patraukus atsiverdavo tunelis. Čia išspausdinta 138 000 egzempliorių, o KGB spaustuvės taip ir nerado.",
+   "source": "Cold War Sites (angl.)"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "easy",
+  "q": "By the law of 1588, how did a slanderer take back his words in court?",
+  "wrong": [
+   "“I bleated like a sheep”",
+   "“I hissed like a snake”"
+  ],
+  "answer": "“I barked at you like a dog”",
+  "value": "1588",
+  "text": "The Statute of Lithuania set the exact words for anyone who called a person illegitimate without proof. A fine came on top.",
+  "source": "Third Statute of Lithuania (1588), ch. III, art. 28",
+  "url": "https://www.xn--altiniai-4wb.info/files/literatura/LD00/Tre%C4%8Diasis_Lietuvos_Statutas.LD3301.pdf",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kaip pagal 1588 m. įstatymą šmeižikas teisme turėjo atsiimti savo žodžius?",
+   "wrong": [
+    "„Subliuvau kaip avis“",
+    "„Sušnypščiau kaip žaltys“"
+   ],
+   "answer": "„Aplojau kaip šuva“",
+   "value": "1588",
+   "text": "Lietuvos Statutas tiksliai nurodė, ką sakyti tam, kas be įrodymų ką nors pavadino pavainikiu. Dar tekdavo sumokėti ir baudą.",
+   "source": "Trečiasis Lietuvos Statutas (1588), III skyrius, 28 str."
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "easy",
+  "q": "What did the 1981 tornado in Širvintos lift into the air?",
+  "wrong": [
+   "A church bell",
+   "A fire engine"
+  ],
+  "answer": "A horse",
+  "value": "250 km/h",
+  "text": "The wind speed inside the strongest tornado ever recorded in Lithuania. It also knocked over an eight-tonne tractor.",
+  "source": "Universal Lithuanian Encyclopedia (VLE)",
+  "url": "https://www.vle.lt/Straipsnis/viesulas",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką 1981 m. viesulas Širvintose pakėlė į orą?",
+   "wrong": [
+    "Varpą",
+    "Gaisrinę"
+   ],
+   "answer": "Arklį",
+   "value": "250 km/val.",
+   "text": "Toks vėjas siautė stipriausiame Lietuvoje užfiksuotame viesule. Jis apvertė ir aštuonias tonas sveriantį traktorių.",
+   "source": "Visuotinė lietuvių enciklopedija"
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "How much sunshine did Varėna get in all of December 2023?",
+  "wrong": [
+   "9.4 hours",
+   "19.4 hours"
+  ],
+  "value": "2.4 hours",
+  "text": "In the whole month, not in a day. Across Lithuania it was the least sunny month ever recorded.",
+  "source": "LRT English, 3 January 2024",
+  "url": "https://www.lrt.lt/en/news-in-english/19/2163006/lithuania-saw-less-than-9-hours-of-sunshine-in-december-least-sunny-month-on-record",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek saulės Varėna gavo per visą 2023 m. gruodį?",
+   "wrong": [
+    "9,4 valandos",
+    "19,4 valandos"
+   ],
+   "value": "2,4 valandos",
+   "text": "Per visą mėnesį, ne per dieną. Visoje Lietuvoje tai buvo mažiausiai saulėtas mėnuo per matavimų istoriją.",
+   "source": "LRT, 2024 m. sausio 3 d."
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "People of the Nemunas delta have a word, “šaktarpis”. What does it describe?",
+  "wrong": [
+   "The first snow of the year",
+   "A wind that shifts dunes"
+  ],
+  "answer": "Neither ice nor open water",
+  "value": "Šaktarpis",
+  "text": "The ice won’t hold you, yet no boat gets through. Told that it kept pupils home, officials reportedly wanted Mr Šaktarpis punished.",
+  "source": "Encyclopedia of Lithuania Minor",
+  "url": "https://www.mle.lt/straipsniai/saktarpis",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką pamario gyventojai vadina šaktarpiu?",
+   "wrong": [
+    "Pirmąjį metų sniegą",
+    "Kopas pustantį vėją"
+   ],
+   "answer": "Nei ledą, nei vandenį",
+   "value": "Šaktarpis",
+   "text": "Ledas dar nelaiko, o valtis jau neplaukia. Pasakojama, kad valdininkai, išgirdę, jog jis neleidžia vaikų į mokyklą, liepė Šaktarpį nubausti.",
+   "source": "Mažosios Lietuvos enciklopedija"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "easy",
+  "q": "How did crow catchers on the Curonian Spit kill the birds they caught?",
+  "wrong": [
+   "With a slingshot",
+   "With a wooden mallet"
+  ],
+  "answer": "With their teeth",
+  "value": "1 bite",
+  "text": "To the back of the neck, and it was over. The crows were eaten at home, sold at markets and stored for winter.",
+  "source": "Encyclopedia of Lithuania Minor",
+  "url": "https://www.mle.lt/straipsniai/varnu-gaudymas",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kuo Kuršių nerijos varnų gaudytojai pribaigdavo sugautus paukščius?",
+   "wrong": [
+    "Laidyne",
+    "Mediniu plaktuku"
+   ],
+   "answer": "Dantimis",
+   "value": "1 kandis",
+   "text": "Į sprandą, ir viskas. Varnas valgydavo namie, parduodavo turguje ir ruošdavo žiemai.",
+   "source": "Mažosios Lietuvos enciklopedija"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "easy",
+  "q": "A historian recalls two TV reporters frying eggs during the 1990 Soviet blockade. On what?",
+  "wrong": [
+   "A tank engine",
+   "A hot tram rail"
+  ],
+  "answer": "An eternal flame",
+  "value": "1990",
+  "text": "Moscow could cut off Lithuania’s gas, but surely not the flame for its own soldiers. That was the point of the report, as he remembers it.",
+  "source": "LRT, 11 March 2021",
+  "url": "https://www.lrt.lt/naujienos/verslas/4/1362637/pirmieji-atkurtos-lietuvos-zingsniai-ir-ekonomine-blokada-keliu-kilometru-eiles-degalinese-ir-kiausiniene-ant-amzinosios-ugnies",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Istorikas pasakoja, kad per 1990 m. blokadą dvi žurnalistės TV kepė kiaušinienę. Ant ko?",
+   "wrong": [
+    "Ant tanko variklio",
+    "Ant įkaitusio bėgio"
+   ],
+   "answer": "Ant amžinosios ugnies",
+   "value": "1990",
+   "text": "Maskva galėjo užsukti dujas Lietuvai, bet juk ne ugniai prie savo karių kapų. Taip reportažą prisimena istorikas Algirdas Jakubčionis.",
+   "source": "LRT, 2021 m. kovo 11 d."
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "Where did geographer Kazys Pakštas suggest building a backup Lithuania?",
+  "wrong": [
+   "Greenland",
+   "New Zealand"
+  ],
+  "answer": "Madagascar",
+  "value": "Plan B",
+  "text": "If the homeland were lost, the nation would live on elsewhere. Angola and Belize were on his list too.",
+  "source": "Universal Lithuanian Encyclopedia (VLE)",
+  "url": "https://www.vle.lt/straipsnis/kazys-pakstas/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kur geografas Kazys Pakštas siūlė kurti atsarginę Lietuvą?",
+   "wrong": [
+    "Grenlandijoje",
+    "N. Zelandijoje"
+   ],
+   "answer": "Madagaskare",
+   "value": "Planas B",
+   "text": "Jei tėvynė žūtų, tauta gyventų kitur. Jo sąraše buvo ir Angola bei Belizas.",
+   "source": "Visuotinė lietuvių enciklopedija"
+  }
+ }
+]

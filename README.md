@@ -126,3 +126,11 @@ At its own address a piece shows its own small LT / EN switch, which is hidden w
 
 In `exhibits.js`, the text fields (`subtitle`, `statement`, `materials`, `interaction`, and optionally
 `title`) are pairs: `{ lt: '…', en: '…' }`. A plain string still works.
+
+## One room at a time
+
+The front page is a single room filling the screen, with no scrolling. Only the open room runs: changing
+rooms replaces the one iframe, so the previous piece is unloaded, not hidden. Once there are two rooms or
+more, a quiet "Rooms" button in the top bar opens a list of stills. Each room folder keeps a `still.jpg`
+(4:3, about 1200 × 900) for that list. About and the countdown to the next room live at the foot of the
+panel behind the +. Old links still work: `#<room id>` opens that room, `#about` opens the panel.

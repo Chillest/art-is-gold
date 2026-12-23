@@ -158,7 +158,8 @@
 <div class="hint" id="hint">Flick up to roll · steer it · keep it alive</div>
 <div class="fallback"><p id="nogl">This piece needs WebGL.</p></div>
 
-<script src="facts.js?v=3"></script>
+<script src="facts.js?v=5"></script>
+<script src="questions.js?v=2"></script>
 <script>
   if (window.top !== window.self) document.documentElement.classList.add('embedded');
   setTimeout(() => { if (!window.__ritinysStarted) document.documentElement.classList.add('failed'); }, 8000);
@@ -327,7 +328,26 @@ function strip(w, d, x, z) {
   return m;
 }
 const RAIL = 90;
-const rails = [strip(0.025, RAIL, -LANE_W / 2, 0), strip(0.025, RAIL, LANE_W / 2, 0)];
+// The lane's edges: a low walnut border on each side with a gold line along its top,
+// which lights up where the disc glances off it.
+const RAIL_H = 0.06, RAIL_W = 0.13;
+const railWood = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.42, metalness: 0.05, envMapIntensity: 0.4 });
+const railGeo = new THREE.BoxGeometry(RAIL_W, RAIL_H, RAIL);
+const rails = [-1, 1].map(side => {
+  const g = new THREE.Group();
+  const wood = new THREE.Mesh(railGeo, railWood);
+  wood.position.set(side * (LANE_W / 2 + RAIL_W / 2), RAIL_H / 2, 0);
+  wood.castShadow = true; wood.receiveShadow = true;
+  const glow = new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 0.85, roughness: 0.3, emissive: 0xffa437, emissiveIntensity: 0.12 });
+  const line = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.006, RAIL), glow);
+  line.position.set(side * (LANE_W / 2 + 0.012), RAIL_H + 0.003, 0);
+  g.add(wood, line); g.userData = { glow, hot: 0, side };
+  scene.add(g); return g;
+});
+function railHit(side, strength) {
+  const r = rails[side < 0 ? 0 : 1].userData;
+  r.hot = Math.min(1.4, r.hot + strength);
+}
 const lines = Array.from({ length: 22 }, () => { const l = strip(LANE_W, 0.018, 0, 0); l.visible = false; return l; });
 strip(0.6, 0.05, 0, START_Z + 0.35);        // the throwing mark
 
@@ -368,6 +388,7 @@ function keepLane(z) {
   }
   const c = Math.min(START_Z + 0.6 - RAIL / 2, z - 14);
   rails.forEach(r => (r.position.z = c));
+  for (const r of rails) { const u = r.userData; u.hot *= Math.pow(0.02, 1 / 60); u.glow.emissiveIntensity = 0.12 + u.hot * 2.2; }
   floor.position.z = Math.round((z - 6) / 15) * 15;      // the grain repeats every 15 m, so the jump never shows
 }
 // When the disc comes to rest on a name, the name slides out from under it,
@@ -690,7 +711,7 @@ function placeStick(z, side, reach, amp, w) {
   const s = sticks[stickIdx++ % sticks.length];
   Object.assign(s.userData, { live: true, z, side, reach, amp, w, ph: Math.random() * 6.28, hit: -9 });
   s.rotation.y = side < 0 ? Math.PI : 0;          // the rod runs from the tip out over its rail
-  s.position.set(0, 0.05, z);
+  s.position.set(0, RAIL_H + 0.055, z);          // held just over the border
   s.visible = true;
 }
 function spawnSticks(z) {
@@ -764,6 +785,20 @@ function clack(gain) {
   knock.connect(g2).connect(audio.destination);
   noise.start(t); knock.start(t); knock.stop(t + 0.1);
 }
+// The disc against the walnut border: a round, low knock with a short ring of the gold inlay.
+function thock(gain) {
+  if (muted || !audio || audio.state !== 'running') return;
+  const t = audio.currentTime;
+  const o = audio.createOscillator(), a = audio.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(150 + Math.random() * 20, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
+  a.gain.setValueAtTime(gain, t); a.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+  o.connect(a).connect(audio.destination); o.start(t); o.stop(t + 0.17);
+  const r = audio.createOscillator(), b = audio.createGain();
+  r.frequency.value = 1760 * (1 + Math.random() * 0.01);
+  b.gain.setValueAtTime(0, t); b.gain.linearRampToValueAtTime(gain * 0.05, t + 0.005); b.gain.exponentialRampToValueAtTime(0.0006, t + 0.5);
+  r.connect(b).connect(audio.destination); r.start(t); r.stop(t + 0.52);
+  clack(gain * 0.35);
+}
 function chime(gain) {
   if (muted || !audio || audio.state !== 'running') return;
   const t = audio.currentTime;
@@ -790,8 +825,10 @@ let seen = {};
 try { seen = JSON.parse(localStorage.getItem('aig-ritinys-seen') || '{}') || {}; } catch {}
 let lastFact = null;
 function pickFact(ci) {
-  let key = CATS[ci].key, all = FACTS.filter(f => f.cat === key);
-  if (!all.length) { key = '*'; all = FACTS; }                         // a subject with no facts yet: any fact
+  const asked = FACTS.filter(f => quizOf(f));                          // only facts that come with a question
+  const pool = asked.length ? asked : FACTS;
+  let key = CATS[ci].key, all = pool.filter(f => f.cat === key);
+  if (!all.length) { key = '*'; all = pool; }                          // a subject with no questions yet: any question
   let done = (seen[key] || []).filter(id => all.some(f => f.id === id));
   let left = all.filter(f => !done.includes(f.id));
   if (!left.length) { done = []; left = all.filter(f => f.id !== lastFact || all.length < 2); }   // a fresh deck, never the same card twice running
@@ -958,7 +995,13 @@ function stepRoll(dt) {
   r.dist += Math.abs(fz) * r.v * dt;
   // The lane's gold edges are a low rail: it glances off them.
   const lim = LANE_W / 2 - 0.12;
-  if (Math.abs(r.x) > lim) { r.x = Math.sign(r.x) * lim; r.head = -r.head * 0.6; r.v *= 0.86; r.side = -Math.sign(r.x); clack(0.45); flare = 0.6; }
+  if (Math.abs(r.x) > lim) {
+    const into = Math.abs(Math.sin(r.head)) * r.v;          // how hard it meets the border
+    r.x = Math.sign(r.x) * lim; r.head = -r.head * 0.6; r.v *= 0.86; r.side = -Math.sign(r.x);
+    r.kick += -Math.sign(r.x) * Math.min(0.12, into * 0.04);  // a little wobble off the wood
+    railHit(Math.sign(r.x), 0.5 + Math.min(0.9, into * 0.3)); thock(Math.min(0.7, 0.25 + into * 0.12)); flare = Math.max(flare, 0.5);
+    for (let k = 0; k < 6; k++) dropDust(r.x, r.z + rand(-0.15, 0.15), time);
+  }
   // A stick: the disc is stopped hard and knocked off balance.
   const hit = stickHit(z0, r.z, r.x);
   if (hit) {
@@ -1042,8 +1085,9 @@ function settle() {
   const ci = catOf(bandOf(body.position.z));
   const fact = pickFact(ci);
   const d = roller ? roller.dist : null;
-  if (auto || !game) { present(fact, d); drawScore(false); }          // the roll made for you: just a fact
-  else {
+  if (auto) { auto = false; newGame(); }                              // the roll made for you on arrival asks the first question
+  if (!game) newGame();
+  {
     game.total += d; game.rolls++;
     onPlacard = quizOf(fact)
       ? { fact, metres: d, mode: 'ask', order: [0, 1, 2].sort(() => Math.random() - 0.5) }

@@ -46,8 +46,8 @@ window.ART_EXHIBITS = [
           'kur jis galiausiai nukris, ten parodys vieną tikrą dalyką apie Lietuvą su šaltiniu apačioje.',
     },
     materials: {
-      en: 'three.js + hand-written resin shader, choreographed rolling, soft shadows, Web Audio · 30 hand-checked facts',
-      lt: 'three.js + ranka rašytas dervos šešėliavimas, surežisuotas riedėjimas, minkšti šešėliai, Web Audio · 30 ranka patikrintų faktų',
+      en: 'three.js + hand-written resin shader, choreographed rolling, soft shadows, Web Audio · 62 researched questions about Lithuania',
+      lt: 'three.js + ranka rašytas dervos šešėliavimas, surežisuotas riedėjimas, minkšti šešėliai, Web Audio · 62 ištirti klausimai apie Lietuvą',
     },
     interaction: {
       en: 'Flick up to roll down an endless lane. Steer by dragging, tilting or with the arrows; push when the gold mark comes over the top; slip past the sticks. Where it falls, a question: A, B or C. Right, and you roll on, the metres adding up; wrong, and the fact ends the run.',
