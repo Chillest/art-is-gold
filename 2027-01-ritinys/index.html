@@ -16,6 +16,7 @@
     --top: 14px;
   }
   .embedded { --top: 58px; }               /* clear the gallery's top bar */
+  .embedded .hint { bottom: 11vh; }        /* and its caption */
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--paper); overflow: hidden; }
   body { font: 16px/1.5 var(--serif); -webkit-tap-highlight-color: transparent; }
@@ -90,6 +91,7 @@
     .text { font-size: 19px; margin-bottom: 16px; }
     .hint { width: 100%; bottom: 18px; }
     .placard.show ~ .hint { opacity: 0; }
+    .embedded .placard { bottom: 84px; }
   }
 </style>
 </head>
