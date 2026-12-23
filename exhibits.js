@@ -31,7 +31,7 @@ window.ART_EXHIBITS = [
       'After ripka, or ritinis, an old Lithuanian field game in which a disc is rolled and the other side tries to stop it. ' +
       'Here the disc is Baltic amber with a lamp inside. Roll it down the walnut lane: it slows, tips and spins down flat, ' +
       'and the band it lies in gives one true thing about Lithuania, with its source underneath.',
-    materials: 'three.js + hand-written resin shader, bloom, cannon-es physics, Web Audio · 30 hand-checked facts',
-    interaction: 'Flick up to roll; harder throws reach farther bands. Tap or shake your phone. Every fact becomes a bead.',
+    materials: 'three.js + hand-written resin shader, choreographed rolling, soft shadows, Web Audio · 30 hand-checked facts',
+    interaction: 'Flick up to roll down an endless lane. Steer by dragging, tilting or with the arrows; push when the gold mark comes over the top; slip past the sticks. Where it falls, a fact. Every fact becomes a bead.',
   },
 ];

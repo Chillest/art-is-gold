@@ -50,9 +50,12 @@ Earlier versions are kept in `_sketches/eyes-*`.
 
 After ripka, or ritinis, a Lithuanian field game where a disc is rolled and the other side
 stops it with sticks (said to go back to Vytautas's soldiers; the source is a sports body,
-World Ethnosport, not archaeology, so the placard says "said to"). Flick the amber disc down a
-walnut lane with six gold-inlaid bands (Kainos, Gamta, Žmonės, Istorija, Oras, Keistenybės).
-The band it falls in picks the category, then a fact from it is shown like a museum placard,
+World Ethnosport, not archaeology, so the placard says "said to"). Flick the amber disc down an
+endless walnut lane whose gold-inlaid bands repeat (Kainos, Gamta, Žmonės, Istorija, Oras, Keistenybės).
+While it rolls you steer it (drag, tilt the phone, or arrow keys) and keep it alive with a push
+(tap or space) when the gold mark on its rim comes over the top. Sticks reach in from the rails,
+as the other team's would, and get denser and start to sweep the farther you go. Distance is the
+score; the longest roll is remembered on the device. The band it falls in picks the category, then a fact from it is shown like a museum placard,
 with its source and the date it was checked. Each fact has a share link (`#fact-12`).
 The 30 facts in `2027-01-ritinys/facts.js` are hand-checked.
 
