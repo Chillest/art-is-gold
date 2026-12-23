@@ -186,11 +186,13 @@ const FAR_Z = BAND0 - BAND * 6 - 0.6;
 function walnut() {
   const N = 1024, c = document.createElement('canvas'); c.width = c.height = N;
   const g = c.getContext('2d');
-  g.fillStyle = '#24170e'; g.fillRect(0, 0, N, N);
+  g.fillStyle = '#3b2616'; g.fillRect(0, 0, N, N);
   for (let i = 0; i < 520; i++) {
     const y0 = Math.random() * N, amp = 3 + Math.random() * 16, k = 1 + (Math.random() * 3 | 0);
     const f = (Math.PI * 2 * k) / N, ph = Math.random() * 6.28;
-    g.strokeStyle = `rgba(${58 + Math.random() * 40 | 0},${36 + Math.random() * 22 | 0},${20 + Math.random() * 12 | 0},${0.04 + Math.random() * 0.14})`;
+    const dark = Math.random() < 0.5;
+    g.strokeStyle = dark ? `rgba(${18 + Math.random() * 14 | 0},${10 + Math.random() * 8 | 0},${5 + Math.random() * 5 | 0},${0.12 + Math.random() * 0.25})`
+                         : `rgba(${92 + Math.random() * 40 | 0},${58 + Math.random() * 24 | 0},${30 + Math.random() * 14 | 0},${0.06 + Math.random() * 0.16})`;
     g.lineWidth = 0.4 + Math.random() * 1.6;
     for (const dy of [-N, 0, N]) {
       g.beginPath();
@@ -210,7 +212,7 @@ function walnut() {
 }
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(60, 60),
-  new THREE.MeshStandardMaterial({ map: walnut(), roughness: 0.42, envMapIntensity: 0.2 })
+  new THREE.MeshStandardMaterial({ map: walnut(), roughness: 0.38, envMapIntensity: 0.35 })
 );
 floor.rotation.x = -Math.PI / 2;
 floor.rotation.z = Math.PI / 2;          // grain runs down the lane
@@ -234,9 +236,11 @@ function word(text, sub) {
   const W = 1024, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '600 132px "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
-  if ('letterSpacing' in g) g.letterSpacing = '18px';
-  g.fillText(text, W / 2, H / 2 - 18);
+  // Fit every name, long Lithuanian ones too, inside the plate with a margin.
+  let size = 132, sp = 18;
+  const fit = () => { g.font = `600 ${size}px "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif`; if ('letterSpacing' in g) g.letterSpacing = sp + 'px'; return g.measureText(text).width; };
+  while (fit() > W - 90 && size > 60) { size -= 4; sp = Math.max(8, sp - 1); }
+  g.fillText(text, W / 2, H / 2 - 14);
   g.font = '500 34px ui-monospace, Consolas, monospace';
   if ('letterSpacing' in g) g.letterSpacing = '10px';
   g.globalAlpha = 0.7;
@@ -245,6 +249,7 @@ function word(text, sub) {
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return t;
 }
+const plates = [];
 CATS.forEach((c, i) => {
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(2.6, 0.65),
@@ -255,10 +260,24 @@ CATS.forEach((c, i) => {
   );
   m.rotation.x = -Math.PI / 2;
   m.position.set(0, 0.003, bandCentre(i));
-  scene.add(m);
+  scene.add(m); plates.push(m);
 });
+// When the disc comes to rest on a name, the name slides out from under it,
+// so the disc and its word are always seen together.
+function slidePlates(dt) {
+  const k = 1 - Math.pow(0.04, dt);
+  plates.forEach((m, i) => {
+    const c = bandCentre(i);
+    let z = c;
+    if ((state === 'rested' || state === 'falling') && bandOf(body.position.z) === i) {
+      const d = body.position.z - c;
+      if (Math.abs(d) < 0.82) z = clamp(d > 0 ? body.position.z - 0.84 : body.position.z + 0.84, c - 0.86, c + 0.86);
+    }
+    m.position.z += (z - m.position.z) * k;
+  });
+}
 
-scene.add(new THREE.HemisphereLight(0x7f8fb8, 0x140a04, 0.1));
+scene.add(new THREE.HemisphereLight(0x8a90b0, 0x1a0e06, 0.22));
 const moon = new THREE.DirectionalLight(0x9fb4ff, 0.22);
 moon.position.set(-4, 6, -6);
 scene.add(moon);
@@ -316,10 +335,10 @@ const resin = new THREE.ShaderMaterial({
       float veins = pow(1.0 - abs(sw * 2.0 - 1.0), 5.0);
       // Tiny suspended bubbles and specks of bark, as in real amber.
       float specks = smoothstep(0.86, 0.9, noise(vO * 38.0)) * (1.0 - rad * 0.6);
-      float heat = min(core * uGlow, 1.05);
+      float heat = min(core * uGlow, 0.85);
       vec3 col = mix(cDeep, cMid, smoothstep(0.05, 0.6, sw + heat * 0.45));
-      col = mix(col, cBright, smoothstep(0.35, 0.95, heat));
-      col += cPeach * veins * (0.25 + 0.55 * heat);
+      col = mix(col, cBright, smoothstep(0.35, 1.0, heat) * 0.8);
+      col += cPeach * veins * (0.22 + 0.35 * heat);
       col = mix(col, vec3(0.08, 0.02, 0.0), specks * 0.6);
       col *= 1.0 - 0.35 * smoothstep(0.75, 1.0, rad);                       // darker towards the edge
       // Gloss: one soft highlight and a thin bright rim of light.
@@ -376,7 +395,7 @@ const sunTex = (() => {
 })();
 const sunMat = new THREE.MeshBasicMaterial({
   map: sunTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  color: new THREE.Color(0.95, 0.62, 0.26), opacity: 0.7, toneMapped: false,
+  color: new THREE.Color(1.0, 0.7, 0.3), opacity: 0.7, toneMapped: false,
 });
 for (const side of [1, -1]) {
   const sun = new THREE.Mesh(new THREE.PlaneGeometry(R * 1.9, R * 1.9), sunMat);
@@ -392,7 +411,7 @@ disc.add(lamp);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 // A museum spot that follows the disc: a soft pool of light, and its shadow.
-const key = new THREE.SpotLight(0xffe0b4, 14, 0, 0.36, 0.95, 2);
+const key = new THREE.SpotLight(0xffe0b4, 16, 0, 0.42, 0.95, 2);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
 key.shadow.camera.near = 1; key.shadow.camera.far = 12;
@@ -472,7 +491,7 @@ function sparkle(n = 7) {
 // ── Post ──────────────────────────────────────────────────────────────
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.55, 0.86));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.5, 0.9));
 composer.addPass(new OutputPass());
 
 scene.add(new THREE.Points(trailGeo, new THREE.PointsMaterial({
@@ -706,7 +725,7 @@ function stepFall(dt) {
 // Lay the disc flat in band i (for shared links and beads).
 function layFlat(ci) {
   state = 'rested';
-  body.position.set(rand(-0.6, 0.6), T / 2, bandCentre(ci));
+  body.position.set(rand(-0.8, 0.8), T / 2, bandCentre(ci) + 0.7);
   body.quaternion.setFromAxisAngle(new V3(0, 1, 0), rand(0, Math.PI * 2));
   camFocus.set(body.position.x, 0, body.position.z);
 }
@@ -788,17 +807,22 @@ function frame() {
   disc.quaternion.copy(body.quaternion);
   halo.position.copy(body.position);
   placeShadow();
+  slidePlates(dt);
   key.position.copy(body.position).add(new THREE.Vector3(-2.0, 3.0, -2.4));
   key.target.position.copy(body.position);
 
   // Camera: chases low behind the disc while it runs, settles in close where it falls.
   const speed = state === 'rolling' ? roller.v : 0;
   if (state === 'rolling') camFocus.set(body.position.x * 0.5, 0, body.position.z - 1.4 - speed * 0.12);
-  else if (state === 'falling' || state === 'rested') camFocus.set(body.position.x * 0.6, 0, body.position.z);
+  else if (state === 'falling' || state === 'rested') {
+    const bz = bandCentre(bandOf(body.position.z));
+    camFocus.set(body.position.x * (wide ? 0.5 : 0.25), 0, (body.position.z + bz) / 2 + (wide ? 0.25 : 0.1));
+  }
   const offset = state === 'rolling' ? new THREE.Vector3(1.4, 2.6, 4.0)
     : state === 'ready' ? new THREE.Vector3(1.3, 3.0, 4.4)
-    : new THREE.Vector3(0.9, 2.3, 2.7);
+    : new THREE.Vector3(0.7, 2.9, 3.3);
   if (!wide) offset.x *= 0.3;                     // phones: keep the disc in the middle of the screen
+  if (!wide && (state === 'rested' || state === 'falling')) offset.multiplyScalar(1.3);   // room for the whole name
   offset.multiplyScalar(camK);
   const ease = 1 - Math.pow(state === 'rolling' ? 0.02 : 0.05, dt);
   camLook.lerp(camFocus, ease);
@@ -811,9 +835,9 @@ function frame() {
   flare *= Math.pow(0.08, dt);
   const breath = 1 + 0.06 * Math.sin(time * 1.3) + 0.03 * Math.sin(time * 7.1) * Math.sin(time * 3.3);
   const glow = breath + Math.min(1, speed / 6) * 0.35 + flare * 1.2;
-  lamp.intensity = 2.3 * glow;
+  lamp.intensity = 2.6 * glow;
   halo.material.opacity = 0.55 + 0.35 * Math.min(1.5, glow - 0.8);
-  resin.uniforms.uGlow.value = 0.85 + 0.22 * glow;
+  resin.uniforms.uGlow.value = 0.75 + 0.15 * glow;
   resin.uniforms.uTime.value = time;
   sunMat.opacity = 0.5 + 0.2 * Math.min(1, glow - 0.85);
   resin.uniforms.uLight.value.copy(lightWorld).transformDirection(camera.matrixWorldInverse);
@@ -867,7 +891,7 @@ const m = location.hash.match(/^#fact-(\d+)$/);
 const shared = m && FACTS.find(f => f.id === +m[1]);
 if (shared) {
   layFlat(CATS.findIndex(c => c.key === shared.cat));
-  camLook.copy(camFocus); camPos.copy(camFocus).add(new THREE.Vector3(0.9, 2.5, 2.8).multiplyScalar(camK));
+  camLook.copy(camFocus); camPos.copy(camFocus).add(new THREE.Vector3(0.7, 2.9, 3.3).multiplyScalar(camK));
   setTimeout(() => present(shared), 400);
 } else {
   restAtStart();
