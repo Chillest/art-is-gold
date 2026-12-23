@@ -37,12 +37,12 @@ let set, W, H, S, OX, OY, cw, ch, cols, rows, t = 20, live = true;
 
 // ── type
 // everything here belongs to one language: letters of the other one never appear
-const PLACE = ask.has('pure') ? { lt: [['brow', 56, 40], ['face', 214, 44], ['neck', 336, 40]], en: [['brow', 58, 36], ['face', 214, 44], ['neck', 338, 40]] } : { lt: [['brow', 54], ['face', 214], ['neck', 336]], en: [['brow', 58, 40], ['face', 214, 48], ['neck', 338, 41]] };
+const PLACE = !ask.has('painted') ? { lt: [['brow', 56, 40], ['face', 214, 44], ['neck', 336, 40]], en: [['brow', 58, 36], ['face', 214, 44], ['neck', 338, 40]] } : { lt: [['brow', 54], ['face', 214], ['neck', 336]], en: [['brow', 58, 40], ['face', 214, 48], ['neck', 338, 41]] };
 const WORDS = {
   lt: ['Pilnos akys aukso', 'Portretas, sudėtas iš eilėraščių eilučių. Rami jauna moteris su plačiais akiniais, iš vienos pusės apšviesta žydrai, iš kitos rausvai. Stikle atsispindi degantis miestas, iš po jo teka skystas auksas iš krintančių raidžių. Už jos tamsus, tuščias miestas.'],
   en: ['Eyes Full of Gold', 'Portrait set in lines of poetry. A calm young woman in a wide visor, lit cyan from one side and pink from the other. A burning skyline is reflected in the glass, and liquid gold made of falling letters runs from under it. Behind her, a dark and empty city.'] };
-// ?pure: nothing but letters on black. One glyph and one flat colour per cell; edges are drawn with / \ | _ - and shading with the weight of the type
-const PURE = ask.has('pure'), FW = 1024, DW = 24; let lang, L, DROP, FLOW, SET, NG, FH, stir = 0; const code = c => max(0, SET.indexOf(c));
+// Nothing but letters on black (?painted shows the earlier version, letters over a painted picture). One glyph and one flat colour per cell; edges are drawn with / \ | _ - and shading with the weight of the type
+const PURE = !ask.has('painted'), FW = 1024, DW = 24; let lang, L, DROP, FLOW, SET, NG, FH, stir = 0; const code = c => max(0, SET.indexOf(c));
 const wrap = (l, n) => { if (!n || l.length <= n) return [l]; let b = -1; for (let i = 0; i < l.length; i++) if (l[i] === ' ' && (b < 0 || abs(i - l.length / 2) < abs(b - l.length / 2))) b = i; return [l.slice(0, b), l.slice(b + 1)]; };
 function words() {
   const T = POEMS[lang]; L = {}; for (const [k, , n] of PLACE[lang]) L[k] = T[k].flatMap(l => wrap(l, n));
@@ -81,7 +81,7 @@ const curve = (p, n) => { const o = [], m = p.length - 1; for (let i = 0; i <= n
 const side = s => [204, 220, 236, 252, 268, 286].map(y => [s * AX(y), y]);
 const RIV = [[9.6, side(-1), 366], [2.0, [[-89, 200], [-90, 214], [-89, 232], [-86, 246]], 0], [9.2, side(1), 344], [2.0, [[89, 200], [91, 218], [90, 240], [86, 258]], 0]]
   .map(([w, p, drip], n) => { const c = curve(p, 34), e = c[34]; if (drip) for (let y = e[1] + 5; y < drip; y += 5) c.push([e[0] + sin(y * .03 + n) * 1.1, y]); return { w, c, n, drip }; });
-// ?pure: the gold is many tears. Each leaves the glass on its own bright line, runs down in fits and starts, hangs on the jaw and falls.
+// the gold is many tears. Each leaves the glass on its own bright line, runs down in fits and starts, hangs on the jaw and falls.
 // The larger ones carry a word of the poem, and the letters beside a fresh line glow like embers. Per cell: glyph, kind (1 outline, 2 word, 3 inside, 4 line), heat
 const TEAR = [["'", 'o'], ["'", '|', 'O'], [' | ', '/:\\', '\\_/'], ['   |   ', '   |   ', '  /:\\  ', ' /:::\\ ', '(#####)', ' \\___/ ']];
 const HOT = { lt: 'akys saulė tamsa siela tiesą širdy naktį veidą žemę ugnis vėjas šaltį lėto akis mirs juodą nykią visos daina kovą žygį'.split(' '), en: 'eyes death blood light flame dream heart fire black dread tears stars world burnt grave sun gloom chaos faded curse'.split(' ') };
