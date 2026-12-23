@@ -9,64 +9,65 @@
 <meta property="og:title" content="Art Is Gold">
 <meta property="og:description" content="One coded artwork a month.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307060a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e8c46a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/site.css?v=3">
+<link rel="stylesheet" href="css/site.css?v=4">
 </head>
 <body>
 
 <header class="bar">
-  <a class="mark" href="./" aria-label="Art Is Gold, home">ART<span>/</span>IS<span>/</span>GOLD</a>
+  <a class="mark" href="./" data-t-aria="home">ART<span>/</span>IS<span>/</span>GOLD</a>
   <nav class="bar-nav">
-    <a href="#archive">Rooms</a>
-    <a href="#about">About</a>
+    <a href="#archive" data-t="rooms">Rooms</a>
+    <a href="#about" data-t="about">About</a>
   </nav>
+  <button class="lang-switch mono" id="btn-lang" type="button"><span data-l="lt">LT</span><span data-l="en">EN</span></button>
 </header>
 
 <main>
   <!-- The current piece, edge to edge. Words stay out of the way until asked for. -->
-  <section class="stage" id="stage" aria-label="Current artwork">
+  <section class="stage" id="stage" data-t-aria="stage">
     <div class="frame" id="frame">
-      <iframe id="piece" title="Artwork" allow="fullscreen; accelerometer; gyroscope; microphone; camera"></iframe>
+      <iframe id="piece" title="" allow="fullscreen; accelerometer; gyroscope; microphone; camera"></iframe>
     </div>
     <div class="curtain" aria-hidden="true"></div>
 
     <div class="caption">
       <span class="cap-no" id="cap-no">000</span>
       <span class="cap-title" id="cap-title"></span>
-      <button class="cap-info" id="btn-info" type="button" aria-controls="label" aria-expanded="false" aria-label="About this piece"><i></i></button>
+      <button class="cap-info" id="btn-info" type="button" aria-controls="label" aria-expanded="false" data-t-aria="aboutPiece"><i></i></button>
     </div>
 
     <div class="tools">
-      <nav class="rooms-nav" id="rooms-nav" aria-label="Rooms"></nav>
-      <button class="tool" id="btn-full" type="button" aria-label="Fullscreen">
+      <nav class="rooms-nav" id="rooms-nav" data-t-aria="rooms"></nav>
+      <button class="tool" id="btn-full" type="button" data-t-aria="full">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg>
       </button>
     </div>
 
-    <a class="scroll-cue" href="#archive" aria-label="See all rooms"><span></span></a>
+    <a class="scroll-cue" href="#archive" data-t-aria="allRooms"><span></span></a>
 
-    <aside class="label" id="label" aria-label="About this piece">
-      <button class="label-close" id="btn-close" type="button" aria-label="Close"><i></i></button>
+    <aside class="label" id="label" data-t-aria="aboutPiece">
+      <button class="label-close" id="btn-close" type="button" data-t-aria="close"><i></i></button>
       <div class="label-head mono"><span id="p-no">No. 000</span><span id="p-month">----</span></div>
       <h1 id="p-title"></h1>
       <p id="p-subtitle" class="subtitle"></p>
       <p id="p-statement" class="statement"></p>
       <dl class="specs mono">
-        <div><dt>Materials</dt><dd id="p-medium">–</dd></div>
-        <div><dt>Interact</dt><dd id="p-interaction">–</dd></div>
-        <div><dt>Source</dt><dd id="p-source">–</dd></div>
+        <div><dt data-t="materials">Materials</dt><dd id="p-medium">–</dd></div>
+        <div><dt data-t="interact">Interact</dt><dd id="p-interaction">–</dd></div>
+        <div><dt data-t="source">Source</dt><dd id="p-source">–</dd></div>
       </dl>
-      <a class="open-alone mono" id="btn-open" target="_blank" rel="noopener">Open alone ↗</a>
+      <a class="open-alone mono" id="btn-open" target="_blank" rel="noopener" data-t="openAlone">Open alone ↗</a>
     </aside>
   </section>
 
   <!-- Every month is a room. The wall shows them alive; names appear on approach. -->
-  <section class="rooms" id="archive" aria-label="All rooms">
-    <div class="rooms-head mono"><span>Rooms</span><span id="archive-count"></span></div>
+  <section class="rooms" id="archive" data-t-aria="allRooms">
+    <div class="rooms-head mono"><span data-t="rooms">Rooms</span><span id="archive-count"></span></div>
     <ol class="wall" id="wall"></ol>
   </section>
 
   <section class="about" id="about">
-    <p class="manifesto">One coded artwork a&nbsp;month. Each one a&nbsp;room, open&nbsp;forever.</p>
+    <p class="manifesto" data-t-html="manifesto">One coded artwork a&nbsp;month. Each one a&nbsp;room, open&nbsp;forever.</p>
   </section>
 </main>
 
@@ -75,7 +76,7 @@
   <span id="next-drop">Next room in –</span>
 </footer>
 
-<script src="exhibits.js?v=3"></script>
-<script src="js/gallery.js?v=3"></script>
+<script src="exhibits.js?v=4"></script>
+<script src="js/gallery.js?v=4"></script>
 </body>
 </html>
