@@ -26,8 +26,8 @@ window.ART_EXHIBITS = [
       lt: 'three.js + ranka rašytas dervos šešėliavimas, surežisuotas riedėjimas, minkšti šešėliai, Web Audio · 30 ranka patikrintų faktų',
     },
     interaction: {
-      en: 'Flick up to roll down an endless lane. Steer by dragging, tilting or with the arrows; push when the gold mark comes over the top; slip past the sticks. Where it falls, a fact. Every fact becomes a bead.',
-      lt: 'Brūkštelėkite aukštyn – ratas nuriedės begaliniu taku. Vairuokite tempdami, pakreipę telefoną ar rodyklėmis; stumkite, kai aukso žymė pasiekia viršų; išsisukite nuo lazdų. Kur nukris – faktas. Kiekvienas faktas tampa karoliu.',
+      en: 'Flick up to roll down an endless lane. Steer by dragging, tilting or with the arrows; push when the gold mark comes over the top; slip past the sticks. Where it falls, a question: A, B or C. Right, and you roll on, the metres adding up; wrong, and the fact ends the run.',
+      lt: 'Brūkštelėkite aukštyn – ratas nuriedės begaliniu taku. Vairuokite tempdami, pakreipę telefoną ar rodyklėmis; stumkite, kai aukso žymė pasiekia viršų; išsisukite nuo lazdų. Kur nukris – klausimas: A, B ar C. Atsakėte teisingai – ridenate toliau, metrai sumuojasi; suklydote – faktas užbaigia žaidimą.',
     },
   },
 ];

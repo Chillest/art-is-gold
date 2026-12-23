@@ -5,6 +5,8 @@
   with the number-to-sentence step kept deterministic (no LLM phrasing).
 
   Category keys match the six subjects of the lane.
+  Quiz: q and wrong (two wrong options) per language; answer only if the right option is not value.
+  The questions here are a first test set, to be replaced by the researched facts.
 
   License: this fact list is shared under CC BY-SA 4.0
   (https://creativecommons.org/licenses/by-sa/4.0/), because some facts are adapted
@@ -38,7 +40,8 @@ window.FACTS = [
   { id: 4, cat: 'kainos', value: '3.4528',
     text: 'Litai for one euro: the fixed rate at which Lithuania swapped its currency on 1 January 2015.',
     source: 'Wikipedia: Lithuanian litas', url: 'https://en.wikipedia.org/wiki/Lithuanian_litas', checked: '2026-12-21',
-    lt: { value: '3,4528', text: 'Tiek litų už vieną eurą: fiksuotas kursas, kuriuo Lietuva pasikeitė valiutą 2015 m. sausio 1 d.', source: 'Vikipedija (angl.): Lithuanian litas' } },
+    q: 'How many litai did Lithuania give for one euro in 2015?', wrong: ['2.8650', '4.0000'],
+    lt: { value: '3,4528', text: 'Tiek litų už vieną eurą: fiksuotas kursas, kuriuo Lietuva pasikeitė valiutą 2015 m. sausio 1 d.', source: 'Vikipedija (angl.): Lithuanian litas', q: 'Kiek litų Lietuva 2015 m. davė už vieną eurą?', wrong: ['2,8650', '4,0000'] } },
   { id: 5, cat: 'kainos', value: '4 : 1',
     text: 'From 1994 to 2002 the litas was pegged to the US dollar at four litai per dollar, before switching its peg to the euro.',
     source: 'Wikipedia: Lithuanian litas', url: 'https://en.wikipedia.org/wiki/Lithuanian_litas', checked: '2026-12-21',
@@ -48,7 +51,8 @@ window.FACTS = [
   { id: 6, cat: 'gamta', value: '293.84 m',
     text: 'Aukštojas Hill, the highest point in Lithuania. The whole country is lowland: nothing reaches 300 metres.',
     source: 'Wikipedia: Aukštojas Hill', url: 'https://en.wikipedia.org/wiki/Aukštojas_Hill', checked: '2026-12-21',
-    lt: { value: '293,84 m', text: 'Aukštojo kalnas – aukščiausia Lietuvos vieta. Visa šalis yra lyguma: niekas nesiekia 300 metrų.', source: 'Vikipedija (angl.): Aukštojas Hill' } },
+    q: 'How high is the highest point in Lithuania?', wrong: ['412.6 m', '187.5 m'],
+    lt: { value: '293,84 m', text: 'Aukštojo kalnas – aukščiausia Lietuvos vieta. Visa šalis yra lyguma: niekas nesiekia 300 metrų.', source: 'Vikipedija (angl.): Aukštojas Hill', q: 'Kokio aukščio aukščiausia Lietuvos vieta?', wrong: ['412,6 m', '187,5 m'] } },
   { id: 7, cat: 'gamta', value: '937 km',
     text: 'The full length of the Nemunas, Lithuania\u2019s longest river, which runs from Belarus to the Curonian Lagoon.',
     source: 'Wikipedia: Neman', url: 'https://en.wikipedia.org/wiki/Neman', checked: '2026-12-21',
@@ -60,7 +64,8 @@ window.FACTS = [
   { id: 9, cat: 'gamta', value: '62.5 m',
     text: 'The depth of Lake Tauragnas, the deepest lake in Lithuania.',
     source: 'Wikipedia: Tauragnas', url: 'https://en.wikipedia.org/wiki/Tauragnas', checked: '2026-12-21',
-    lt: { value: '62,5 m', text: 'Tauragno, giliausio Lietuvos ežero, gylis.', source: 'Vikipedija (angl.): Tauragnas' } },
+    q: 'How deep is Lake Tauragnas, the deepest in Lithuania?', wrong: ['38.0 m', '91.5 m'],
+    lt: { value: '62,5 m', text: 'Tauragno, giliausio Lietuvos ežero, gylis.', source: 'Vikipedija (angl.): Tauragnas', q: 'Kokio gylio Tauragnas – giliausias Lietuvos ežeras?', wrong: ['38,0 m', '91,5 m'] } },
   { id: 10, cat: 'gamta', value: '98 km',
     text: 'The length of the Curonian Spit, a thin ribbon of sand dunes shared with Russia and a UNESCO World Heritage Site since 2000.',
     source: 'UNESCO World Heritage Centre', url: 'https://whc.unesco.org/en/list/994/', checked: '2026-12-21',
@@ -74,7 +79,8 @@ window.FACTS = [
   { id: 12, cat: 'zmones', value: '3',
     text: 'EuroBasket titles won by the Lithuanian men\u2019s team: 1937, 1939 and 2003.',
     source: 'Wikipedia: Lithuania men\u2019s national basketball team', url: 'https://en.wikipedia.org/wiki/Lithuania_men%27s_national_basketball_team', checked: '2026-12-21',
-    lt: { value: '3', text: 'Tiek Europos krepšinio čempionatų laimėjo Lietuvos vyrų rinktinė: 1937, 1939 ir 2003 m.', source: 'Vikipedija (angl.): Lithuania men’s national basketball team' } },
+    q: 'How many EuroBasket titles have Lithuania’s men won?', wrong: ['1', '5'],
+    lt: { value: '3', text: 'Tiek Europos krepšinio čempionatų laimėjo Lietuvos vyrų rinktinė: 1937, 1939 ir 2003 m.', source: 'Vikipedija (angl.): Lithuania men’s national basketball team', q: 'Kiek Europos čempionatų laimėjo Lietuvos krepšinio vyrų rinktinė?', wrong: ['1', '5'] } },
   { id: 13, cat: 'zmones', value: '3 × bronze',
     text: 'Olympic basketball medals in a row for Lithuania: Barcelona 1992, Atlanta 1996 and Sydney 2000.',
     source: 'Wikipedia: Lithuania men\u2019s national basketball team', url: 'https://en.wikipedia.org/wiki/Lithuania_men%27s_national_basketball_team', checked: '2026-12-21',
@@ -82,7 +88,8 @@ window.FACTS = [
   { id: 14, cat: 'zmones', value: '1547',
     text: 'The first book printed in Lithuanian, Martynas Mažvydas\u2019s Catechism, came off the press in Königsberg.',
     source: 'Wikipedia: Catechism of Martynas Mažvydas', url: 'https://en.wikipedia.org/wiki/Catechism_of_Martynas_Mažvydas', checked: '2026-12-21',
-    lt: { value: '1547', text: 'Karaliaučiuje išspausdinta pirmoji lietuviška knyga – Martyno Mažvydo „Katekizmas“.', source: 'Vikipedija (angl.): Catechism of Martynas Mažvydas' } },
+    q: 'When was the first book in Lithuanian printed?', wrong: ['1579', '1612'],
+    lt: { value: '1547', text: 'Karaliaučiuje išspausdinta pirmoji lietuviška knyga – Martyno Mažvydo „Katekizmas“.', source: 'Vikipedija (angl.): Catechism of Martynas Mažvydas', q: 'Kada išspausdinta pirmoji lietuviška knyga?', wrong: ['1579', '1612'] } },
   { id: 15, cat: 'zmones', value: '1579',
     text: 'Vilnius University was founded, making it one of the oldest universities in Central and Eastern Europe.',
     source: 'Wikipedia: Vilnius University', url: 'https://en.wikipedia.org/wiki/Vilnius_University', checked: '2026-12-21',
@@ -92,7 +99,8 @@ window.FACTS = [
   { id: 16, cat: 'istorija', value: '1009',
     text: 'The name of Lithuania first appears in writing, in the Annals of Quedlinburg.',
     source: 'Wikipedia: Name of Lithuania', url: 'https://en.wikipedia.org/wiki/Name_of_Lithuania', checked: '2026-12-21',
-    lt: { value: '1009', text: 'Lietuvos vardas pirmą kartą užrašytas – Kvedlinburgo analuose.', source: 'Vikipedija (angl.): Name of Lithuania' } },
+    q: 'In which year does the name of Lithuania first appear in writing?', wrong: ['1236', '1323'],
+    lt: { value: '1009', text: 'Lietuvos vardas pirmą kartą užrašytas – Kvedlinburgo analuose.', source: 'Vikipedija (angl.): Name of Lithuania', q: 'Kuriais metais Lietuvos vardas pirmą kartą užrašytas?', wrong: ['1236', '1323'] } },
   { id: 17, cat: 'istorija', value: '1387',
     text: 'The Grand Duchy of Lithuania was baptised, the last pagan state in Europe to adopt Christianity.',
     source: 'Wikipedia: Christianization of Lithuania', url: 'https://en.wikipedia.org/wiki/Christianization_of_Lithuania', checked: '2026-12-21',
@@ -114,7 +122,8 @@ window.FACTS = [
   { id: 21, cat: 'oras', value: '+37.5 °C',
     text: 'The hottest temperature ever measured in Lithuania: Zarasai, 30 July 1994.',
     source: 'Lithuanian Hydrometeorological Service', url: 'https://meteo.lt/en/climate/extreme-events', checked: '2026-12-21',
-    lt: { value: '+37,5 °C', text: 'Aukščiausia kada nors Lietuvoje išmatuota temperatūra: Zarasai, 1994 m. liepos 30 d.', source: 'Lietuvos hidrometeorologijos tarnyba' } },
+    q: 'The hottest temperature ever measured in Lithuania?', wrong: ['+34.1 °C', '+40.2 °C'],
+    lt: { value: '+37,5 °C', text: 'Aukščiausia kada nors Lietuvoje išmatuota temperatūra: Zarasai, 1994 m. liepos 30 d.', source: 'Lietuvos hidrometeorologijos tarnyba', q: 'Kokia aukščiausia kada nors Lietuvoje išmatuota temperatūra?', wrong: ['+34,1 °C', '+40,2 °C'] } },
   { id: 22, cat: 'oras', value: '−42.9 °C',
     text: 'The coldest temperature ever measured in Lithuania: Utena, 1 February 1956.',
     source: 'Lithuanian Hydrometeorological Service', url: 'https://meteo.lt/en/climate/extreme-events', checked: '2026-12-21',
@@ -136,7 +145,8 @@ window.FACTS = [
   { id: 26, cat: 'keistenybes', value: '1 Apr 1997',
     text: 'Užupis, a Vilnius neighbourhood, declared itself a republic. Its constitution says a dog has the right to be a dog.',
     source: 'Wikipedia: Užupis', url: 'https://en.wikipedia.org/wiki/Užupis', checked: '2026-12-21',
-    lt: { value: '1997-04-01', text: 'Vilniaus rajonas Užupis pasiskelbė respublika. Jo konstitucijoje parašyta, kad šuo turi teisę būti šunimi.', source: 'Vikipedija (angl.): Užupis' } },
+    q: 'When did Užupis, in Vilnius, declare itself a republic?', wrong: ['1 Apr 1991', '31 Dec 1999'],
+    lt: { value: '1997-04-01', text: 'Vilniaus rajonas Užupis pasiskelbė respublika. Jo konstitucijoje parašyta, kad šuo turi teisę būti šunimi.', source: 'Vikipedija (angl.): Užupis', q: 'Kada Vilniaus Užupis pasiskelbė respublika?', wrong: ['1991-04-01', '1999-12-31'] } },
   { id: 27, cat: 'keistenybes', value: '1995',
     text: 'Vilnius put up a bronze bust of Frank Zappa, a musician who never had any link to Lithuania.',
     source: 'Wikipedia: Frank Zappa', url: 'https://en.wikipedia.org/wiki/Frank_Zappa', checked: '2026-12-21',
