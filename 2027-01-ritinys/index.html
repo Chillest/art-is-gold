@@ -159,7 +159,7 @@
 <div class="fallback"><p id="nogl">This piece needs WebGL.</p></div>
 
 <script src="facts.js?v=5"></script>
-<script src="questions.js?v=2"></script>
+<script src="questions.js?v=3"></script>
 <script>
   if (window.top !== window.self) document.documentElement.classList.add('embedded');
   setTimeout(() => { if (!window.__ritinysStarted) document.documentElement.classList.add('failed'); }, 8000);
@@ -845,15 +845,17 @@ let seen = {};
 try { seen = JSON.parse(localStorage.getItem('aig-ritinys-seen') || '{}') || {}; } catch {}
 let lastFact = null;
 function pickFact(ci) {
-  const asked = FACTS.filter(f => quizOf(f));                          // only facts that come with a question
+  // One deck for the whole game: no question comes back until every question has been seen.
+  // The disc's subject picks from that subject's unseen questions; once those run out, any unseen one.
+  const asked = FACTS.filter(f => quizOf(f));
   const pool = asked.length ? asked : FACTS;
-  let key = CATS[ci].key, all = pool.filter(f => f.cat === key);
-  if (!all.length) { key = '*'; all = pool; }                          // a subject with no questions yet: any question
-  let done = (seen[key] || []).filter(id => all.some(f => f.id === id));
-  let left = all.filter(f => !done.includes(f.id));
-  if (!left.length) { done = []; left = all.filter(f => f.id !== lastFact || all.length < 2); }   // a fresh deck, never the same card twice running
-  const f = left[Math.floor(Math.random() * left.length)];
-  done.push(f.id); seen[key] = done; lastFact = f.id;
+  let done = (seen.all || []).filter(id => pool.some(f => f.id === id));
+  let left = pool.filter(f => !done.includes(f.id));
+  if (!left.length) { done = []; left = pool.filter(f => f.id !== lastFact || pool.length < 2); }   // all seen: a fresh deck
+  const mine = left.filter(f => f.cat === CATS[ci].key);
+  const from = mine.length ? mine : left;
+  const f = from[Math.floor(Math.random() * from.length)];
+  done.push(f.id); seen = { all: done }; lastFact = f.id;
   try { localStorage.setItem('aig-ritinys-seen', JSON.stringify(seen)); } catch {}
   return f;
 }

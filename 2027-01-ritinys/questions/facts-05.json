@@ -1,0 +1,1060 @@
+[
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "Kristupas Pacas built the lavish Pažaislis Monastery. What did he do with the bills?",
+  "wrong": [
+   "Sent them to the king",
+   "Framed them"
+  ],
+  "answer": "Burned them",
+  "value": "8 barrels",
+  "text": "That’s how much gold people said it cost. “What I have given to God, let him alone know,” he explained.",
+  "source": "Wikipedia: Pažaislis Monastery",
+  "url": "https://en.wikipedia.org/wiki/Pa%C5%BEaislis_Monastery",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kristupas Pacas pastatė prabangų Pažaislio vienuolyną. Ką jis padarė su sąskaitomis?",
+   "wrong": [
+    "Nusiuntė karaliui",
+    "Įrėmino"
+   ],
+   "answer": "Sudegino",
+   "value": "8 statinės",
+   "text": "Tiek aukso, kalbėta, kainavo statybos. Pacas paaiškino: ką daviau Dievui, tegu žino tik jis vienas.",
+   "source": "Vikipedija (angl.): Pažaislis Monastery"
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "easy",
+  "q": "In the 1930s, what cost as much as two of the president’s monthly salaries?",
+  "wrong": [
+   "A bicycle",
+   "A fur coat"
+  ],
+  "answer": "A Ford",
+  "value": "8,000 litas",
+  "text": "The president earned about 4,000 litas a month, and a worker in 1939 about 160.",
+  "source": "Aktualijos.lt (Lithuanian)",
+  "url": "https://aktualijos.lt/naujienos/2024/12/17/nuo-auksino-iki-euro-pinigai-lietuvoje-1922-1940-metais-kainos-ka-buvo-galima-isigyti",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kas 1930-aisiais kainavo tiek, kiek dvi prezidento mėnesio algos?",
+   "wrong": [
+    "Dviratis",
+    "Kailiniai"
+   ],
+   "answer": "„Ford“ automobilis",
+   "value": "8 000 litų",
+   "text": "Prezidentas per mėnesį gaudavo apie 4 000 litų. Darbininkas 1939 m. – apie 160.",
+   "source": "Aktualijos.lt"
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "Around 1930, what could earn a Lithuanian a fine of 70 litas?",
+  "wrong": [
+   "A loud rooster",
+   "An unpainted door"
+  ],
+  "answer": "A messy outhouse",
+  "value": "70 litas",
+  "text": "That is about 200 euros today. Pigs often did the cleaning, as outhouses were left open at the back.",
+  "source": "15min: Lithuanians and toilets",
+  "url": "https://www.15min.lt/gyvenimas/naujiena/testai/gamtos-vaikai-kaip-pries-100-metu-lietuviu-nenoras-naudotis-tualetais-valdziai-kele-galvos-skausma-1634-991074",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Už ką apie 1930 m. Lietuvoje buvo galima gauti 70 litų baudą?",
+   "wrong": [
+    "Už garsų gaidį",
+    "Už nedažytas duris"
+   ],
+   "answer": "Už netvarkingą išvietę",
+   "value": "70 litų",
+   "text": "Šiandien tai būtų apie 200 eurų. Būdeles neretai valydavo kiaulės – galinė pusė tam palikta atvira.",
+   "source": "15min: lietuviai ir tualetai"
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "In 1923, what could cost you up to 1,000 litas or a month’s arrest in Kaunas?",
+  "wrong": [
+   "Bathing at night",
+   "Bathing with a dog"
+  ],
+  "answer": "Mixed bathing",
+  "value": "1,000 litas",
+  "text": "Men and women had to swim apart. The city chief had put it in an official order.",
+  "source": "Structum.lt (Lithuanian)",
+  "url": "https://structum.lt/kurortai-tarpukario-lietuvoje-atskiri-vyru-ir-moteru-pliazai-bei-tukstantines-baudos/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Už ką 1923 m. Kaune grėsė bauda iki 1 000 litų arba mėnuo arešto?",
+   "wrong": [
+    "Už maudynes naktį",
+    "Už maudynes su šunimi"
+   ],
+   "answer": "Už bendras maudynes",
+   "value": "1 000 litų",
+   "text": "Vyrai ir moterys privalėjo maudytis atskirai. Taip įsakė miesto ir apskrities viršininkas.",
+   "source": "Structum.lt"
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "Between the wars, which dog cost its owner twice as much tax in Panevėžys?",
+  "wrong": [
+   "A yard dog",
+   "A barking dog"
+  ],
+  "answer": "An indoor dog",
+  "value": "10 litas",
+  "text": "A year. Guarding the yard was a job, so a yard dog cost only five.",
+  "source": "Sekundė (Lithuanian)",
+  "url": "https://sekunde.lt/leidinys/sekunde/tarpukario-panevezys-sviesesnis-uz-kauna-ir-su-baudomis-uz-nesvara/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Už kokį šunį tarpukario Panevėžyje reikėjo mokėti dvigubą mokestį?",
+   "wrong": [
+    "Už kiemsargį",
+    "Už garsiai lojantį"
+   ],
+   "answer": "Už kambarinį",
+   "value": "10 litų",
+   "text": "Per metus. Tiek pat kainavo ir medžioklinis, o už kiemo sargą pakakdavo penkių litų.",
+   "source": "„Sekundė“"
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "Students paid half fare on the Kaunas horse tram, but only if they had what?",
+  "wrong": [
+   "Good marks",
+   "A clean hat"
+  ],
+  "answer": "Their uniform on",
+  "value": "10 kopecks",
+  "text": "That was a full first-class ticket from the Town Hall to the station. Second class cost six.",
+  "source": "Kaunas.kasvyksta.lt (Lithuanian)",
+  "url": "https://kaunas.kasvyksta.lt/kultura/pasivazinejimas-viesuoju-transportu-kaune-pries-100-metu-lengvai-galejo-baigtis-ir-mirtimi",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kauno konkėje mokiniai mokėjo pusę kainos, bet tik su viena sąlyga. Kokia?",
+   "wrong": [
+    "Jei gerai mokosi",
+    "Jei užleidžia vietą"
+   ],
+   "answer": "Jei vilki uniformą",
+   "value": "10 kapeikų",
+   "text": "Tiek kainavo pirmos klasės bilietas nuo Rotušės iki stoties. Antra klasė – šešios.",
+   "source": "Kaunas.kasvyksta.lt"
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "How much did Lithuania’s most expensive flat sell for in Vilnius in 2024?",
+  "wrong": [
+   "€0.65 million",
+   "€1.05 million"
+  ],
+  "answer": "€2.45 million",
+  "value": "€2.45M",
+  "text": "For 216 square metres. The old Darbėnai railway station went to auction from €51,000, so it’s 48 stations.",
+  "source": "LRT",
+  "url": "https://www.lrt.lt/naujienos/verslas/4/2442269/10-didziausiu-nt-sandoriu-2024-m-tarp-ju-brangiausias-butas-salies-istorijoje",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Už kiek 2024 m. Vilniuje parduotas brangiausias butas Lietuvos istorijoje?",
+   "wrong": [
+    "Už 0,65 mln. eurų",
+    "Už 1,05 mln. eurų"
+   ],
+   "answer": "Už 2,45 mln. eurų",
+   "value": "2,45 mln. €",
+   "text": "Už 216 kvadratinių metrų. Darbėnų geležinkelio stotis aukcione – nuo 51 000 €, tad išeitų 48 stotys.",
+   "source": "LRT"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "hard",
+  "q": "What did workers find while digging a sewer in Antakalnis, Vilnius, in 1957?",
+  "wrong": [
+   "A Viking ship",
+   "A Roman road"
+  ],
+  "answer": "A mammoth",
+  "value": "1957",
+  "text": "A young one, 3.5 metres down. Its bones are now in the Ivanauskas Zoological Museum in Kaunas.",
+  "source": "Literatūra ir menas (Lithuanian)",
+  "url": "https://literaturairmenas.lt/publicistika/dovile-dagiene-vilniaus-mamutas-ir-geologinis-laikas",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką 1957 m. Vilniaus Antakalnyje rado kanalizaciją kasę darbininkai?",
+   "wrong": [
+    "Vikingų laivą",
+    "Romėnų kelią"
+   ],
+   "answer": "Mamutą",
+   "value": "1957 m.",
+   "text": "Jauną, 3,5 metro gylyje, Smėlio gatvėje. Kaulai atsidūrė Tado Ivanausko zoologijos muziejuje.",
+   "source": "„Literatūra ir menas“"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "hard",
+  "q": "An angler fought a fish in Lake Sartai for three hours. Why was it hard to weigh?",
+  "wrong": [
+   "It kept jumping off",
+   "The scale was frozen"
+  ],
+  "answer": "Too big for the scale",
+  "value": "90+ kg",
+  "text": "The scale said 93 kilos, then 95. The catfish was about two and a half metres long.",
+  "source": "Valstietis.lt (Lithuanian)",
+  "url": "https://www.valstietis.lt/sodyba/rokiskenas-zvejas-sugavo-gyvenimo-zuvi-milziniskas-samas-svere-daugiau-nei-90-kg/118905",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Žvejys Sartų ežere su šamu kovojo tris valandas. Kodėl laimikį buvo sunku pasverti?",
+   "wrong": [
+    "Vis nušokdavo",
+    "Svarstyklės užšalo"
+   ],
+   "answer": "Netilpo ant svarstyklių",
+   "value": "90+ kg",
+   "text": "Vieną kartą rodė 93, kitą – 95 kilogramus. Šamas buvo maždaug dviejų su puse metro ilgio.",
+   "source": "Valstietis.lt"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "hard",
+  "q": "Raccoon dogs came to Lithuania uninvited. Whose homes do they move into?",
+  "wrong": [
+   "Beavers’",
+   "Foxes’"
+  ],
+  "answer": "Badgers’",
+  "value": "26%",
+  "text": "In Žemaitija National Park they were found in every fourth badger sett.",
+  "source": "Miske.lt (Lithuanian)",
+  "url": "https://www.miske.lt/svetimzemiai-zinduoliai-lietuvoje/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Usūriniai šunys į Lietuvą atėjo nekviesti. Į kieno namus jie kraustosi?",
+   "wrong": [
+    "Bebrų",
+    "Vilkų"
+   ],
+   "answer": "Barsukų",
+   "value": "26 %",
+   "text": "Žemaitijos nacionaliniame parke jų rasta kas ketvirtame barsukų urvyne.",
+   "source": "Miske.lt"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "easy",
+  "q": "People tried to settle wild rabbits in Lithuania. What stopped them?",
+  "wrong": [
+   "The wolves",
+   "The gardeners"
+  ],
+  "answer": "The cold winters",
+  "value": "No rabbits",
+  "text": "Hares cope just fine, which is why Lithuania has hares and no wild rabbits.",
+  "source": "Miske.lt (Lithuanian)",
+  "url": "https://www.miske.lt/svetimzemiai-zinduoliai-lietuvoje/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Lietuvoje bandyta įkurdinti laukinius triušius. Kas sutrukdė?",
+   "wrong": [
+    "Vilkai",
+    "Daržininkai"
+   ],
+   "answer": "Šaltos žiemos",
+   "value": "Žiemos",
+   "text": "Kiškiams jos nebaisios. Todėl miške sutiksi kiškį, bet ne laukinį triušį.",
+   "source": "Miske.lt"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "easy",
+  "q": "What can you see from Parnidis Dune in Nida and nowhere else in Lithuania?",
+  "wrong": [
+   "Three countries at once",
+   "The coast of Sweden"
+  ],
+  "answer": "Sunrise and sunset on water",
+  "value": "53 m",
+  "text": "The sun comes up out of the lagoon and goes down into the sea. The dune is 53 metres high.",
+  "source": "Visit Neringa",
+  "url": "https://www.visitneringa.com/lt/ka-pamatyti/skulpturos-paminklai/saules-laikrodis-kalendorius-16197.html",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką Lietuvoje gali pamatyti tik nuo Parnidžio kopos Nidoje?",
+   "wrong": [
+    "Tris valstybes iš karto",
+    "Švedijos krantus"
+   ],
+   "answer": "Saulę kylant ir leidžiantis",
+   "value": "53 m",
+   "text": "Ji pakyla iš marių vandens ir nusileidžia į jūros. Tokio aukščio ir pati kopa.",
+   "source": "Visit Neringa"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "hard",
+  "q": "What is unusual about Krokų Lanka, a lake in the Nemunas delta?",
+  "wrong": [
+   "It glows at night",
+   "It has no fish"
+  ],
+  "answer": "It used to be sea",
+  "value": "The only one",
+  "text": "The river’s silt cut it off from the lagoon. No other lake in Lithuania began that way.",
+  "source": "Wikipedia: Nemunas Delta",
+  "url": "https://en.wikipedia.org/wiki/Nemunas_Delta",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kuo ypatingas Krokų Lankos ežeras Nemuno deltoje?",
+   "wrong": [
+    "Naktį švyti",
+    "Jame nėra žuvų"
+   ],
+   "answer": "Kadaise buvo jūros dalis",
+   "value": "Vienintelis",
+   "text": "Nuo Kuršių marių jį atskyrė upės sąnašos. Kito jūrinės kilmės ežero Lietuvoje nėra.",
+   "source": "Vikipedija (angl.): Nemunas Delta"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "hard",
+  "q": "What’s the farthest country where a bird ringed at Ventė Cape has been found?",
+  "wrong": [
+   "Italy",
+   "Egypt"
+  ],
+  "value": "South Africa",
+  "text": "Others turned up in Iran and Egypt. The ringing station opened in 1929, one of Europe’s first.",
+  "source": "Wikipedia: Nemunas Delta",
+  "url": "https://en.wikipedia.org/wiki/Nemunas_Delta",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kur toliausiai rastas Ventės rage sužieduotas paukštis?",
+   "wrong": [
+    "Italijoje",
+    "Egipte"
+   ],
+   "answer": "Pietų Afrikoje",
+   "value": "Pietų Afrika",
+   "text": "Kiti nuskrido iki Irano ir Egipto. Stotis veikia nuo 1929 m. ir yra viena pirmųjų Europoje.",
+   "source": "Vikipedija (angl.): Nemunas Delta"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "In 2001 strongman Žydrūnas Savickas tore the tendons in both knees. What came nine months later?",
+  "wrong": [
+   "He retired",
+   "He took up chess"
+  ],
+  "answer": "He won a championship",
+  "value": "9 months",
+  "text": "It was the Lithuanian powerlifting title. After that he became World’s Strongest Man four times.",
+  "source": "Wikipedia: Žydrūnas Savickas",
+  "url": "https://en.wikipedia.org/wiki/%C5%BDydr%C5%ABnas_Savickas",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "2001 m. galiūnui Žydrūnui Savickui plyšo abiejų kelių sausgyslės. Kas nutiko po 9 mėnesių?",
+   "wrong": [
+    "Jis baigė karjerą",
+    "Jis ėmė žaisti šachmatais"
+   ],
+   "answer": "Jis tapo čempionu",
+   "value": "9 mėnesiai",
+   "text": "Laimėjo Lietuvos jėgos trikovės čempionatą. O vėliau keturis kartus tapo stipriausiu pasaulio žmogumi.",
+   "source": "Vikipedija (angl.): Žydrūnas Savickas"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "easy",
+  "q": "Which famous film villain was, according to the books, born in Lithuania?",
+  "wrong": [
+   "Darth Vader",
+   "Count Dracula"
+  ],
+  "answer": "Hannibal Lecter",
+  "value": "Lecter",
+  "text": "Into a noble family, no less. Luckily he exists only on paper and on screen.",
+  "source": "Wikipedia: Hannibal Lecter",
+  "url": "https://en.wikipedia.org/wiki/Hannibal_Lecter",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kuris garsus kino piktadarys, pasak knygų, gimė Lietuvoje?",
+   "wrong": [
+    "Dartas Veideris",
+    "Grafas Drakula"
+   ],
+   "answer": "Hanibalas Lekteris",
+   "value": "Lekteris",
+   "text": "Ir ne bet kur, o kilmingoje šeimoje. Laimei, jis egzistuoja tik knygose ir ekrane.",
+   "source": "Vikipedija (angl.): Hannibal Lecter"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "Oscar-nominated actor Laurence Harvey played polished Englishmen. Where was he born?",
+  "wrong": [
+   "London",
+   "Cape Town"
+  ],
+  "answer": "Joniškis",
+  "value": "1928",
+  "text": "His real name was Larushka Skikne. He grew up in South Africa and then remade himself in Britain.",
+  "source": "Wikipedia: Laurence Harvey",
+  "url": "https://en.wikipedia.org/wiki/Laurence_Harvey",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Aktorius Lorensas Harvis vaidino elegantiškus anglus ir pretendavo į „Oskarą“. Kur jis gimė?",
+   "wrong": [
+    "Londone",
+    "Keiptaune"
+   ],
+   "answer": "Joniškyje",
+   "value": "1928 m.",
+   "text": "Tikrasis jo vardas – Laruška Skiknė. Užaugo Pietų Afrikoje, o garsus tapo Britanijoje.",
+   "source": "Vikipedija (angl.): Laurence Harvey"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "What did the people of Nida call writer Thomas Mann’s summer house?",
+  "wrong": [
+   "The Magic Mountain",
+   "The Nobel Nest"
+  ],
+  "answer": "Uncle Tom’s Cabin",
+  "value": "3 summers",
+  "text": "He wrote part of “Joseph and His Brothers” there. The Nazis later took the house for air force officers.",
+  "source": "Wikipedia: Curonian Spit",
+  "url": "https://en.wikipedia.org/wiki/Curonian_Spit",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kaip nidiškiai praminė rašytojo Tomo Mano vasarnamį?",
+   "wrong": [
+    "Užburtuoju kalnu",
+    "Nobelio lizdu"
+   ],
+   "answer": "Dėdės Tomo trobele",
+   "value": "3 vasaros",
+   "text": "Čia jis rašė „Juozapą ir jo brolius“. Vėliau namą atėmė naciai ir jame poilsiavo karo lakūnai.",
+   "source": "Vikipedija (angl.): Curonian Spit"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "What in Chile is named after Vilnius University graduate Ignacy Domeyko?",
+  "wrong": [
+   "A football club",
+   "A warship"
+  ],
+  "answer": "A mountain range",
+  "value": "Andes",
+  "text": "A mineral and a dinosaur too. When he became a Chilean, he said he hoped to die a Lithuanian.",
+  "source": "Wikipedia: Ignacy Domeyko",
+  "url": "https://en.wikipedia.org/wiki/Ignacy_Domeyko",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kas Čilėje pavadinta Vilniaus universiteto auklėtinio Ignoto Domeikos vardu?",
+   "wrong": [
+    "Futbolo klubas",
+    "Karinis laivas"
+   ],
+   "answer": "Kalnų grandinė",
+   "value": "Andai",
+   "text": "Dar mineralas ir dinozauras. Tapęs Čilės piliečiu sakė viliąsis numirti lietuviu.",
+   "source": "Vikipedija (angl.): Ignacy Domeyko"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "When was partisan leader Jonas Žemaitis officially named president of Lithuania?",
+  "wrong": [
+   "On his 40th birthday",
+   "The day he was arrested"
+  ],
+  "answer": "55 years after his death",
+  "value": "2009",
+  "text": "He led the occupied country’s resistance from 1949 and was executed in Moscow in 1954.",
+  "source": "Wikipedia: Jonas Žemaitis",
+  "url": "https://en.wikipedia.org/wiki/Jonas_%C5%BDemaitis",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kada partizanų vadas Jonas Žemaitis oficialiai pripažintas Lietuvos prezidentu?",
+   "wrong": [
+    "Per 40-ąjį gimtadienį",
+    "Suėmimo dieną"
+   ],
+   "answer": "Praėjus 55 m. po mirties",
+   "value": "2009 m.",
+   "text": "Nuo 1949 m. jis vadovavo okupuotos šalies pasipriešinimui. 1954 m. sušaudytas Maskvos kalėjime.",
+   "source": "Vikipedija (angl.): Jonas Žemaitis"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "M. K. Čiurlionis painted stars and mountains. What bears his name?",
+  "wrong": [
+   "A comet and a volcano",
+   "A star and a glacier"
+  ],
+  "answer": "An asteroid and a peak",
+  "value": "5,794 m",
+  "text": "That’s the height of the peak in the Pamirs. The asteroid is about 8 km across.",
+  "source": "Wikipedia: M. K. Čiurlionis",
+  "url": "https://en.wikipedia.org/wiki/Mikalojus_Konstantinas_%C4%8Ciurlionis",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "M. K. Čiurlionis tapė žvaigždes ir kalnus. O kas pavadinta jo vardu?",
+   "wrong": [
+    "Kometa ir ugnikalnis",
+    "Žvaigždė ir ledynas"
+   ],
+   "answer": "Asteroidas ir kalno viršūnė",
+   "value": "5 794 m",
+   "text": "Tokio aukščio Čiurlionio viršūnė Pamyre. Asteroidas – maždaug 8 km skersmens.",
+   "source": "Vikipedija (angl.): M. K. Čiurlionis"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "What was President Grinius celebrating when he was overthrown on 17 December 1926?",
+  "wrong": [
+   "His wedding",
+   "New Year’s Eve"
+  ],
+  "answer": "His 60th birthday",
+  "value": "60 years",
+  "text": "The army’s commanders had been invited to the party. The plotters used that and arrested him.",
+  "source": "Wikipedia: Kazys Grinius",
+  "url": "https://en.wikipedia.org/wiki/Kazys_Grinius",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką šventė prezidentas Kazys Grinius, kai 1926 m. gruodžio 17 d. įvyko perversmas?",
+   "wrong": [
+    "Savo vestuves",
+    "Naujuosius metus"
+   ],
+   "answer": "Savo 60-metį",
+   "value": "60 metų",
+   "text": "Į šventę buvo pakviesti kariuomenės dalinių vadai. Tuo pasinaudoję sąmokslininkai prezidentą suėmė.",
+   "source": "Vikipedija (angl.): Kazys Grinius"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "easy",
+  "q": "Which country was the first to recognise Lithuania again, on 4 February 1991?",
+  "wrong": [
+   "Sweden",
+   "Poland"
+  ],
+  "answer": "Iceland",
+  "value": "4 Feb 1991",
+  "text": "That was three weeks after Soviet tanks attacked the TV tower in Vilnius.",
+  "source": "Wikipedia: January Events",
+  "url": "https://en.wikipedia.org/wiki/January_Events",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kuri šalis pirmoji vėl pripažino Lietuvą 1991 m. vasario 4 d.?",
+   "wrong": [
+    "Švedija",
+    "Lenkija"
+   ],
+   "answer": "Islandija",
+   "value": "1991-02-04",
+   "text": "Nuo tankų atakos prie Vilniaus televizijos bokšto tada buvo praėjusios vos trys savaitės.",
+   "source": "Vikipedija (angl.): January Events"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "Why was Vytautas the Great never crowned king in 1430?",
+  "wrong": [
+   "He refused the crown",
+   "The crown was too small"
+  ],
+  "answer": "Envoys stopped at the border",
+  "value": "1430",
+  "text": "They were bringing the coronation papers. Vytautas died that October, still waiting.",
+  "source": "Wikipedia: Vytautas",
+  "url": "https://en.wikipedia.org/wiki/Vytautas",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kodėl Vytautas Didysis 1430 m. taip ir nebuvo karūnuotas?",
+   "wrong": [
+    "Jis karūnos atsisakė",
+    "Karūna buvo per maža"
+   ],
+   "answer": "Pasiuntinius sulaikė pasieny",
+   "value": "1430 m.",
+   "text": "Jie vežė karūnavimo dokumentus. Spalį Vytautas mirė, taip ir nesulaukęs karūnos.",
+   "source": "Vikipedija (angl.): Vytautas"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "In 1832 the tsar closed Vilnius University for the students’ uprising. For how long?",
+  "wrong": [
+   "7 years",
+   "17 years"
+  ],
+  "value": "87 years",
+  "text": "It reopened in 1919. The library still works in its 16th-century rooms.",
+  "source": "Wikipedia: Vilnius University",
+  "url": "https://en.wikipedia.org/wiki/Vilnius_University",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "1832 m. caras už studentų dalyvavimą sukilime uždarė Vilniaus universitetą. Kuriam laikui?",
+   "wrong": [
+    "7 metams",
+    "17 metų"
+   ],
+   "answer": "87 metams",
+   "value": "87 metai",
+   "text": "Durys vėl atsivėrė 1919 m. O biblioteka iki šiol veikia XVI a. patalpose.",
+   "source": "Vikipedija (angl.): Vilnius University"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "How did Žygimantas Augustas marry Barbora Radvilaitė in 1547?",
+  "wrong": [
+   "By letter",
+   "On horseback"
+  ],
+  "answer": "In secret",
+  "value": "1547",
+  "text": "He told his parents half a year later and there was an uproar. She was queen for only five months.",
+  "source": "Wikipedia: Barbara Radziwiłł",
+  "url": "https://en.wikipedia.org/wiki/Barbara_Radziwi%C5%82%C5%82",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kaip 1547 m. Žygimantas Augustas vedė Barborą Radvilaitę?",
+   "wrong": [
+    "Laišku",
+    "Ant žirgo"
+   ],
+   "answer": "Slapta",
+   "value": "1547 m.",
+   "text": "Tėvams prisipažino tik po pusmečio, ir kilo skandalas. Karūnuota karaliene Barbora buvo vos penkis mėnesius.",
+   "source": "Vikipedija (angl.): Barbara Radziwiłł"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "What did the German occupiers order Lithuanian villagers to build in the First World War?",
+  "wrong": [
+   "Windmills",
+   "Bowling alleys"
+  ],
+  "answer": "Outhouses",
+  "value": "WWI",
+  "text": "Those who refused faced fines and arrest. Even in the 1960s some Samogitian villagers still preferred the garden.",
+  "source": "15min: Lithuanians and toilets",
+  "url": "https://www.15min.lt/gyvenimas/naujiena/testai/gamtos-vaikai-kaip-pries-100-metu-lietuviu-nenoras-naudotis-tualetais-valdziai-kele-galvos-skausma-1634-991074",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką per Pirmąjį pasaulinį karą vokiečiai liepė statytis Lietuvos kaimo gyventojams?",
+   "wrong": [
+    "Vėjo malūnus",
+    "Kėglių takus"
+   ],
+   "answer": "Išvietes",
+   "value": "Išvietės",
+   "text": "Nepaklususiems grėsė baudos ir areštas. Kai kuriuose Žemaitijos kaimuose dar ir 1960-aisiais eita į daržą.",
+   "source": "15min: lietuviai ir tualetai"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "By the law of 1529, what awaited someone who forged a document or a seal?",
+  "wrong": [
+   "A year in a monastery",
+   "Losing a horse"
+  ],
+  "answer": "Burning at the stake",
+  "value": "1529",
+  "text": "About a third of all death sentences in the Grand Duchy were by fire.",
+  "source": "15min: seven strange laws",
+  "url": "https://www.15min.lt/gyvenimas/naujiena/testai/7-keisciausi-istatymai-kadaise-egzistave-ldk-kodel-kartais-buvo-baudziama-net-uz-uzgesinta-zvake-1634-1241802",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kas pagal 1529 m. Statutą laukė suklastojusio dokumentą ar antspaudą?",
+   "wrong": [
+    "Metai vienuolyne",
+    "Žirgo netektis"
+   ],
+   "answer": "Laužas",
+   "value": "1529 m.",
+   "text": "Mirtis ugnyje sudarė apie trečdalį visų mirties nuosprendžių LDK.",
+   "source": "15min: 7 keisčiausi LDK įstatymai"
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "What broke the giant sundial in Nida in 1999?",
+  "wrong": [
+   "Lightning",
+   "A hang-glider"
+  ],
+  "answer": "A hurricane",
+  "value": "13.8 m",
+  "text": "The storm was called Anatolijus. It took twelve years to put the tall stone pillar up again.",
+  "source": "Visit Neringa",
+  "url": "https://www.visitneringa.com/lt/ka-pamatyti/skulpturos-paminklai/saules-laikrodis-kalendorius-16197.html",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kas 1999 m. sulaužė milžinišką Nidos saulės laikrodį?",
+   "wrong": [
+    "Žaibas",
+    "Skraidyklė"
+   ],
+   "answer": "Uraganas",
+   "value": "13,8 m",
+   "text": "Audra vadinosi Anatolijus. Tokio aukščio akmeninis stulpas vėl iškilo tik po dvylikos metų.",
+   "source": "Visit Neringa"
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "How many lightning flashes were recorded in Lithuania in February 2022?",
+  "wrong": [
+   "None",
+   "3"
+  ],
+  "answer": "178",
+  "value": "178 flashes",
+  "text": "In the middle of winter. The stormiest day that year, 10 June, had nearly 13,000.",
+  "source": "LRT",
+  "url": "https://www.lrt.lt/naujienos/mokslas-ir-it/11/1862557/idomioji-statistika-kuria-valanda-2022-m-buvo-didziausia-tikimybe-buti-nutrenktam-zaibo",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek žaibų Lietuvoje užfiksuota 2022 m. vasarį?",
+   "wrong": [
+    "Nė vieno",
+    "3"
+   ],
+   "answer": "178",
+   "value": "178 žaibai",
+   "text": "Ir tai pačioje žiemoje. O audringiausią tų metų dieną, birželio 10-ąją, jų buvo beveik 13 000.",
+   "source": "LRT"
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "What is the warmest it has ever been in Lithuania in February?",
+  "wrong": [
+   "6.5 °C",
+   "11.5 °C"
+  ],
+  "value": "16.5 °C",
+  "text": "In Kybartai in 1990. The coldest February day was almost 60 degrees colder.",
+  "source": "Meteorai.lt (Lithuanian)",
+  "url": "https://meteorai.lt/orai/rekordai/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kokia aukščiausia temperatūra kada nors užfiksuota Lietuvoje vasarį?",
+   "wrong": [
+    "6,5 °C",
+    "11,5 °C"
+   ],
+   "value": "16,5 °C",
+   "text": "Kybartuose 1990 m. Šalčiausia vasario diena buvo beveik 60 laipsnių šaltesnė.",
+   "source": "Meteorai.lt"
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "How long did the fog hang over Varėna without a break in November 1984?",
+  "wrong": [
+   "4 hours",
+   "9 hours"
+  ],
+  "value": "18 hours",
+  "text": "It came on 2 November, All Souls’ Day, and lasted into the 3rd.",
+  "source": "Meteorai.lt (Lithuanian)",
+  "url": "https://meteorai.lt/orai/rekordai/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek laiko 1984 m. lapkritį Varėnoje be pertraukos laikėsi rūkas?",
+   "wrong": [
+    "4 valandas",
+    "9 valandas"
+   ],
+   "value": "18 valandų",
+   "text": "Jis užslinko lapkričio 2-ąją, per Vėlines, ir laikėsi iki kitos dienos.",
+   "source": "Meteorai.lt"
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "Lithuania’s wettest year on record was 2017. When was the driest?",
+  "wrong": [
+   "In 1917",
+   "In 1947"
+  ],
+  "answer": "Two years later",
+  "value": "2019",
+  "text": "Lankupiai got 1,323 mm in 2017. Elektrėnai got just 350 mm in 2019.",
+  "source": "Meteorai.lt (Lithuanian)",
+  "url": "https://meteorai.lt/orai/rekordai/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Lietingiausi metai Lietuvoje buvo 2017-ieji. O kada buvo sausiausi?",
+   "wrong": [
+    "1917 m.",
+    "1947 m."
+   ],
+   "answer": "Po dvejų metų",
+   "value": "2019 m.",
+   "text": "2017 m. Lankupiuose iškrito 1 323 mm kritulių. 2019 m. Elektrėnuose – vos 350 mm.",
+   "source": "Meteorai.lt"
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "How many degrees separate Lithuania’s hottest and coldest recorded temperatures?",
+  "wrong": [
+   "40",
+   "60"
+  ],
+  "answer": "80",
+  "value": "80.4 °C",
+  "text": "From 37.5 °C in Zarasai to −42.9 °C in Utena. The two towns are barely an hour’s drive apart.",
+  "source": "Meteorai.lt (Lithuanian)",
+  "url": "https://meteorai.lt/orai/rekordai/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek laipsnių skiria aukščiausią ir žemiausią Lietuvoje užfiksuotą temperatūrą?",
+   "wrong": [
+    "40",
+    "60"
+   ],
+   "answer": "80",
+   "value": "80,4 °C",
+   "text": "Nuo 37,5 °C Zarasuose iki −42,9 °C Utenoje. Ir abu rekordai – toje pačioje Aukštaitijoje.",
+   "source": "Meteorai.lt"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "In the early 1900s, what did Vilnius ban inside Halė Market as disgusting?",
+  "wrong": [
+   "Garlic",
+   "Smoked fish"
+  ],
+  "answer": "Flush toilets",
+  "value": "Toilets",
+  "text": "An indoor toilet was thought to be unhygienic. The proper place for one was the yard.",
+  "source": "15min: Lithuanians and toilets",
+  "url": "https://www.15min.lt/gyvenimas/naujiena/testai/gamtos-vaikai-kaip-pries-100-metu-lietuviu-nenoras-naudotis-tualetais-valdziai-kele-galvos-skausma-1634-991074",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką XX a. pradžioje Vilniaus valdžia uždraudė Halės turguje kaip šlykštų dalyką?",
+   "wrong": [
+    "Česnakus",
+    "Rūkytą žuvį"
+   ],
+   "answer": "Tualetus su vandeniu",
+   "value": "Tualetai",
+   "text": "Tualetas pastato viduje atrodė nehigieniškas. Jo vieta – kieme.",
+   "source": "15min: lietuviai ir tualetai"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "At a Lithuanian seaside resort between the wars, what did a red flag tell the men?",
+  "wrong": [
+   "High waves",
+   "Free beer"
+  ],
+  "answer": "Go home",
+  "value": "Red flag",
+  "text": "Then the beach belonged to the women. A white flag meant it was the men’s turn.",
+  "source": "Structum.lt (Lithuanian)",
+  "url": "https://structum.lt/kurortai-tarpukario-lietuvoje-atskiri-vyru-ir-moteru-pliazai-bei-tukstantines-baudos/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką tarpukario kurorto paplūdimyje vyrams reiškė raudona vėliava?",
+   "wrong": [
+    "Didelės bangos",
+    "Nemokamas alus"
+   ],
+   "answer": "Eikit namo",
+   "value": "Vėliava",
+   "text": "Iškėlus raudoną, pliažas atitekdavo moterims. Balta reikšdavo, kad atėjo vyrų eilė.",
+   "source": "Structum.lt"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "Panevėžys once ordered all fences to be painted green. What went wrong?",
+  "wrong": [
+   "The paint ran out",
+   "Cows ate the fences"
+  ],
+  "answer": "Nobody said which green",
+  "value": "Green",
+  "text": "Many fences came out far too dark. Drying laundry where the street could see it was banned too.",
+  "source": "Sekundė (Lithuanian)",
+  "url": "https://sekunde.lt/leidinys/sekunde/tarpukario-panevezys-sviesesnis-uz-kauna-ir-su-baudomis-uz-nesvara/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Tarpukariu Panevėžyje liepta tvoras dažyti žaliai. Kas nepavyko?",
+   "wrong": [
+    "Pritrūko dažų",
+    "Tvoras apgraužė karvės"
+   ],
+   "answer": "Nenurodytas atspalvis",
+   "value": "Žaliai",
+   "text": "Daug tvorų išėjo per tamsios. Dar buvo draudžiama džiauti skalbinius ten, kur juos mato gatvė.",
+   "source": "„Sekundė“"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "easy",
+  "q": "How much did Lithuania’s record cepelinas, cooked in Kaunas in 2004, weigh?",
+  "wrong": [
+   "11.9 kg",
+   "41.9 kg"
+  ],
+  "value": "111.9 kg",
+  "text": "It was over a metre long and boiled outdoors for four hours, wrapped in metal mesh.",
+  "source": "Lithuanian records agency",
+  "url": "https://rekordai.lt/rekordai/didziausias-didzkukulis/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek svėrė rekordinis cepelinas, išvirtas Kaune 2004 m.?",
+   "wrong": [
+    "11,9 kg",
+    "41,9 kg"
+   ],
+   "value": "111,9 kg",
+   "text": "Jis buvo ilgesnis nei metras. Virė keturias valandas lauke, suvyniotas į metalinį tinklą.",
+   "source": "Rekordai.lt"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "In 1989, who worked out that the centre of Europe is just outside Vilnius?",
+  "wrong": [
+   "The Vilnius mayor",
+   "Soviet cosmonauts"
+  ],
+  "answer": "A French institute",
+  "value": "1989",
+  "text": "At least eight other countries also claim to have the centre, from Sweden to Ukraine.",
+  "source": "Wikipedia: Centre of Europe",
+  "url": "https://en.wikipedia.org/wiki/Centre_of_Europe",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kas 1989 m. apskaičiavo, kad Europos centras yra prie pat Vilniaus?",
+   "wrong": [
+    "Vilniaus meras",
+    "Sovietų kosmonautai"
+   ],
+   "answer": "Prancūzų institutas",
+   "value": "1989 m.",
+   "text": "Europos centrą pas save turi ir dar bent aštuonios šalys – nuo Švedijos iki Ukrainos.",
+   "source": "Vikipedija (angl.): Centre of Europe"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "How many meanings does the dictionary give for the Lithuanian verb “leisti”?",
+  "wrong": [
+   "4",
+   "24"
+  ],
+  "answer": "94",
+  "value": "94 meanings",
+  "text": "You can “leisti” money, time, roots, a child to school. Good luck to anyone learning it.",
+  "source": "TV3, 28 October 2024",
+  "url": "https://www.tv3.lt/naujiena/lietuva/nuo-tarmes-kuria-kalba-vos-80-zmoniu-iki-ilgiausio-zodzio-rekordo-ko-nezinome-apie-lietuviu-kalba-n1374086",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek reikšmių žodyne turi žodis „leisti“?",
+   "wrong": [
+    "4",
+    "24"
+   ],
+   "answer": "94",
+   "value": "94 reikšmės",
+   "text": "Leidžiame pinigus, laiką, knygas, vaikus į mokyklą ir net šaknis. O dar yra priešdėliai.",
+   "source": "TV3, 2024 m. spalio 28 d."
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "What needed 15 security guards near Vilnius railway station on 31 May 1996?",
+  "wrong": [
+   "The first cash machine",
+   "A visit by the Pope"
+  ],
+  "answer": "The first McDonald’s",
+  "value": "1996",
+  "text": "About 150 people were queuing before it opened, 15 minutes early. They were let in a few at a time.",
+  "source": "15min (Lithuanian)",
+  "url": "https://www.15min.lt/gyvenimas/naujiena/testai/idomybes/pries-30-metu-duris-atvere-pirmasis-lietuvos-mcdonald-s-kiek-reikejo-stoveti-eileje-ir-kiek-kainavo-mesainis-1816-2693622",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kam 1996 m. gegužės 31 d. prie Vilniaus stoties prireikė 15 apsaugininkų?",
+   "wrong": [
+    "Pirmajam bankomatui",
+    "Popiežiaus vizitui"
+   ],
+   "answer": "Pirmajam „McDonald’s“",
+   "value": "1996 m.",
+   "text": "Eilėje stovėjo apie 150 žmonių, tad vidun leido mažomis grupelėmis. Duris atvėrė 15 minučių anksčiau.",
+   "source": "15min"
+  }
+ }
+]

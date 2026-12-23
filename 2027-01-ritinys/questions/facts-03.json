@@ -1,0 +1,1073 @@
+[
+ {
+  "cat": "kainos",
+  "level": "easy",
+  "q": "In the days of King Mindaugas, what could you buy with one small bar of silver?",
+  "wrong": [
+   "One chicken",
+   "A whole village"
+  ],
+  "answer": "One cow",
+  "value": "1 cow",
+  "text": "Or 14 sheep. For anything smaller, people simply chopped the bar in half.",
+  "source": "Money Museum, Bank of Lithuania",
+  "url": "https://www.pinigumuziejus.lt/lt/naujienos/karaliaus-mindaugo-laiku-pinigai",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką karaliaus Mindaugo laikais buvo galima nusipirkti už vieną sidabro lydinį?",
+   "wrong": [
+    "Vieną vištą",
+    "Visą kaimą"
+   ],
+   "answer": "Vieną karvę",
+   "value": "1 karvė",
+   "text": "Arba 14 avių. Norėdami pirkti ką nors pigesnio, žmonės lydinį tiesiog perkirsdavo pusiau.",
+   "source": "Lietuvos banko Pinigų muziejus"
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "In the late 1930s, the dearest Philips radio cost as much as how many dairy cows?",
+  "wrong": [
+   "2",
+   "6"
+  ],
+  "answer": "19",
+  "value": "19 cows",
+  "text": "The radio was over 3,000 litas, a cow 157. Only the cow gave milk, only the radio gave jazz.",
+  "source": "Money Museum, Bank of Lithuania",
+  "url": "https://www.pinigumuziejus.lt/lt/naujienos/algos-ir-kainos-tarpukario-lietuvoje-2",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek melžiamų karvių apie 1937 m. kainavo tiek, kiek brangiausias „Philips“ radijas?",
+   "wrong": [
+    "2",
+    "6"
+   ],
+   "answer": "19",
+   "value": "19 karvių",
+   "text": "Radijas kainavo per 3 000 litų, karvė – 157. Pieno davė tik karvė, džiazo – tik radijas.",
+   "source": "Lietuvos banko Pinigų muziejus"
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "In Vilnius around 1538, how many loaves of rye bread cost as much as 100 g of saffron?",
+  "wrong": [
+   "About 5",
+   "About 15"
+  ],
+  "answer": "About 50",
+  "value": "50 loaves",
+  "text": "And those were two-kilo loaves. Duke Paulius Alšėniškis packed 200 grams of saffron for a single trip.",
+  "source": "15min, 14 October 2013",
+  "url": "https://www.15min.lt/naujiena/aktualu/istorija/ldk-istorija-kunigaikscio-povilo-alseniskio-stalas-1538-1539-m-duona-kasdiene-batviniai-ir-saltibarsciai-582-377018",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek kepalų ruginės duonos apie 1538 m. kainavo tiek, kiek 100 g šafrano?",
+   "wrong": [
+    "Apie 5",
+    "Apie 15"
+   ],
+   "answer": "Apie 50",
+   "value": "50 kepalų",
+   "text": "Ir tai buvo dviejų kilogramų kepalai. Kunigaikštis Povilas Alšėniškis vienai kelionei įsidėjo 200 gramų šafrano.",
+   "source": "15min, 2013 m. spalio 14 d."
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "In the 1990s, which animal was planned for Lithuania’s 1,000-talonas note?",
+  "wrong": [
+   "A bison",
+   "A wolf"
+  ],
+  "value": "A lion",
+  "text": "Talonas notes showed animals, so the biggest one was to get the king of beasts. The litas came back first.",
+  "source": "Money Museum, Bank of Lithuania",
+  "url": "https://www.pinigumuziejus.lt/en/news/lithuanias-temporary-monetary-tokens-of-1991-1993",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kokį gyvūną planuota pavaizduoti ant 1 000 talonų banknoto?",
+   "wrong": [
+    "Stumbrą",
+    "Vilką"
+   ],
+   "answer": "Liūtą",
+   "value": "Liūtas",
+   "text": "Ant talonų buvo gyvūnai, tad didžiausiam banknotui numatytas žvėrių karalius. Tačiau litas sugrįžo anksčiau.",
+   "source": "Lietuvos banko Pinigų muziejus"
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "By the 1529 statute, killing a noble cost as much as how many workhorses?",
+  "wrong": [
+   "10",
+   "60"
+  ],
+  "answer": "240",
+  "value": "240 horses",
+  "text": "The price was 12,000 groats. Half went to the victim’s family, the other half to the ruler.",
+  "source": "15min: price revolution in the 16th century",
+  "url": "https://www.15min.lt/naujiena/aktualu/istorija/ldk-istorija-kainu-revoliucija-xvi-a-lietuvoje-582-428646",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek darbinių arklių pagal 1529 m. Statutą kainavo bajoro nužudymas?",
+   "wrong": [
+    "10",
+    "60"
+   ],
+   "answer": "240",
+   "value": "240 arklių",
+   "text": "Bauda siekė 12 000 grašių. Pusė atitekdavo nužudytojo šeimai, kita pusė – valdovui.",
+   "source": "15min: kainų revoliucija XVI a."
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "In 1922, how long did it take to make the printing plates for the first litas notes?",
+  "wrong": [
+   "Three months",
+   "A year"
+  ],
+  "answer": "Three days",
+  "value": "3 days",
+  "text": "The proper notes were ordered in Prague, but time was short, so a Berlin printer rushed out temporary ones.",
+  "source": "Numizmatas.lt (Lithuanian)",
+  "url": "https://www.numizmatas.lt/istorijos/laikinuju-litu-istorija/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Per kiek laiko 1922 m. pagamintos pirmųjų litų spausdinimo klišės?",
+   "wrong": [
+    "Per tris mėnesius",
+    "Per metus"
+   ],
+   "answer": "Per tris dienas",
+   "value": "3 dienos",
+   "text": "Tikrieji litai užsakyti Prahoje, bet laikas spaudė, todėl laikinuosius paskubomis išspausdino Berlyne.",
+   "source": "Numizmatas.lt"
+  }
+ },
+ {
+  "cat": "kainos",
+  "level": "hard",
+  "q": "In 1918 a dollar cost 5 of the marks used in Lithuania. How many in late 1922?",
+  "wrong": [
+   "15",
+   "150"
+  ],
+  "value": "4,550",
+  "text": "A month earlier the country had switched to the litas, which was backed by gold.",
+  "source": "Money Museum, Bank of Lithuania",
+  "url": "https://www.pinigumuziejus.lt/en/news/history-of-money-in-lithuania-ost-money-1916-1922",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "1918 m. doleris kainavo 5 Lietuvoje naudotas ostmarkes. Kiek jis kainavo 1922 m. pabaigoje?",
+   "wrong": [
+    "15",
+    "150"
+   ],
+   "value": "4 550",
+   "text": "Mėnesiu anksčiau Lietuva jau buvo įsivedusi auksu paremtą litą.",
+   "source": "Lietuvos banko Pinigų muziejus"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "easy",
+  "q": "After the war there were no elk left on the Curonian Spit. How did they come back?",
+  "wrong": [
+   "By ferry",
+   "On army trucks"
+  ],
+  "answer": "They swam",
+  "value": "1948",
+  "text": "The first one swam across the lagoon and settled in the forest. Later there were about a hundred.",
+  "source": "Curonian Spit National Park",
+  "url": "https://nerija.lrv.lt/lt/apie-nacionalini-parka/gamta-1/gyvunija/zinduoliai/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Po karo Kuršių nerijoje neliko nė vieno briedžio. Kaip jie sugrįžo?",
+   "wrong": [
+    "Atkelti keltu",
+    "Atvežti sunkvežimiais"
+   ],
+   "answer": "Atplaukė patys",
+   "value": "1948 m.",
+   "text": "Pirmasis briedis perplaukė marias ir apsigyveno nerijos miške. Vėliau jų buvo apie šimtas.",
+   "source": "Kuršių nerijos nacionalinis parkas"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "easy",
+  "q": "What swallowed the village of Karvaičiai on the Curonian Spit in 1797?",
+  "wrong": [
+   "The sea",
+   "Fire"
+  ],
+  "value": "Sand",
+  "text": "Houses, church and all. Liudvikas Rėza, who was born there, wrote a poem about his sunken village.",
+  "source": "Lithuanian encyclopedia VLE",
+  "url": "https://www.vle.lt/straipsnis/karvaiciai/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kas 1797 m. prarijo Karvaičių kaimą Kuršių nerijoje?",
+   "wrong": [
+    "Jūra",
+    "Ugnis"
+   ],
+   "value": "Smėlis",
+   "text": "Su visa bažnyčia. Ten gimęs Liudvikas Rėza apie savo kaimą parašė eilėraštį „Nugrimzdęs kaimas“.",
+   "source": "Visuotinė lietuvių enciklopedija"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "hard",
+  "q": "What did people near Žemaitkiemis find beside their homes on 3 February 1933?",
+  "wrong": [
+   "Pieces of an airship",
+   "A hoard of silver"
+  ],
+  "answer": "Pieces of a meteorite",
+  "value": "44 kg",
+  "text": "It fell with a roar the day before, in 22 pieces. Some were later swapped for other countries’ meteorites.",
+  "source": "15min, 6 February 2023",
+  "url": "https://www.15min.lt/verslas/naujiena/mokslas-it/jubiliejus-pries-90-metu-i-lietuva-trenkesi-paskutinis-zinomas-meteoritas-1290-2005284",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką 1933 m. vasario 3 d. prie savo namų rado Žemaitkiemio apylinkių gyventojai?",
+   "wrong": [
+    "Dirižablio nuolaužų",
+    "Sidabro lobį"
+   ],
+   "answer": "Meteorito gabalų",
+   "value": "44 kg",
+   "text": "Jis nukrito dieną prieš tai, griaudėdamas lyg perkūnas. Dalis iš 22 gabalų vėliau išmainyta į kitų šalių meteoritus.",
+   "source": "15min, 2023 m. vasario 6 d."
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "easy",
+  "q": "Which relative of the dolphin could be seen from Palanga pier before the war?",
+  "wrong": [
+   "The orca",
+   "The narwhal"
+  ],
+  "answer": "The porpoise",
+  "value": "Porpoise",
+  "text": "It still lives in the Baltic, but few people here have seen one. In Lithuanian it is called a “sea pig”.",
+  "source": "Baltijos vilkas (Lithuanian)",
+  "url": "https://www.vilkai.lt/ar-musu-juroje-yra-delfinu-2014-10-03",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kokį delfinų giminaitį prieš karą buvo galima pamatyti nuo Palangos tilto?",
+   "wrong": [
+    "Orką",
+    "Narvalą"
+   ],
+   "answer": "Jūrų kiaulę",
+   "value": "Jūrų kiaulė",
+   "text": "Ji Baltijoje tebegyvena, tik prie mūsų krantų pasirodo labai retai. Nepaisant vardo, tai mažas banginis.",
+   "source": "Baltijos vilkas"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "hard",
+  "q": "How many European bison were left in the whole world in 1924?",
+  "wrong": [
+   "540",
+   "5,400"
+  ],
+  "value": "54",
+  "text": "In 2024 there were 284 roaming free in Lithuania alone, five times more than the whole world had then.",
+  "source": "Baltic Forestry",
+  "url": "https://balticforestryojs.lammc.lt/ojs/index.php/BF/article/view/797",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek stumbrų 1924 m. buvo likę visame pasaulyje?",
+   "wrong": [
+    "540",
+    "5 400"
+   ],
+   "value": "54",
+   "text": "2024 m. vien Lietuvoje laisvėje gyveno 284 stumbrai – penkis kartus daugiau nei tada visame pasaulyje.",
+   "source": "„Baltic Forestry“"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "easy",
+  "q": "What were people picking in the forests of Dzūkija in January 2020?",
+  "wrong": [
+   "Blueberries",
+   "Wild strawberries"
+  ],
+  "answer": "Chanterelles",
+  "value": "Mushrooms",
+  "text": "Fresh and healthy ones, though they normally grow in summer. That winter the frost never really came.",
+  "source": "LRT, January 2020",
+  "url": "https://www.lrt.lt/naujienos/mokslas-ir-it/11/1136467/mokslininkas-apie-ziema-dygstancius-grybus-sis-reiskinys-mums-siuncia-zinia",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką 2020 m. sausį žmonės rinko Dzūkijos miškuose?",
+   "wrong": [
+    "Mėlynes",
+    "Žemuoges"
+   ],
+   "answer": "Voveraites",
+   "value": "Voveraitės",
+   "text": "Šviežias ir sveikas, nors paprastai jos dygsta vasarą ir rudenį. Tą žiemą beveik nebuvo šalčių.",
+   "source": "LRT, 2020 m. sausis"
+  }
+ },
+ {
+  "cat": "gamta",
+  "level": "easy",
+  "q": "According to legend, what fell into a famous sinkhole near Biržai?",
+  "wrong": [
+   "A church bell",
+   "A tax collector"
+  ],
+  "value": "A cow",
+  "text": "Only the end of its chain was left on top. The hole is still called Cow’s Cave, and it is still changing shape.",
+  "source": "Biržai tourist information",
+  "url": "https://www.visitbirzai.lt/karstine-igriuva-karves-ola/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kas, pasak legendos, prasmego garsiausioje Biržų krašto įgriuvoje?",
+   "wrong": [
+    "Bažnyčios varpas",
+    "Mokesčių rinkėjas"
+   ],
+   "value": "Karvė",
+   "text": "Paviršiuje likęs tik grandinės galas. Karvės ola vadinama iki šiol, o jos forma vis dar keičiasi.",
+   "source": "Biržų turizmo informacijos centras"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "Whom did Bogotá’s mayor Antanas Mockus, a son of Lithuanians, hire to tame traffic?",
+  "wrong": [
+   "420 clowns on bikes",
+   "420 schoolteachers"
+  ],
+  "value": "420 mimes",
+  "text": "They made fun of bad drivers. He believed Colombians fear ridicule more than fines.",
+  "source": "Wikipedia: Antanas Mockus",
+  "url": "https://en.wikipedia.org/wiki/Antanas_Mockus",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką lietuvių sūnus, Bogotos meras Antanas Mockus pasamdė eismui sudrausminti?",
+   "wrong": [
+    "420 klounų su dviračiais",
+    "420 mokytojų"
+   ],
+   "value": "420 mimų",
+   "text": "Jie pašiepdavo taisyklių nepaisančius vairuotojus. Meras tikėjo, kad pajuokos kolumbiečiai bijo labiau nei baudų.",
+   "source": "Vikipedija (angl.): Antanas Mockus"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "Utena-born heart doctor Bernard Lown developed the defibrillator. Which Nobel did he accept?",
+  "wrong": [
+   "Medicine",
+   "Chemistry"
+  ],
+  "answer": "Peace",
+  "value": "Peace, 1985",
+  "text": "He and a Soviet colleague accepted it for their movement of doctors against nuclear war.",
+  "source": "Wikipedia: Bernard Lown",
+  "url": "https://en.wikipedia.org/wiki/Bernard_Lown",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Utenoje gimęs Bernardas Launas sukūrė defibriliatorių. Kurią Nobelio premiją jis atsiėmė?",
+   "wrong": [
+    "Medicinos",
+    "Chemijos"
+   ],
+   "answer": "Taikos",
+   "value": "Taikos, 1985",
+   "text": "Ją gavo gydytojų judėjimas prieš branduolinį karą, kurį jis įkūrė kartu su sovietų kardiologu.",
+   "source": "Vikipedija (angl.): Bernard Lown"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "Fleeing Kaunas in 1944, Marija Gimbutas had her child under one arm. What was under the other?",
+  "wrong": [
+   "A clay goddess",
+   "A loaf of bread"
+  ],
+  "answer": "Her dissertation",
+  "value": "1944",
+  "text": "So she used to tell it. She became one of the best-known archaeologists of the 20th century.",
+  "source": "Wikipedia: Marija Gimbutas",
+  "url": "https://en.wikipedia.org/wiki/Marija_Gimbutas",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "1944 m. bėgdama iš Kauno Marija Gimbutienė po viena pažastimi nešėsi vaiką. O po kita?",
+   "wrong": [
+    "Molinę deivę",
+    "Duonos kepalą"
+   ],
+   "answer": "Disertaciją",
+   "value": "Disertacija",
+   "text": "Taip ji pati pasakodavo. Vėliau tapo viena žinomiausių XX a. archeologių.",
+   "source": "Vikipedija (angl.): Marija Gimbutas"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "Where does the famous Emma Goldman line “If I can’t dance…” really come from?",
+  "wrong": [
+   "A court speech",
+   "A love letter"
+  ],
+  "answer": "A T-shirt",
+  "value": "1973",
+  "text": "A printer boiled down a passage from the memoirs of the Kaunas-born anarchist, who had died in 1940.",
+  "source": "Wikipedia: Emma Goldman",
+  "url": "https://en.wikipedia.org/wiki/Emma_Goldman",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Iš kur iš tikrųjų atsirado garsioji Emos Goldman frazė apie šokius ir revoliuciją?",
+   "wrong": [
+    "Iš kalbos teisme",
+    "Iš meilės laiško"
+   ],
+   "answer": "Nuo marškinėlių",
+   "value": "1973 m.",
+   "text": "Kaune gimusios anarchistės atsiminimų ištrauką marškinėlių spaustuvininkas sutraukė į vieną sakinį.",
+   "source": "Vikipedija (angl.): Emma Goldman"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "In 1935 Feliksas Vaitkus flew from New York to Kaunas. Where did he land?",
+  "wrong": [
+   "On a beach in France",
+   "On a lake in Sweden"
+  ],
+  "answer": "In a field in Ireland",
+  "value": "Ireland",
+  "text": "Fuel was running low after 23 hours of bad weather. His plane reached Lithuania in crates.",
+  "source": "Wikipedia: Lituanica II",
+  "url": "https://en.wikipedia.org/wiki/Lituanica_II",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "1935 m. Feliksas Vaitkus skrido iš Niujorko į Kauną. Kur jis nusileido?",
+   "wrong": [
+    "Paplūdimyje Prancūzijoje",
+    "Ant ežero Švedijoje"
+   ],
+   "answer": "Lauke Airijoje",
+   "value": "Airijoje",
+   "text": "Po 23 valandų kovos su blogu oru baigėsi degalai. Į Lietuvą lėktuvas atkeliavo supakuotas dėžėse.",
+   "source": "Vikipedija (angl.): Lituanica II"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "How did traveller Antanas Poška cross 318 km of Turkey in 1936?",
+  "wrong": [
+   "On a camel",
+   "On skis"
+  ],
+  "answer": "In chains",
+  "value": "318 km",
+  "text": "He had written an article about the Kurds, so he was marched to the border under arrest.",
+  "source": "Wikipedia: Antanas Poška",
+  "url": "https://en.wikipedia.org/wiki/Antanas_Po%C5%A1ka",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kaip keliautojas Antanas Poška 1936 m. įveikė 318 km per Turkiją?",
+   "wrong": [
+    "Ant kupranugario",
+    "Slidėmis"
+   ],
+   "answer": "Sukaustytas grandinėmis",
+   "value": "318 km",
+   "text": "Už straipsnį apie kurdus jį suėmė ir išvarė iki Bulgarijos sienos. Beveik visus jo užrašus atėmė.",
+   "source": "Vikipedija (angl.): Antanas Poška"
+  }
+ },
+ {
+  "cat": "zmones",
+  "level": "hard",
+  "q": "Navy captain Jonas Pleškys fled to Sweden in 1961. Which thriller did he help inspire?",
+  "wrong": [
+   "From Russia with Love",
+   "The Bourne Identity"
+  ],
+  "answer": "The Hunt for Red October",
+  "value": "1961",
+  "text": "Told to sail to Estonia, he turned his Soviet ship towards Gotland. A death sentence followed him.",
+  "source": "Wikipedia: Jonas Pleškys",
+  "url": "https://en.wikipedia.org/wiki/Jonas_Ple%C5%A1kys",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kapitonas Jonas Pleškys 1961 m. pabėgo į Švediją. Kokį trilerį įkvėpė ir jo istorija?",
+   "wrong": [
+    "„Iš Rusijos su meile“",
+    "„Borno tapatybė“"
+   ],
+   "answer": "„Raudonojo Spalio“ medžioklė",
+   "value": "1961 m.",
+   "text": "Gavęs įsakymą plaukti į Estiją, jis sovietų laivą pasuko Gotlando link. Už tai jį nuteisė mirti.",
+   "source": "Vikipedija (angl.): Jonas Pleškys"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "How did Duke Kęstutis get out of the Teutonic Knights’ castle in 1361?",
+  "wrong": [
+   "Hidden in a wine barrel",
+   "Down a rope of sheets"
+  ],
+  "answer": "Through a hole in the wall",
+  "value": "3 m of wall",
+  "text": "His servant Alfas broke through the thick wall. They rode off dressed as Teutonic Knights.",
+  "source": "Wikipedia: Kęstutis",
+  "url": "https://en.wikipedia.org/wiki/K%C4%99stutis",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kaip kunigaikštis Kęstutis 1361 m. pabėgo iš kryžiuočių pilies?",
+   "wrong": [
+    "Vyno statinėje",
+    "Virve iš paklodžių"
+   ],
+   "answer": "Pro skylę sienoje",
+   "value": "3 m siena",
+   "text": "Storą sieną pramušė tarnas Alfas. Abu išjojo apsirengę kryžiuočiais.",
+   "source": "Vikipedija (angl.): Kęstutis"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "What happened to the bricks of the Vilnius royal palace in 1799?",
+  "wrong": [
+   "Sunk in the Neris",
+   "Used to build a prison"
+  ],
+  "answer": "Sold to a merchant",
+  "value": "1799",
+  "text": "The buyer came from Kremenchuk in Ukraine. Two centuries later parliament voted to build the palace again.",
+  "source": "Wikipedia: Vilnius Castle Complex",
+  "url": "https://en.wikipedia.org/wiki/Vilnius_Castle_Complex",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kas 1799 m. nutiko Vilniaus Valdovų rūmų plytoms?",
+   "wrong": [
+    "Jas suvertė į Nerį",
+    "Iš jų pastatė kalėjimą"
+   ],
+   "answer": "Jas pardavė pirkliui",
+   "value": "1799 m.",
+   "text": "Pirkėjas buvo iš Kremenčuko Ukrainoje. Po dviejų šimtmečių Seimas nusprendė rūmus atstatyti.",
+   "source": "Vikipedija (angl.): Vilnius Castle Complex"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "Kaunas Fortress was under construction for over 30 years. How long did it hold out in 1915?",
+  "wrong": [
+   "11 weeks",
+   "11 months"
+  ],
+  "value": "11 days",
+  "text": "One fort alone had cost the tsar 850,000 roubles. The last extension was still unfinished.",
+  "source": "Wikipedia: Kaunas Fortress",
+  "url": "https://en.wikipedia.org/wiki/Kaunas_Fortress",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kauno tvirtovę statė daugiau nei 30 metų. Kiek ji atsilaikė 1915 m.?",
+   "wrong": [
+    "11 savaičių",
+    "11 mėnesių"
+   ],
+   "value": "11 dienų",
+   "text": "Vien Devintasis fortas carui kainavo 850 000 rublių. Paskutinio tvirtovės plėtimo taip ir nebaigė.",
+   "source": "Vikipedija (angl.): Kaunas Fortress"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "By the 1588 statute, a parent’s killer was sewn in a sack with a dog, a cat, a snake and…?",
+  "wrong": [
+   "A wolf",
+   "A pig"
+  ],
+  "value": "A hen",
+  "text": "The sack was then thrown into the water at the deepest spot.",
+  "source": "15min: crimes in the Third Statute",
+  "url": "https://www.15min.lt/naujiena/aktualu/istorija/ldk-istorija-nusikaltimai-ir-bausmes-treciajame-lietuvos-statute-582-415382",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Pagal 1588 m. Statutą tėvų žudiką kišdavo į maišą su šunimi, kate, žalčiu ir…?",
+   "wrong": [
+    "Vilku",
+    "Kiaule"
+   ],
+   "value": "Višta",
+   "text": "Tada maišą skandindavo giliausioje vietoje. Prieš tai nusikaltėlį dar vežiodavo po turgus.",
+   "source": "15min: Trečiojo Statuto bausmės"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "In 1921, what was in the Lithuanian diplomats’ railway car besides 4 kg of cocaine?",
+  "wrong": [
+   "10 tonnes of vodka",
+   "10 tonnes of gold coins"
+  ],
+  "answer": "10 tonnes of saccharin",
+  "value": "10 tonnes",
+  "text": "It was attached to a famine relief train for Russia. The foreign minister lost his post, then was acquitted.",
+  "source": "Wikipedia: Juozas Purickis",
+  "url": "https://en.wikipedia.org/wiki/Juozas_Purickis",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kas 1921 m. gabenta Lietuvos diplomatų vagone, be 4 kg kokaino?",
+   "wrong": [
+    "10 tonų degtinės",
+    "10 tonų aukso monetų"
+   ],
+   "answer": "10 tonų sacharino",
+   "value": "10 tonų",
+   "text": "Vagonas prikabintas prie paramos badaujantiems Rusijoje. Ministras Purickis neteko posto, vėliau jį išteisino.",
+   "source": "Vikipedija (angl.): Juozas Purickis"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "easy",
+  "q": "In 2001 builders in Vilnius dug into a grave of 3,269 people. Who were they?",
+  "wrong": [
+   "Plague victims",
+   "Teutonic Knights"
+  ],
+  "answer": "Napoleon’s soldiers",
+  "value": "3,269",
+  "text": "They died on the retreat from Moscow in 1812. Most were only in their twenties.",
+  "source": "In Your Pocket",
+  "url": "https://www.inyourpocket.com/vilnius/napoleon-in-lithuania-a-tragic-retreat_77503f",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "2001 m. Vilniuje statybininkai aptiko 3 269 žmonių kapą. Kas jie buvo?",
+   "wrong": [
+    "Maro aukos",
+    "Kryžiuočiai"
+   ],
+   "answer": "Napoleono kariai",
+   "value": "3 269",
+   "text": "Jie žuvo 1812 m. traukdamiesi iš Maskvos. Daugumai buvo vos dvidešimt su trupučiu.",
+   "source": "„In Your Pocket“ (angl.)"
+  }
+ },
+ {
+  "cat": "istorija",
+  "level": "hard",
+  "q": "In 1663 a man sat in a Vilnius castle cell for stealing something unusual. What?",
+  "wrong": [
+   "The bishop’s beard",
+   "A church tower clock"
+  ],
+  "answer": "A nobleman’s identity",
+  "value": "1663",
+  "text": "Peasant Buzelis posed as a missing noble and took his property. Then he escaped, probably with an official’s help.",
+  "source": "15min, 27 October 2013",
+  "url": "https://www.15min.lt/naujiena/aktualu/istorija/ldk-istorija-xvii-a-detektyvas-apsisaukelis-vilniaus-pilies-kalejime-582-380140",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Už kokią neįprastą vagystę 1663 m. vienas vyras sėdėjo Vilniaus pilies kalėjime?",
+   "wrong": [
+    "Už vyskupo barzdą",
+    "Už bokšto laikrodį"
+   ],
+   "answer": "Už bajoro tapatybę",
+   "value": "1663 m.",
+   "text": "Valstietis Buzelis apsimetė dingusiu bajoru ir pasiėmė jo turtą. Iš kalėjimo pabėgo, tikriausiai padedamas pareigūno.",
+   "source": "15min, 2013 m. spalio 27 d."
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "Since when has the temperature in Vilnius been measured regularly?",
+  "wrong": [
+   "1870",
+   "1918"
+  ],
+  "value": "1770",
+  "text": "The first thermometers came from London and hung by a north window. Few cities in Europe have a longer record.",
+  "source": "European Meteorological Society",
+  "url": "https://www.emetsoc.org/250-years-of-meteorological-observations-in-lithuania/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Nuo kurių metų Vilniuje reguliariai matuojama temperatūra?",
+   "wrong": [
+    "Nuo 1870 m.",
+    "Nuo 1918 m."
+   ],
+   "answer": "Nuo 1770 m.",
+   "value": "1770 m.",
+   "text": "Pirmieji termometrai atkeliavo iš Londono ir kabėjo prie šiaurinio lango. Ilgesnę istoriją turi vos keli Europos miestai.",
+   "source": "Europos meteorologų draugija (angl.)"
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "easy",
+  "q": "How did cars get to Rusnė during the flood of January 2013?",
+  "wrong": [
+   "Towed by boats",
+   "Lifted by helicopters"
+  ],
+  "answer": "Carried by tractors",
+  "value": "500+ a day",
+  "text": "Drivers rolled onto a platform and rode through the water on it. It cost the state 6,000 litas a day.",
+  "source": "Šilutės naujienos, 23 January 2013",
+  "url": "https://www.silutesnaujienos.lt/lt/perkela-i-rusne-per-dvidesimt-potvynio-paru-jau-prarijo-120-tukst-litu/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kaip automobiliai pasiekdavo Rusnę per 2013 m. sausio potvynį?",
+   "wrong": [
+    "Juos tempdavo valtys",
+    "Juos keldavo sraigtasparniai"
+   ],
+   "answer": "Juos veždavo traktoriai",
+   "value": "Per 500",
+   "text": "Tiek automobilių kasdien ant platformų perkeldavo per vandenį. Valstybei tai kainavo 6 000 litų per dieną.",
+   "source": "„Šilutės naujienos“, 2013 m. sausio 23 d."
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "How warm did it get in Druskininkai on New Year’s Day 2023?",
+  "wrong": [
+   "4.9 °C",
+   "9.9 °C"
+  ],
+  "value": "14.9 °C",
+  "text": "In Kybartai even the night stayed above 10 °C, which had never been recorded in a Lithuanian January.",
+  "source": "Vakarų ekspresas (Lithuanian)",
+  "url": "https://ve.lt/orai/2023-iaisiais-lietuvoje-16-silumos-rekordu-tendencijos-nedziugina",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek laipsnių šilumos buvo Druskininkuose 2023 m. sausio 1 d.?",
+   "wrong": [
+    "4,9 °C",
+    "9,9 °C"
+   ],
+   "value": "14,9 °C",
+   "text": "Kybartuose net naktį buvo daugiau kaip 10 laipsnių. Tokios šiltos sausio nakties Lietuvoje dar nebuvo užfiksuota.",
+   "source": "„Vakarų ekspresas“"
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "easy",
+  "q": "What carried off nearly 200 anglers on the Curonian Lagoon in March 2012?",
+  "wrong": [
+   "A waterspout",
+   "A runaway ferry"
+  ],
+  "answer": "Drifting ice",
+  "value": "About 190",
+  "text": "Two floes broke away on the same day, off Nida and Preila. By afternoon everyone was back, unharmed.",
+  "source": "15min, 2 March 2012",
+  "url": "https://www.15min.lt/naujiena/aktualu/nusikaltimaiirnelaimes/kursiu-mariose-atskilus-ledo-luitams-gelbejami-zvejai-59-200601",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kas 2012 m. kovą Kuršių mariose nunešė beveik 200 žvejų?",
+   "wrong": [
+    "Vandens viesulas",
+    "Pasileidęs keltas"
+   ],
+   "answer": "Atskilęs ledas",
+   "value": "Apie 190",
+   "text": "Tą pačią dieną prie Nidos ir Preilos atskilo dvi lytys. Iki vakaro visi jau buvo krante, sveiki.",
+   "source": "15min, 2012 m. kovo 2 d."
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "On 17 July 1958, how many 10-litre buckets of rain fell on each square metre in Nemajūnai?",
+  "wrong": [
+   "Almost 2",
+   "Almost 5"
+  ],
+  "answer": "Almost 14",
+  "value": "138.6 mm",
+  "text": "In one day. No Lithuanian weather station has recorded a wetter one.",
+  "source": "Meteorai.lt (Lithuanian)",
+  "url": "https://meteorai.lt/orai/rekordai/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek 10 litrų kibirų lietaus 1958 m. liepos 17 d. Nemajūnuose teko kvadratiniam metrui?",
+   "wrong": [
+    "Beveik 2",
+    "Beveik 5"
+   ],
+   "answer": "Beveik 14",
+   "value": "138,6 mm",
+   "text": "Per vieną parą. Lietesnės dienos Lietuvos meteorologijos stotys nėra užfiksavusios.",
+   "source": "Meteorai.lt"
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "In December 1999 a storm threw a Norwegian ship ashore near Palanga. When did it leave?",
+  "wrong": [
+   "The next morning",
+   "It’s still there"
+  ],
+  "answer": "In April",
+  "value": "4 months",
+  "text": "To get the Seines back to sea, people had to dig it its own channel.",
+  "source": "LRT",
+  "url": "https://www.lrt.lt/naujienos/lietuvoje/2/3035275/didziausios-audros-lietuvoje-i-kranta-ismestas-laivas-ir-suniokotas-palangos-tiltas",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "1999 m. gruodį audra prie Palangos į krantą išmetė norvegų laivą. Kada jis išplaukė?",
+   "wrong": [
+    "Kitą rytą",
+    "Jis ten tebestovi"
+   ],
+   "answer": "Balandį",
+   "value": "4 mėnesiai",
+   "text": "Kad „Seines“ grįžtų į jūrą, laivui teko iškasti atskirą kanalą.",
+   "source": "LRT"
+  }
+ },
+ {
+  "cat": "oras",
+  "level": "hard",
+  "q": "What was the lowest temperature in Molėtai on Lithuania’s warmest night, in August 2023?",
+  "wrong": [
+   "17.1 °C",
+   "21.1 °C"
+  ],
+  "value": "25.1 °C",
+  "text": "Meteorologists call a night tropical when it stays above 20 °C. This one beat that by five degrees.",
+  "source": "Vakarų ekspresas (Lithuanian)",
+  "url": "https://ve.lt/orai/2023-iaisiais-lietuvoje-16-silumos-rekordu-tendencijos-nedziugina",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Iki kiek laipsnių atvėso Molėtuose per šilčiausią Lietuvos naktį 2023 m. rugpjūtį?",
+   "wrong": [
+    "Iki 17,1 °C",
+    "Iki 21,1 °C"
+   ],
+   "answer": "Iki 25,1 °C",
+   "value": "25,1 °C",
+   "text": "Tropine vadinama naktis, kai neatvėsta iki 20 laipsnių. Ši tą ribą viršijo penkiais.",
+   "source": "„Vakarų ekspresas“"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "easy",
+  "q": "What did the Vilnius TV Tower turn into during EuroBasket 2011?",
+  "wrong": [
+   "A giant candle",
+   "A football trophy"
+  ],
+  "answer": "A basketball hoop",
+  "value": "170 m up",
+  "text": "The hoop was 35 metres across, with a 40-metre net.",
+  "source": "Wikipedia: Vilnius TV Tower",
+  "url": "https://en.wikipedia.org/wiki/Vilnius_TV_Tower",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kuo per 2011 m. Europos krepšinio čempionatą virto Vilniaus televizijos bokštas?",
+   "wrong": [
+    "Milžiniška žvake",
+    "Taure"
+   ],
+   "answer": "Krepšiu",
+   "value": "170 m",
+   "text": "Tokiame aukštyje pakabintas 35 metrų skersmens lankas su 40 metrų tinkleliu.",
+   "source": "Vikipedija (angl.): Vilnius TV Tower"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "How many times has Palanga’s huge amber, the Sun Stone, been stolen from the museum?",
+  "wrong": [
+   "Never",
+   "Five times"
+  ],
+  "answer": "Twice",
+  "value": "2 times",
+  "text": "It weighs 3.5 kg. In 1990 it was found within a month, in 2002 it came back for a reward.",
+  "source": "Lithuanian encyclopedia VLE",
+  "url": "https://www.vle.lt/straipsnis/saules-akmuo-1/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek kartų iš Palangos muziejaus pavogtas didysis gintaras „Saulės akmuo“?",
+   "wrong": [
+    "Nė karto",
+    "Penkis kartus"
+   ],
+   "answer": "Du kartus",
+   "value": "2 kartus",
+   "text": "Jis sveria 3,5 kg. 1990 m. rastas po mėnesio, o 2002 m. grąžintas už atlygį.",
+   "source": "Visuotinė lietuvių enciklopedija"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "Which rock band helped pay for Lithuania’s basketball team at the 1992 Olympics?",
+  "wrong": [
+   "Rolling Stones",
+   "Pink Floyd"
+  ],
+  "answer": "Grateful Dead",
+  "value": "1992",
+  "text": "They gave a cheque and let the team sell shirts with their skull. About 20,000 went in the first week.",
+  "source": "Snopes",
+  "url": "https://www.snopes.com/fact-check/grateful-dead-lithuania-basketball/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kokia roko grupė padėjo finansuoti Lietuvos krepšininkus 1992 m. olimpiadoje?",
+   "wrong": [
+    "„Rolling Stones“",
+    "„Pink Floyd“"
+   ],
+   "answer": "„Grateful Dead“",
+   "value": "1992 m.",
+   "text": "Grupė išrašė čekį ir leido pardavinėti marškinėlius su savo kaukole. Per pirmą savaitę nupirkta apie 20 000.",
+   "source": "„Snopes“ (angl.)"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "How many letters are in the longest Lithuanian word coined so far?",
+  "wrong": [
+   "23",
+   "33"
+  ],
+  "answer": "43",
+  "value": "43 letters",
+  "text": "It is about people who can never video-blog enough. The old champion, with 37, was about picking wood sorrel.",
+  "source": "TV3, 28 October 2024",
+  "url": "https://www.tv3.lt/naujiena/lietuva/nuo-tarmes-kuria-kalba-vos-80-zmoniu-iki-ilgiausio-zodzio-rekordo-ko-nezinome-apie-lietuviu-kalba-n1374086",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek raidžių turi ilgiausias iki šiol sugalvotas lietuviškas žodis?",
+   "wrong": [
+    "23",
+    "33"
+   ],
+   "answer": "43",
+   "value": "43 raidės",
+   "text": "nebeprisivaizdotinklaraštininkaujantiesiems. Anksčiau pirmavo 37 raidžių nebeprisikiškiakopūsteliaujantiesiems.",
+   "source": "TV3, 2024 m. spalio 28 d."
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "How many synonyms does the Lithuanian synonym dictionary give for “eiti”, to go?",
+  "wrong": [
+   "36",
+   "136"
+  ],
+  "value": "361",
+  "text": "One of them is “dramblioti”, to elephant along.",
+  "source": "TV3, 28 October 2024",
+  "url": "https://www.tv3.lt/naujiena/lietuva/nuo-tarmes-kuria-kalba-vos-80-zmoniu-iki-ilgiausio-zodzio-rekordo-ko-nezinome-apie-lietuviu-kalba-n1374086",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Kiek žodžio „eiti“ sinonimų pateikia sinonimų žodynas?",
+   "wrong": [
+    "36",
+    "136"
+   ],
+   "value": "361",
+   "text": "Tarp jų – sliūkinti, rypuoti ir net dramblioti.",
+   "source": "TV3, 2024 m. spalio 28 d."
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "In 1928 a Šiauliai paper ran the headline “Big fire in Šiauliai”. What was the story?",
+  "wrong": [
+   "A real fire",
+   "A theatre review"
+  ],
+  "answer": "An ad for sweets",
+  "value": "1928",
+  "text": "The Rūta sweet factory wanted attention for Easter. No fire, just candy.",
+  "source": "15min: Lithuanian chocolate",
+  "url": "https://www.15min.lt/gyvenimas/naujiena/maistas/lietuvisko-sokolado-idomybes-gaminamas-jau-100-metu-reklamos-su-ekstravagancija-1632-852694",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "1928 m. Šiaulių laikraštis paskelbė: „Didelis gaisras Šiauliuose“. Kas slypėjo po antrašte?",
+   "wrong": [
+    "Tikras gaisras",
+    "Teatro recenzija"
+   ],
+   "answer": "Saldainių reklama",
+   "value": "1928 m.",
+   "text": "Taip prieš Velykas dėmesio siekė saldainių fabrikas „Rūta“. Niekas nedegė.",
+   "source": "15min: lietuviško šokolado įdomybės"
+  }
+ },
+ {
+  "cat": "keistenybes",
+  "level": "hard",
+  "q": "What did Ludwika Byszewska, a guest in Vilnius in 1786, do at three in the morning?",
+  "wrong": [
+   "Fought a duel",
+   "Fed the bears"
+  ],
+  "answer": "Drank black coffee",
+  "value": "3 a.m.",
+  "text": "In her diary she called it Voltaire’s system. An hour later she was off on a trip to Antakalnis.",
+  "source": "Įdomioji istorija (Lithuanian)",
+  "url": "https://idomioji-istorija.lt/vilnieciai-ir-kava/",
+  "checked": "2026-12-23",
+  "lt": {
+   "q": "Ką 1786 m. Vilniuje viešėjusi Liudvika Byševska darė trečią valandą nakties?",
+   "wrong": [
+    "Kovėsi dvikovoje",
+    "Šėrė meškas"
+   ],
+   "answer": "Gėrė juodą kavą",
+   "value": "3 val. ryto",
+   "text": "Dienoraštyje ji tai vadino Voltero sistema. Po valandos jau išvyko į Antakalnį.",
+   "source": "„Įdomioji istorija“"
+  }
+ }
+]
