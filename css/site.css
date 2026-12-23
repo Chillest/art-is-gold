@@ -128,8 +128,9 @@ button { font: inherit; color: inherit; }
 .label h1 { margin: 22px 0 6px; font: 300 clamp(38px, 4vw, 56px)/1 var(--sans); letter-spacing: -0.03em; }
 .subtitle { margin: 0 0 24px; font: italic 400 21px/1.2 var(--serif); color: var(--gold); }
 .statement { margin: 0 0 28px; color: #d3ccbe; font: 400 19px/1.5 var(--serif); }
-.specs { margin: 0 0 28px; display: grid; gap: 10px; padding-top: 20px; border-top: 1px solid var(--line); }
-.specs div { display: grid; grid-template-columns: 10ch 1fr; gap: 10px; }
+/* The label column is as wide as its longest label, in either language. */
+.specs { margin: 0 0 28px; display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.specs div { display: contents; }
 .specs dt { color: var(--muted); }
 .specs dd { margin: 0; color: var(--paper); text-transform: none; letter-spacing: 0.02em; line-height: 1.6; }
 .open-alone { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--gold-dim); padding-bottom: 2px; }
