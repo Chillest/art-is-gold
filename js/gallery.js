@@ -1,6 +1,6 @@
 (() => {
   const works = [...(window.ART_EXHIBITS || [])]
-    .map(w => ({ ...w, path: w.id + '/' }))
+    .map(w => ({ ...w, path: w.id + '/', still: w.id + '/still.jpg' }))   // every room keeps a still.jpg (4:3) for the room list
     .sort((a, b) => a.id.localeCompare(b.id));
   const $ = id => document.getElementById(id);
 
@@ -91,50 +91,34 @@
     $('p-source').textContent = await measure(work);
   }
 
-  // ── The wall of rooms: newest first, plus the empty room for next month ──
+  // ── Rooms: one at a time ──
+  // Only the open room runs: changing rooms replaces the one iframe, so the last room is unloaded,
+  // not hidden. The list of rooms is stills, shown only once there is more than one room.
   function nextDrop() {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth() + 1, 1);
   }
 
   function buildWall() {
-    const next = nextDrop();
-    const nextId = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
-    const items = [];
-    for (const w of [...works].reverse()) {
-      items.push(`
-        <li class="room" data-id="${w.id}">
+    const many = works.length > 1;
+    $('btn-rooms').hidden = !many;
+    $('rooms-count').textContent = String(works.length).padStart(2, '0');
+    $('wall').innerHTML = many ? [...works].reverse().map(w => `
+        <li class="room${w.id === shown ? ' on' : ''}" data-id="${w.id}">
           <a href="#${w.id}" aria-label="${L(w.title)}, ${tr().no} ${pad3(w.no)}">
-            <div class="view" data-src="${withLang(w.path)}"><span class="room-no" aria-hidden="true">${pad3(w.no)}</span></div>
+            <div class="view">${w.still ? `<img src="${w.still}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="room-no" aria-hidden="true">${pad3(w.no)}</span></div>
             <div class="room-name"><strong>${L(w.title)}</strong><span class="mono">${fmtMonth(w.month)}</span></div>
           </a>
-        </li>`);
-    }
-    if (!works.some(w => w.month >= nextId)) {
-      items.push(`
-        <li class="room next">
-          <div class="view"><span class="countdown" data-countdown>--d --h</span></div>
-          <div class="room-name"><strong>${tr().untitled}</strong><span class="mono">${fmtMonth(nextId)}</span></div>
-        </li>`);
-    }
-    $('wall').innerHTML = items.join('');
-    $('archive-count').textContent = `${works.length} · ${tr().since(works[0] ? (lang === 'lt' ? works[0].month : fmtMonth(works[0].month)) : '–')}`;
-
-    // Rooms come alive only while on screen, so the GPU serves one piece at a time-ish.
-    const io = new IntersectionObserver(entries => {
-      for (const e of entries) {
-        const v = e.target, f = v.querySelector('iframe');
-        if (e.isIntersecting && !f) {
-          v.insertAdjacentHTML('afterbegin', `<iframe src="${v.dataset.src}" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`);
-        } else if (!e.isIntersecting && f) f.remove();
-      }
-    }, { rootMargin: '120px' });
-    document.querySelectorAll('.view[data-src]').forEach(v => io.observe(v));
-
-    $('rooms-nav').innerHTML = works.length > 1
-      ? works.map(w => `<a href="#${w.id}" data-id="${w.id}" aria-label="${L(w.title)}"><span>${pad3(w.no)}</span></a>`).join('')
-      : '';
+        </li>`).join('') : '';
   }
+  function roomsOpen(on) {
+    $('rooms').hidden = !on;
+    $('btn-rooms').setAttribute('aria-expanded', String(on));
+    if (on) { reading(false); $('rooms-close').focus(); }
+  }
+  $('btn-rooms').addEventListener('click', () => roomsOpen($('rooms').hidden));
+  $('rooms-close').addEventListener('click', () => roomsOpen(false));
+  $('wall').addEventListener('click', e => { if (e.target.closest('a')) roomsOpen(false); });
 
   // ── Countdown to the next room ──
   function tick() {
@@ -152,7 +136,7 @@
   $('btn-info').addEventListener('click', () => reading(!stage.classList.contains('reading')));
   $('btn-close').addEventListener('click', () => reading(false));
   addEventListener('keydown', e => {
-    if (e.key === 'Escape') reading(false);
+    if (e.key === 'Escape') { reading(false); roomsOpen(false); }
     if (e.key.toLowerCase() === 'i' && !e.metaKey && !e.ctrlKey && !e.altKey) reading(!stage.classList.contains('reading'));
   });
 
@@ -164,7 +148,6 @@
     idleTimer = setTimeout(() => stage.classList.add('idle'), 3500);
   }
   addEventListener('pointermove', wake, { passive: true });
-  addEventListener('scroll', wake, { passive: true });
   $('piece').addEventListener('load', () => {
     try {
       const w = $('piece').contentWindow;
@@ -179,7 +162,9 @@
   });
   addEventListener('hashchange', () => {
     const w = works.find(x => x.id === location.hash.slice(1));
-    if (w) { scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); show(w, true); }
+    if (w) show(w, true);
+    else if (location.hash === '#about') reading(true);
+    else if (location.hash === '#archive' && works.length > 1) roomsOpen(true);
   });
 
   // Every word of the shell, in the current language.
@@ -202,7 +187,7 @@
     applyLang();
     // Tell every open piece; they change their words in place, without reloading.
     document.querySelectorAll('iframe').forEach(f => { try { f.contentWindow.postMessage({ type: 'aig-lang', lang }, location.origin); } catch {} });
-    buildWall(); tick();                                  // the wall's live rooms reopen in the new language
+    buildWall(); tick();
     const w = works.find(x => x.id === shown); if (w) show(w, false, true);
   }
   $('btn-lang').addEventListener('click', () => setLang(lang === 'lt' ? 'en' : 'lt'));
@@ -214,7 +199,5 @@
   show(current());
   tick();
   setInterval(tick, 10000);
-  // The wall is built after load, so re-apply a #archive / #about anchor.
-  const anchor = document.getElementById(location.hash.slice(1));
-  if (anchor && anchor.tagName === 'SECTION') anchor.scrollIntoView();
+  if (location.hash === '#about') reading(true);       // the old About link opens the label
 })();

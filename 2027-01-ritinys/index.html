@@ -158,8 +158,8 @@
 <div class="hint" id="hint">Flick up to roll · steer it · keep it alive</div>
 <div class="fallback"><p id="nogl">This piece needs WebGL.</p></div>
 
-<script src="facts.js?v=4"></script>
-<script src="questions.js?v=1"></script>
+<script src="facts.js?v=5"></script>
+<script src="questions.js?v=2"></script>
 <script>
   if (window.top !== window.self) document.documentElement.classList.add('embedded');
   setTimeout(() => { if (!window.__ritinysStarted) document.documentElement.classList.add('failed'); }, 8000);
@@ -1085,8 +1085,9 @@ function settle() {
   const ci = catOf(bandOf(body.position.z));
   const fact = pickFact(ci);
   const d = roller ? roller.dist : null;
-  if (auto || !game) { present(fact, d); drawScore(false); }          // the roll made for you: just a fact
-  else {
+  if (auto) { auto = false; newGame(); }                              // the roll made for you on arrival asks the first question
+  if (!game) newGame();
+  {
     game.total += d; game.rolls++;
     onPlacard = quizOf(fact)
       ? { fact, metres: d, mode: 'ask', order: [0, 1, 2].sort(() => Math.random() - 0.5) }

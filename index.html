@@ -9,16 +9,13 @@
 <meta property="og:title" content="Art Is Gold">
 <meta property="og:description" content="One coded artwork a month.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307060a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e8c46a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/site.css?v=6">
 </head>
 <body>
 
 <header class="bar">
   <a class="mark" href="./" data-t-aria="home">ART<span>/</span>IS<span>/</span>GOLD</a>
-  <nav class="bar-nav">
-    <a href="#archive" data-t="rooms">Rooms</a>
-    <a href="#about" data-t="about">About</a>
-  </nav>
+  <button class="rooms-btn mono" id="btn-rooms" type="button" aria-haspopup="dialog" hidden><span data-t="rooms">Rooms</span> <b id="rooms-count"></b></button>
   <button class="lang-switch mono" id="btn-lang" type="button"><span data-l="lt">LT</span><span data-l="en">EN</span></button>
 </header>
 
@@ -37,13 +34,10 @@
     </div>
 
     <div class="tools">
-      <nav class="rooms-nav" id="rooms-nav" data-t-aria="rooms"></nav>
       <button class="tool" id="btn-full" type="button" data-t-aria="full">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg>
       </button>
     </div>
-
-    <a class="scroll-cue" href="#archive" data-t-aria="allRooms"><span></span></a>
 
     <aside class="label" id="label" data-t-aria="aboutPiece">
       <button class="label-close" id="btn-close" type="button" data-t-aria="close"><i></i></button>
@@ -57,26 +51,24 @@
         <div><dt data-t="source">Source</dt><dd id="p-source">–</dd></div>
       </dl>
       <a class="open-alone mono" id="btn-open" target="_blank" rel="noopener" data-t="openAlone">Open alone ↗</a>
+
+      <!-- About the gallery itself, kept here so the page never has to scroll. -->
+      <section class="about" id="about">
+        <p class="manifesto" data-t-html="manifesto">One coded artwork a&nbsp;month. Each one a&nbsp;room, open&nbsp;forever.</p>
+        <p class="foot mono"><span id="next-drop">Next room in –</span><span>© <span id="year"></span> Art Is Gold</span></p>
+      </section>
     </aside>
   </section>
 
-  <!-- Every month is a room. The wall shows them alive; names appear on approach. -->
-  <section class="rooms" id="archive" data-t-aria="allRooms">
-    <div class="rooms-head mono"><span data-t="rooms">Rooms</span><span id="archive-count"></span></div>
+  <!-- Every room, as a still: only when there is more than one. -->
+  <div class="rooms-overlay" id="rooms" role="dialog" aria-modal="true" data-t-aria="allRooms" hidden>
+    <button class="label-close" id="rooms-close" type="button" data-t-aria="close"><i></i></button>
     <ol class="wall" id="wall"></ol>
-  </section>
+  </div>
 
-  <section class="about" id="about">
-    <p class="manifesto" data-t-html="manifesto">One coded artwork a&nbsp;month. Each one a&nbsp;room, open&nbsp;forever.</p>
-  </section>
 </main>
 
-<footer class="foot mono">
-  <span>© <span id="year"></span> Art Is Gold</span>
-  <span id="next-drop">Next room in –</span>
-</footer>
-
-<script src="exhibits.js?v=4"></script>
-<script src="js/gallery.js?v=4"></script>
+<script src="exhibits.js?v=5"></script>
+<script src="js/gallery.js?v=5"></script>
 </body>
 </html>
