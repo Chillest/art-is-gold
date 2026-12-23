@@ -1,7 +1,11 @@
 # The poems she is made of
 
+Each language shows only its own poems. Texts from lt.wikisource.org and en.wikisource.org.
+
+# Lietuviškai
+
 ## Vytautas Mačernis (1921–1944), „Kartais žemė man atrodo“, 1943
-_Forehead. Source: lt.wikisource.org_
+_kakta_
 
 Kartais žemė man atrodo  
 Panaši į laužų krūvą;  
@@ -13,7 +17,7 @@ Kur kiekvienas daiktas giria
 Ritmą, kuriantį ir veikslų.  
 
 ## Vytautas Mačernis, „Visi tikėjimai – fantazijos žaislai“, 1943
-_Face. Source: lt.wikisource.org_
+_veidas_
 
 Visi tikėjimai – fantazijos žaislai:  
 Apie tikrovę nieko pasakyt negali.  
@@ -33,7 +37,7 @@ Ir, jei širdy tėvų tikėjimas atvėso,
 Jie naujo griebiasi karštai.  
 
 ## Vytautas Mačernis, „Miražai“, 1937
-_Neck. Source: lt.wikisource.org. The row of dashes before the last two lines is left out in the picture._
+_kaklas; brūkšnių eilutė prieš paskutines dvi eilutes praleista_
 
 Tenai, per dykumą, keleivis eina  
 Ir mato palmių vaizdą gražų.  
@@ -48,8 +52,91 @@ Kaip lapas kris jie tyruos, mirs kaip musės…
 O mes kur einam, kur keliaujam,  
 Kur eina visos dienos mūsų?  
 
+## Vytautas Mačernis, „Pabaiga“ iš „Vizijų“, 1942, ir „Kapuose“, 1938 (paskutinės 10 eilučių)
+_stiklas, plaukai, paltas, auksas, miestas_
+
+Už lango jau ne vakaras, ne vėjas. Tai nakties negyvos akys  
+Sustingę stebi sielos židiny begęstančius vaizdus,  
+Ir nerami širdis lyg paukštis, kurs kadais krantan saulėtan plakės,  
+Šiąnakt virš tuštumos sūpuoja ilstančius sparnus.  
+O Nebūtis, skausmu išpuošus mintį paskutinę,  
+Paženklina šiais žodžiais išsakytas svajones,  
+Ir šios nakties keleiviai, josios veidą atpažinę,  
+Iš siaubo metasi į nuodėmės gelmes liūdnas.  
+Žinau: ne jiems kovot prieš ją tą kovą sunkią ir nelygią,  
+Ne jiems praeiti žemę išdidžiai ramiu žingsniu,  
+Bet štai širdis vėl klieda apie naują ir prasmingą žygį,  
+Ir, degdamas liepsnoj, aš vėl regiu,  
+Kaip nykią naktį dykumų keliu smėlėtu,  
+Skausmingų abejonių lydima,  
+Tačiau be aimanų, be skundo, susikaupus ir iš lėto  
+Į priekį smelkiasi naujoji milžinų karta.  
+Jinai netrokšta pergalės. Ir žino, kad lauktoji pažinimo saulė  
+Pro nežinios tirštuosius debesis jai niekad nenušvis,  
+Bet išvidinio nerimo pilna ji veržias, nugali pasaulį  
+Ir pagaliau sumerkia tamsoje šviesos pasilgusias akis,  
+Aš ją regiu šiąnakt, senolių kambary prie lango susigūžęs,  
+Bet štai atėjo paskyrimo valanda:  
+Kurčioj tyloj nuaidi laikrodžio lediniai dūžiai,  
+Ir aš keliuos ir praveriu duris. Į veidus padvelkia tamsa.  
+Iš vienišų svajonių tik pakilęs, nuo regėjimo vaizdų apsvaigęs,  
+Iš karto netvirtai, parinkdamas žingsnius, einu,  
+Bet pamažu tvirtėja eisena ir netikrumas baigias,  
+Ir jau po kojom dunda vieškelis, vedąs ligi didžiųjų aukštumų.  
+Per antkapį, per kapą šaltą, akmeninį  
+Matau nežinomus veidus, akis, rankas.  
+Matau sugriautus jų namus ir jų tėvynę,  
+Kurion jau niekas neparves.  
+Raudokit, kapo akmenys, ir verkit, mirusieji,  
+Raudokit vidury nakties!  
+Pro jus vis eis visi kaip ėję  
+Ir jūsų verksmo negirdės.  
+Jei jūs neturite darbų dalios šventos,  
+Prakeiktos jūsų dulkės žemės viduriuos!  
+
+# English
+
+## Stephen Crane (1871–1900), "A man said to the universe", 1899
+_forehead_
+
+A man said to the universe:  
+"Sir I exist!"  
+"However," replied the universe,  
+"The fact has not created in me  
+A sense of obligation."  
+
+## Percy Bysshe Shelley (1792–1822), "Ozymandias", 1818
+_face_
+
+I met a traveller from an antique land  
+Who said: Two vast and trunkless legs of stone  
+Stand in the desert . . . Near them, on the sand,  
+Half sunk, a shattered visage lies, whose frown,  
+And wrinkled lip, and sneer of cold command,  
+Tell that its sculptor well those passions read  
+Which yet survive, stamped on these lifeless things,  
+The hand that mocked them, and the heart that fed:  
+And on the pedestal these words appear:  
+'My name is Ozymandias, king of kings:  
+Look on my works, ye Mighty, and despair!'  
+Nothing beside remains. Round the decay  
+Of that colossal wreck, boundless and bare  
+The lone and level sands stretch far away.  
+
+## W. B. Yeats (1865–1939), "The Second Coming", 1920, first stanza
+_neck_
+
+Turning and turning in the widening gyre  
+The falcon cannot hear the falconer;  
+Things fall apart; the centre cannot hold;  
+Mere anarchy is loosed upon the world,  
+The blood-dimmed tide is loosed, and everywhere  
+The ceremony of innocence is drowned;  
+The best lack all conviction, while the worst  
+Are full of passionate intensity.  
+
 ## Lord Byron (1788–1824), "Darkness", 1816
-_Glass, hair, coat and gold. Source: The Works of Lord Byron, ed. Coleridge and Prothero, vol. 4, en.wikisource.org_
+_glass, hair, coat, gold, city_
 
 I had a dream, which was not all a dream.  
 The bright sun was extinguished, and the stars  

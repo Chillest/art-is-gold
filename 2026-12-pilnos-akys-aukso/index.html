@@ -1,426 +1,201 @@
 <!doctype html>
-<html lang="en">
+<html lang="lt">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pilnos akys aukso · Art Is Gold No. 001</title>
-<meta name="description" content="Eyes full of gold. She looks into a light we never see, and the gold overflows.">
+<title>Pilnos akys aukso · Art Is Gold</title>
 <style>
-  :root {
-    --bg: #0a0809; --paper: #efe4cf; --muted: #e8c9a0; --gold: #f0b64a;
-    --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
-    --top: 14px;
-  }
-  .embedded { --top: 58px; }               /* clear the gallery's top bar */
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--paper); overflow: hidden; }
-  body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; opacity: 0; transition: opacity .8s ease; outline: none; }
-  .ready canvas { opacity: 1; }
-  .hint, .after { position: fixed; left: 0; right: 0; text-align: center; pointer-events: none; transition: opacity 1.2s ease; }
-  .hint { bottom: max(4.5vh, 22px); font: 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--paper); text-shadow: 0 0 12px #000, 0 0 4px #000; }
-  .hint.gone { opacity: 0; }
-  .after { bottom: max(4vh, 18px); opacity: 0; text-shadow: 0 0 24px #000, 0 0 8px #000; }
-  .after.show { opacity: 1; transition-duration: 3s; }
-  .after b { display: block; font: 300 clamp(34px, 5vw, 64px)/1.1 var(--serif); color: #fff0cd; }
-  .after span { font: italic 300 18px/1.6 var(--serif); color: #d9c39a; }
-  #mute { position: fixed; right: clamp(14px, 3vw, 40px); top: var(--top); font: 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); background: none; border: 1px solid rgba(240,182,74,.25); padding: 7px 10px; cursor: pointer; }
-  #mute:hover, #mute:focus-visible { color: var(--gold); border-color: var(--gold); }
-  @media (min-aspect-ratio: 21/20) { .hint, .after { right: 66%; } .embedded .hint, .embedded .after { bottom: 104px; } }
-  .fallback { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; font: 20px/1.5 var(--serif); }
-  .failed .fallback { display: grid; }
-  .failed .hint, .failed #mute { display: none; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .lang { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); display: flex; font: 12px/1 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; letter-spacing: .08em; }
+  .lang[hidden] { display: none; }
+  .lang button { all: unset; box-sizing: border-box; min-width: 40px; padding: 14px 10px; text-align: center; color: #9fb4c4; cursor: pointer; }
+  .lang button[aria-pressed="true"] { color: #ffd45e; }
+  .lang button:focus-visible { outline: 2px solid #ffd45e; outline-offset: -4px; }
 </style>
 </head>
 <body>
-<canvas id="scene" tabindex="0" aria-label="Painted portrait on near-black. A calm young woman looks up into a light from somewhere to the left. Her eyes glow, and liquid gold with circuit lines in it runs from them. Press and hold, or hold the space bar, and the gold spreads."></canvas>
-<div class="after" id="after" aria-live="polite"></div>
-<div class="hint" id="hint">Press and hold</div>
-<button id="mute" type="button" aria-pressed="false">Sound on</button>
-<div class="fallback"><p>This piece needs WebGL 2 and a connection.<br>Your eyes are safe for now.</p></div>
-
+<canvas id="scene" role="img"></canvas>
+<div class="lang" id="lang" hidden><button type="button" data-l="lt" lang="lt" aria-label="Lietuvių">LT</button><button type="button" data-l="en" lang="en" aria-label="English">EN</button></div>
 <script>
-  if (window.top !== window.self) document.documentElement.classList.add('embedded');
-  addEventListener('unhandledrejection', () => document.documentElement.classList.add('failed'));
-  setTimeout(() => { if (!window.__goldStarted) document.documentElement.classList.add('failed'); }, 20000);
-</script>
-<script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }
-</script>
-<script type="module">
 /*
-  Pilnos akys aukso (Eyes Full of Gold) — Art Is Gold No. 001 — December 2026
-  Lithuanian says "pilnos akys ašarų", eyes full of tears. These are full of gold.
-  The screen is never shown: it is the light on her face and the small windows in her eyes.
-  The figure is a drawing mannequin made from equations (sculpt.mjs), nobody's likeness. It only
-  says where skin, hair and gold are; three passes paint it flat, soften it and ink it.
+  Pilnos akys aukso (Eyes Full of Gold). She is set in verse, in the visitor's language.
+  Lithuanian, all by Vytautas Mačernis. Forehead: "Kartais žemė man atrodo" (1943). Face: "Visi tikėjimai – fantazijos žaislai" (1943).
+  Neck: "Miražai" (1937). Glass, hair, coat, gold and city: "Pabaiga" from "Vizijos" (1942) and "Kapuose" (1938).
+  English. Forehead: Stephen Crane, "A man said to the universe" (1899). Face: Percy Bysshe Shelley, "Ozymandias" (1818).
+  Neck: W. B. Yeats, "The Second Coming" (1920), first stanza. Everything else: Lord Byron, "Darkness" (1816).
+  1 the picture is drawn at 4 x 6 points per character, 2 every cell gets its letter, 3 the letters take the picture's colour.
+  Units: x 0 is the middle of her face, y runs down, she is 660 high.
 */
-import * as THREE from 'three';
-const $ = id => document.getElementById(id), root = document.documentElement;
-const ease = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+(() => {
+const POEMS = {"lt": {"brow": ["Kartais žemė man atrodo", "Panaši į laužų krūvą;", "Monotonišką, vienodą,", "Kur viskas suvirtę pūva.", "Kartais žemė man kaip tyras", "Ir darnus dievų paveikslas,", "Kur kiekvienas daiktas giria", "Ritmą, kuriantį ir veikslų."], "face": ["Visi tikėjimai – fantazijos žaislai:", "Apie tikrovę nieko pasakyt negali.", "Bet kas prarado juos visus, tas amžinai", "Turės klajot po liūdną Hado šalį.", "Sunku netekt pastogės ar namų,", "Sunku gyvent ir jaustis nuskriaustu, apleistu,", "Bet dar sunkiau netekt iliuzijų visų:", "Kartu svaiginančio narkotiko ir vaisto.", "Tokia jau prigimtis žmogaus:", "Gyvent ir dievinti ką nors – tolygu.", "Ir kaip skaudu, iš melo malonaus", "Nubudus, jaust visatos šaltį dygų.", "Bet žmonės mėgsta šilumą labiau nei tiesą", "Ir bijo pasilikt vieni net valandai vienai,", "Ir, jei širdy tėvų tikėjimas atvėso,", "Jie naujo griebiasi karštai."], "neck": ["Tenai, per dykumą, keleivis eina", "Ir mato palmių vaizdą gražų.", "Širdis taip godžiai siurbia paskutinę laimės dainą,", "O akys ieško vis naujų miražų.", "Suklumpa jis ir saujom smėlį žarsto,", "O vietoj vyno geria kaitrą tirštą.", "Nykus šešėlis neša tyrais juodą karstą", "Ir žiūri, kaip keleivis vienui vienas miršta.", "Ateis čia karavanas ir klajoklių gaujos;", "Kaip lapas kris jie tyruos, mirs kaip musės…", "O mes kur einam, kur keliaujam,", "Kur eina visos dienos mūsų?"], "flow": ["Už lango jau ne vakaras, ne vėjas. Tai nakties negyvos akys", "Sustingę stebi sielos židiny begęstančius vaizdus,", "Ir nerami širdis lyg paukštis, kurs kadais krantan saulėtan plakės,", "Šiąnakt virš tuštumos sūpuoja ilstančius sparnus.", "O Nebūtis, skausmu išpuošus mintį paskutinę,", "Paženklina šiais žodžiais išsakytas svajones,", "Ir šios nakties keleiviai, josios veidą atpažinę,", "Iš siaubo metasi į nuodėmės gelmes liūdnas.", "Žinau: ne jiems kovot prieš ją tą kovą sunkią ir nelygią,", "Ne jiems praeiti žemę išdidžiai ramiu žingsniu,", "Bet štai širdis vėl klieda apie naują ir prasmingą žygį,", "Ir, degdamas liepsnoj, aš vėl regiu,", "Kaip nykią naktį dykumų keliu smėlėtu,", "Skausmingų abejonių lydima,", "Tačiau be aimanų, be skundo, susikaupus ir iš lėto", "Į priekį smelkiasi naujoji milžinų karta.", "Jinai netrokšta pergalės. Ir žino, kad lauktoji pažinimo saulė", "Pro nežinios tirštuosius debesis jai niekad nenušvis,", "Bet išvidinio nerimo pilna ji veržias, nugali pasaulį", "Ir pagaliau sumerkia tamsoje šviesos pasilgusias akis,", "Aš ją regiu šiąnakt, senolių kambary prie lango susigūžęs,", "Bet štai atėjo paskyrimo valanda:", "Kurčioj tyloj nuaidi laikrodžio lediniai dūžiai,", "Ir aš keliuos ir praveriu duris. Į veidus padvelkia tamsa.", "Iš vienišų svajonių tik pakilęs, nuo regėjimo vaizdų apsvaigęs,", "Iš karto netvirtai, parinkdamas žingsnius, einu,", "Bet pamažu tvirtėja eisena ir netikrumas baigias,", "Ir jau po kojom dunda vieškelis, vedąs ligi didžiųjų aukštumų.", "Per antkapį, per kapą šaltą, akmeninį", "Matau nežinomus veidus, akis, rankas.", "Matau sugriautus jų namus ir jų tėvynę,", "Kurion jau niekas neparves.", "Raudokit, kapo akmenys, ir verkit, mirusieji,", "Raudokit vidury nakties!", "Pro jus vis eis visi kaip ėję", "Ir jūsų verksmo negirdės.", "Jei jūs neturite darbų dalios šventos,", "Prakeiktos jūsų dulkės žemės viduriuos!"]}, "en": {"brow": ["A man said to the universe:", "\"Sir I exist!\"", "\"However,\" replied the universe,", "\"The fact has not created in me", "A sense of obligation.\""], "face": ["I met a traveller from an antique land", "Who said: Two vast and trunkless legs of stone", "Stand in the desert . . . Near them, on the sand,", "Half sunk, a shattered visage lies, whose frown,", "And wrinkled lip, and sneer of cold command,", "Tell that its sculptor well those passions read", "Which yet survive, stamped on these lifeless things,", "The hand that mocked them, and the heart that fed:", "And on the pedestal these words appear:", "'My name is Ozymandias, king of kings:", "Look on my works, ye Mighty, and despair!'", "Nothing beside remains. Round the decay", "Of that colossal wreck, boundless and bare", "The lone and level sands stretch far away."], "neck": ["Turning and turning in the widening gyre", "The falcon cannot hear the falconer;", "Things fall apart; the centre cannot hold;", "Mere anarchy is loosed upon the world,", "The blood-dimmed tide is loosed, and everywhere", "The ceremony of innocence is drowned;", "The best lack all conviction, while the worst", "Are full of passionate intensity."], "flow": ["I had a dream, which was not all a dream.", "The bright sun was extinguished, and the stars", "Did wander darkling in the eternal space,", "Rayless, and pathless, and the icy Earth", "Swung blind and blackening in the moonless air;", "Morn came and went—and came, and brought no day,", "And men forgot their passions in the dread", "Of this their desolation; and all hearts", "Were chilled into a selfish prayer for light:", "And they did live by watchfires—and the thrones,", "The palaces of crownéd kings—the huts,", "The habitations of all things which dwell,", "Were burnt for beacons; cities were consumed,", "And men were gathered round their blazing homes", "To look once more into each other's face;", "Happy were those who dwelt within the eye", "Of the volcanos, and their mountain-torch:", "A fearful hope was all the World contained;", "Forests were set on fire—but hour by hour", "They fell and faded—and the crackling trunks", "Extinguished with a crash—and all was black.", "The brows of men by the despairing light", "Wore an unearthly aspect, as by fits", "The flashes fell upon them; some lay down", "And hid their eyes and wept; and some did rest", "Their chins upon their clenchéd hands, and smiled;", "And others hurried to and fro, and fed", "Their funeral piles with fuel, and looked up", "With mad disquietude on the dull sky,", "The pall of a past World; and then again", "With curses cast them down upon the dust,", "And gnashed their teeth and howled: the wild birds shrieked,", "And, terrified, did flutter on the ground,", "And flap their useless wings; the wildest brutes", "Came tame and tremulous; and vipers crawled", "And twined themselves among the multitude,", "Hissing, but stingless—they were slain for food:", "And War, which for a moment was no more,", "Did glut himself again:—a meal was bought", "With blood, and each sate sullenly apart", "Gorging himself in gloom: no Love was left;", "All earth was but one thought—and that was Death,", "Immediate and inglorious; and the pang", "Of famine fed upon all entrails—men", "Died, and their bones were tombless as their flesh;", "The meagre by the meagre were devoured,", "Even dogs assailed their masters, all save one,", "And he was faithful to a corse, and kept", "The birds and beasts and famished men at bay,", "Till hunger clung them, or the dropping dead", "Lured their lank jaws; himself sought out no food,", "But with a piteous and perpetual moan,", "And a quick desolate cry, licking the hand", "Which answered not with a caress—he died.", "The crowd was famished by degrees; but two", "Of an enormous city did survive,", "And they were enemies: they met beside", "The dying embers of an altar-place", "Where had been heaped a mass of holy things", "For an unholy usage; they raked up,", "And shivering scraped with their cold skeleton hands", "The feeble ashes, and their feeble breath", "Blew for a little life, and made a flame", "Which was a mockery; then they lifted up", "Their eyes as it grew lighter, and beheld", "Each other's aspects—saw, and shrieked, and died—", "Even of their mutual hideousness they died,", "Unknowing who he was upon whose brow", "Famine had written Fiend. The World was void,", "The populous and the powerful was a lump,", "Seasonless, herbless, treeless, manless, lifeless—", "A lump of death—a chaos of hard clay.", "The rivers, lakes, and ocean all stood still,", "And nothing stirred within their silent depths;", "Ships sailorless lay rotting on the sea,", "And their masts fell down piecemeal: as they dropped", "They slept on the abyss without a surge—", "The waves were dead; the tides were in their grave,", "The Moon, their mistress, had expired before;", "The winds were withered in the stagnant air,", "And the clouds perished; Darkness had no need", "Of aid from them—She was the Universe."]}};
+const cv = document.getElementById('scene'), gl = cv.getContext('webgl2', { antialias: false, alpha: false });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, { sin, cos, min, max, floor, abs, exp, ceil, round, PI } = Math;
+const mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const ask = new URLSearchParams(location.search);
+let set, W, H, S, OX, OY, cw, ch, cols, rows, t = 20, live = true;
 
-const hex = h => new THREE.Color().setStyle(h, THREE.LinearSRGBColorSpace);        // paint is mixed in screen colours
-// skin: shadow, mid, light, highlight. gold: ink, deep, body, light.
-const L = { bg: ['#0f0c0e', '#0a0809', '#1a1112', '#2a1814'], skin: ['#0f0a0a', '#2a1c1a', '#5a3d33', '#a87a60'], lip: '#7a2024', hair: ['#060506', '#3b2c2b'], suit: ['#0a090b', '#1a181c'], ink: '#080506',
-  gold: ['#3a1d07', '#a8681a', '#e2b04c', '#f8e3a1'], chip: .34, yaw: -.70, pitch: -.15, roll: -.03, y: -.10, h: 2.05, light: [-.80, .18, .56] };
-
-const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = true;
-const cam = new THREE.PerspectiveCamera(13, 1, 1, 60), scene = new THREE.Scene(), her = new THREE.Group(); scene.add(her);
-const uT = { value: 0 }, uGrow = { value: 0 }, uLit = { value: 1 }, uFlow = { value: 0 }, uBreath = { value: 0 }, uBlink = { value: 0 }, uPain = { value: 0 }, uGaze = { value: new THREE.Vector2() }, uTwist = { value: new THREE.Vector2() }, uLag = { value: new THREE.Vector2() }, uRes = { value: new THREE.Vector2() };
-
-const NOISE = /* glsl */`
-  float h13(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-  float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
-    return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),
-               mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z); }
-  float fbm(vec3 p){ return vn(p)*.5 + vn(p*2.03+7.1)*.25 + vn(p*4.1+3.7)*.125 + vn(p*8.2+1.3)*.0625; }`;
-
-// ── Pass 1: the mannequin writes notes, not colours ───────────────────
-// g0: view normal, depth · g1: what it is (1 skin 2 hair 3 suit 4 eye), how deep in gold, occlusion, strand · g2: where on her
-const OUT = `layout(location=0) out vec4 g0; layout(location=1) out vec4 g1; layout(location=2) out vec4 g2;`;
-const ALIVE = /* glsl */`
-  uniform float uBreath; uniform vec2 uTwist;
-  // the head turns, the shoulders stay behind and breathe
-  void alive(inout vec3 p, inout vec3 n){ float k = 1. - smoothstep(-1.45, -1.0, p.y); float a = -uTwist.x * k, c = cos(a), s = sin(a); mat2 m = mat2(c, -s, s, c); p.xz = m * p.xz; n.xz = m * n.xz;
-    float chest = smoothstep(-1.05, -1.9, p.y); p += vec3(p.x * .035, .030, .045) * uBreath * chest; }`;
-const bodyMat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { uT, uGrow, uFlow, uBreath, uTwist },
-  vertexShader: `in vec4 aux, aux2; out vec3 vN, vP; out vec4 vA, vM; out float vD; ${ALIVE}
-    void main(){ vec3 p = position, n = normal; alive(p, n); vN = normalMatrix * n; vP = position; vA = aux; vM = aux2; vec4 mv = modelViewMatrix * vec4(p, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `in vec3 vN, vP; in vec4 vA, vM; in float vD; ${OUT} uniform float uT, uGrow, uFlow; ${NOISE}
-    void main(){
-      vec2 e = vec2(abs(vP.x), vP.y); float wet = smoothstep(.45, .55, vA.z);
-      float jag = (vn(vec3(atan(vP.x + .05, .9) * 70., vP.y * 3., 1.)) - .5) * .035;
-      float crown = vP.y - (.60 - .30 * vP.x * vP.x - .55 * max(abs(vP.x) - .40, 0.)) + jag;
-      float id = vM.x > .5 || (crown > 0. && vM.y < .5 && vP.z > .0) ? 2. : vM.y > .5 ? 3. : wet > .5 ? 4. : 1.;
-      // Gold: rivers that found their own way down, and a thick spill around the eyes
-      float s = vP.x > 0. ? 1. : -1.; float w = fbm(vP * 3.1 + s * 2.), w2 = vn(vP * 13. + vec3(0., uFlow * 5., 0.)); float bead = vn(vec3(vP.x * 9., vP.y * 4.2 + uFlow * 4.2, 3.)); bead = smoothstep(.55, .85, bead);
-      float G = uGrow, up = smoothstep(.25, .95, G); float river = (.066 + G * 1.14 - vA.y) * 9. + (w - .47) * .20 + (w2 - .5) * .09 + bead * .20;
-      vec2 d = e - vec2(.285, -.10 - .05 * s); d.x *= d.x > 0. ? 1.15 : 1.5; d.y *= d.y > 0. ? 1.05 : .78;
-      river -= (smoothstep(.47, .54, e.x) + smoothstep(.05, .12, vP.y)) * 5. * (1. - up);
-      float spill = (.285 + G * .62 - length(d)) * 3.2 + (w - .47) * 1.5 + (w2 - .5) * .13;
-      spill -= (smoothstep(.20, .06, vP.z) * 3. + smoothstep(.05, .14, vP.y) * 1.6) * (1. - up); 
-      float gold = max(river, spill); gold -= (smoothstep(.17, .12, e.x) * smoothstep(-.07, -.02, vP.y) + smoothstep(1.25, .95, length((e - vec2(0., -.512)) / vec2(.235, .115))) * smoothstep(.30, .05, G) * .3) * 3. * (1. - up); gold -= smoothstep(.085, .05, length((e - vec2(.075, -.205)) * vec2(1., 1.3))) * 3. * (1. - up);
-      float lid = length((e - vec2(.27, .045)) * vec2(1., 1.9)); gold -= smoothstep(.185, .135, lid) * 3. * (1. - smoothstep(.80, .98, G));   // the eyes stay open
-      if (id > 3.5) gold = (-(e.y - .03) - .030 + smoothstep(.35, 1., G) * .125 + (w2 - .5) * .02 + .006 * sin(uT * 1.3 + vP.x * 22.) + .004 * sin(uT * 2.1 - vP.x * 41.)) * 14.;
-      if (id > 1.5 && id < 3.5) gold = -9.;
-      g0 = vec4(normalize(vN), vD); g1 = vec4(id, gold, vA.x, 0.); g2 = vec4(vP, 1.); }` });
-const hairMat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { uT, uBreath, uTwist, uLag },
-  vertexShader: `in vec3 tan3; in vec3 info; out vec3 vP, vT; out vec3 vI; out float vD; uniform float uT; uniform vec2 uLag; ${ALIVE}
-    void main(){ vec3 p = position; vec3 tn = tan3; alive(p, tn); float loose = info.x * info.x, lk = floor(info.y * 46.);
-      float gust = .55 + .45 * sin(uT * .31) * sin(uT * .17 + 1.);
-      p += vec3(sin(uT * .8 - p.y * 1.9 + lk * .4) + .5 * sin(uT * 1.7 - p.y * 3.7 + info.y * 40.), .0, cos(uT * .65 - p.y * 1.6 + lk * .5)) * .050 * gust * loose;
-      p.x += uLag.x * loose; p.y += uLag.y * loose * .5;
-      vec4 mv = modelViewMatrix * vec4(p, 1.); vec3 t = normalize(normalMatrix * tan3); vec2 n = normalize(vec2(-t.y, t.x) + 1e-5);
-      mv.xy += n * info.z; vP = p; vT = t; vI = vec3(info.xy, sign(info.z)); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `in vec3 vP, vT, vI; in float vD; ${OUT}
-    void main(){ g0 = vec4(normalize(vT), vD); g1 = vec4(2.5, -9., 1., vI.y); g2 = vec4(vP, 1.); }` });
-
-async function load() {
-  const res = await fetch(new URL('her.bin.gz', import.meta.url)); if (!res.ok) throw new Error(res.status);
-  let b = await res.arrayBuffer(); const sig = new Uint8Array(b, 0, 2);
-  if (sig[0] === 0x1f && sig[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  const dv = new DataView(b), V = dv.getUint32(0, true), N = dv.getUint32(4, true), m = Array.from({ length: 6 }, (_, i) => dv.getFloat32(8 + i * 4, true));
-  let o = 32; const p16 = new Uint16Array(b, o, V * 3); o += Math.ceil(V * 6 / 4) * 4;
-  const nor = new Int8Array(b, o, V * 4); o += V * 4; const aux = new Uint8Array(b, o, V * 4); o += V * 4; const aux2 = new Uint8Array(b, o, V * 4); o += V * 4;
-  const di = new Int32Array(b, o, N), index = new Uint32Array(N); for (let i = 0, s = 0; i < N; i++) index[i] = s += di[i];
-  const pos = new Float32Array(V * 3); for (let i = 0; i < V * 3; i++) { const a = i % 3; pos[i] = m[a] + p16[i] / 65535 * (m[a + 3] - m[a]); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
-  g.setAttribute('aux', new THREE.BufferAttribute(aux, 4, true)); g.setAttribute('aux2', new THREE.BufferAttribute(aux2, 4, true)); g.setIndex(new THREE.BufferAttribute(index, 1));
-  return { g, pos, nor, aux2, V };
+// ── type
+// everything here belongs to one language: letters of the other one never appear
+const PLACE = { lt: [['brow', 54], ['face', 214], ['neck', 336]], en: [['brow', 58, 40], ['face', 214, 48], ['neck', 338, 41]] };
+const WORDS = {
+  lt: ['Pilnos akys aukso', 'Portretas, sudėtas iš eilėraščių eilučių. Rami jauna moteris su plačiais akiniais, iš vienos pusės apšviesta žydrai, iš kitos rausvai. Stikle atsispindi degantis miestas, iš po jo teka skystas auksas iš krintančių raidžių. Už jos tamsus, tuščias miestas.'],
+  en: ['Eyes Full of Gold', 'Portrait set in lines of poetry. A calm young woman in a wide visor, lit cyan from one side and pink from the other. A burning skyline is reflected in the glass, and liquid gold made of falling letters runs from under it. Behind her, a dark and empty city.'] };
+const FW = 1024; let lang, L, FLOW, SET, NG, FH, stir = 0; const code = c => max(0, SET.indexOf(c));
+const wrap = (l, n) => { if (!n || l.length <= n) return [l]; let b = -1; for (let i = 0; i < l.length; i++) if (l[i] === ' ' && (b < 0 || abs(i - l.length / 2) < abs(b - l.length / 2))) b = i; return [l.slice(0, b), l.slice(b + 1)]; };
+function words() {
+  const T = POEMS[lang]; L = {}; for (const [k, , n] of PLACE[lang]) L[k] = T[k].flatMap(l => wrap(l, n));
+  FLOW = [...T.flow.join(' ') + '   ']; SET = [...new Set(' ' + Object.values(T).flat().join('') + '·')]; NG = SET.length; FH = ceil(FLOW.length / FW);
 }
-
-// ── Hair: every lock is one stroke, rooted in the scalp ───────────────
-function growHair({ pos, nor, aux2, V }) {
-  let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const roots = []; for (let i = 0; i < V; i++) { const y = pos[i * 3 + 1], z = pos[i * 3 + 2], x = Math.abs(pos[i * 3]); if ((aux2[i * 4] > 225 || (z > 0 && y > .615 - .30 * x * x)) && y > -.30 && z > -1.0) roots.push(i); }
-  const P = [], T = [], I = [], X = [], S = 30, n = 6200;
-  for (let k = 0; k < n; k++) {
-    const r = roots[(R() * roots.length) | 0]; let x = pos[r * 3], y = pos[r * 3 + 1], z = pos[r * 3 + 2];
-    const part = -.10 - .10 * z, side = x > part ? 1 : -1, id = R(), lock = Math.floor(id * 46), ph = lock * 2.399, stray = z < .1 && R() < .008;
-    const ln = (y > .3 ? 2.5 : 2.0) + .5 * R(); let dx = side * (.8 + .2 * R()), dy = .10, dz = z > .2 ? -.25 : -.35;
-    const w = .0045 + .011 * R() * R(), base = P.length / 3, pts = [], jx = (R() - .5) * .10, jz = (R() - .5) * .10;
-    for (let s = 0; s <= S; s++) {
-      pts.push([x, y, z]); const t = s / S, h = ln / S; dy -= .20;
-      const a = y * 5.2 + ph * .35, amp = .05 + .13 * t; dx += Math.sin(a) * amp + jx * .5; dz += Math.cos(a * .9 + 1.) * amp + jz * .5;
-      if (stray) { dx += Math.sin(t * 9 + ph) * .22; dz += Math.cos(t * 8 + ph) * .22; }
-      if (y < -.1) dx -= Math.sign(x) * Math.max(0, Math.abs(x) - .68) * 1.1;
-      const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l; x += dx * h; y += dy * h; z += dz * h;
-      const ex = x / .77, ey = (y - .40) / .87, ez = (z + .13) / .98, q = Math.hypot(ex, ey, ez), lim = 1 + .06 * id, kp = Math.max(0, Math.min(1, (y + .45) / .6));       // over the skull
-      if (q < lim && kp > 0) { x += (ex / q * lim * .77 - x) * kp; y += (ey / q * lim * .87 + .40 - y) * kp; z += (ez / q * lim * .98 - .13 - z) * kp; }
-      if (y < .62) { const zl = .16 - .10 * id + Math.max(0, y) * .60; if (z > zl) { z += (zl - z) * .6; if (dz > 0) dz = -.1; } }                  // off the face
-      if (y < .1 && y > -.95) { const m = .54 + .15 * id; if (Math.abs(x) < m && z > -.75) x += (side * m - x) * .3; }             // around the neck
+function atlas() {
+  const c = document.createElement('canvas'); c.width = 16 * cw; c.height = ceil(NG / 16) * ch; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textAlign = 'center';
+  x.font = `600 ${ch * .98}px ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,Menlo,monospace`;
+  SET.forEach((s, i) => { const X = i % 16 * cw, Y = floor(i / 16) * ch; x.save(); x.beginPath(); x.rect(X, Y, cw, ch); x.clip(); x.fillText(s, X + cw / 2, Y + ch * .76); x.restore(); }); return c;
+}
+// one verse line per row, centred on her; what is left of the row carries the lines around it
+let LINES = 0;
+function verses() {
+  const d = new Uint8Array(cols * rows * 2), mid = OX / cw; LINES = 0;
+  const PL = PLACE[lang]; PL.forEach(([k, y0], p) => {
+    const V = L[k], r0 = round((y0 * S + OY) / ch), from = p ? r0 - (p === 1 ? round(60 * S / ch) : 2) : 0, to = p < 2 ? round((PL[p + 1][1] * S + OY) / ch) - (p ? 2 : round(60 * S / ch)) : rows;
+    for (let r = max(0, from); r < min(rows, to); r++) {
+      const i = r - r0, n = V.length, at = j => V[((i + j) % n + n) % n], main = i >= 0 && i < n, l = [...at(0)], x0 = round(mid - l.length / 2);
+      const put = (x, c, v) => { if (x >= 0 && x < cols) { d[(r * cols + x) * 2] = code(c); d[(r * cols + x) * 2 + 1] = v; } };
+      l.forEach((c, z) => put(x0 + z, c, main ? LINES + i + 1 : 0));
+      let x = x0 - 1; for (let j = 1; x > mid - 60; j++) for (const c of [...(at(-j) + ' · ')].reverse()) put(x--, c, 0);
+      x = x0 + l.length; for (let j = 1; x < mid + 60; j++) for (const c of ' · ' + at(j)) put(x++, c, 0);
     }
-    for (let q = 0; q < 6; q++) for (let s = 1; s < S; s++) for (let j = 0; j < 3; j++) pts[s][j] = (pts[s - 1][j] + pts[s][j] * 2 + pts[s + 1][j]) / 4;
-    for (let s = 0; s <= S; s++) { const a = pts[Math.max(0, s - 1)], b = pts[Math.min(S, s + 1)], t = s / S, ww = w * Math.min(1, t * 6 + .3) * Math.pow(1 - t, .5) + .0006;
-      for (const e of [-1, 1]) { P.push(...pts[s]); T.push(b[0] - a[0], b[1] - a[1], b[2] - a[2]); I.push(t, id, e * ww); }
-      if (s < S) { const i = base + s * 2; X.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); } }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('tan3', new THREE.Float32BufferAttribute(T, 3)); g.setAttribute('info', new THREE.Float32BufferAttribute(I, 3)); g.setIndex(X);
-  const m = new THREE.Mesh(g, hairMat); m.frustumCulled = false; return m;
-}
-
-// ── Screen passes ─────────────────────────────────────────────────────
-const RT = (count, type) => new THREE.WebGLRenderTarget(4, 4, { count, type, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: count > 1 });
-const gb = RT(3, THREE.HalfFloatType), painted = RT(1, THREE.HalfFloatType), brushed = RT(1, THREE.HalfFloatType);
-for (const r of [painted, brushed]) r.texture.minFilter = r.texture.magFilter = THREE.LinearFilter;
-const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(); qs.add(quad);
-const pass = (u, f) => new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`, fragmentShader: `varying vec2 vUv; ${f}` });
-const pal = (n, a) => a.map((c, i) => `const vec3 ${n}${i} = vec3(${hex(c).toArray().map(v => v.toFixed(4)).join(',')});`).join('\n');
-const PAL = [pal('BG', L.bg), pal('SK', L.skin), pal('HR', L.hair), pal('ST', L.suit), pal('GO', L.gold), pal('LIP', [L.lip]), pal('INK', [L.ink])].join('\n');
-
-const CIRCUIT = /* glsl */`
-  float seg(vec2 p, vec2 b){ return length(p - b * clamp(dot(p, b) / dot(b, b), 0., 1.)); }
-  float board(vec2 p, float w){ vec2 c = floor(p), f = fract(p) - .5; float d = 9.;
-    float r = step(.44, h13(vec3(c, 1.))), l = step(.44, h13(vec3(c - vec2(1,0), 1.))), u = step(.50, h13(vec3(c, 2.))), b = step(.50, h13(vec3(c - vec2(0,1), 2.)));
-    if (r > .5) d = min(d, seg(f, vec2(.5,0))); if (l > .5) d = min(d, seg(f, vec2(-.5,0))); if (u > .5) d = min(d, seg(f, vec2(0,.5))); if (b > .5) d = min(d, seg(f, vec2(0,-.5)));
-    float n = r + l + u + b, t = smoothstep(.075 + w, .075 - w * .4, d); float R = length(f);
-    if (n < 1.5 || h13(vec3(c, 7.)) > .86) t = max(t * step(.17, R), smoothstep(.23 + w, .23 - w, R) - smoothstep(.11 + w, .11 - w, R)); return t; }
-  float chip(vec2 p, float w){ vec2 c = floor(p), f = abs(fract(p) - .5); if (h13(vec3(c, 11.)) < .72) return -1.;
-    vec2 s = vec2(.27, .23); float o = max(f.x - s.x, f.y - s.y); if (o > .11) return -1.;
-    float fr = smoothstep(.020 + w, .010, abs(o)), pins = step(.5, fract((f.x - s.x > f.y - s.y ? p.y : p.x) * 20.)) * step(.02, o); return max(fr, pins); }`;
-
-// Pass 2: flat paint
-const paint = pass({ g0: { value: gb.textures[0] }, g1: { value: gb.textures[1] }, g2: { value: gb.textures[2] }, uT, uRes, uLit, uGrow, uFlow, uBlink, uPain, uGaze, uL: { value: new THREE.Vector3(...L.light).normalize() }, uAsp: { value: 1 } }, `
-  uniform sampler2D g0, g1, g2; uniform float uT, uAsp, uLit, uGrow, uFlow, uBlink, uPain; uniform vec2 uGaze; uniform vec2 uRes; uniform vec3 uL; ${NOISE} ${CIRCUIT} ${PAL}
-  vec3 ramp(vec3 a, vec3 b, vec3 c, vec3 d, float t, float s){ return mix(mix(mix(a, b, smoothstep(.26 - s, .26 + s, t)), c, smoothstep(.52 - s, .52 + s, t)), d, smoothstep(.82 - s, .82 + s, t)); }
-  void main(){
-    vec2 sp = vec2(vUv.x * uAsp, vUv.y);
-    // a hand is never exact: every edge is looked up slightly off
-    vec2 wob = (vec2(vn(vec3(sp * 60., 1.)), vn(vec3(sp * 60., 2.))) - .5) * .0035; vec2 uv = vUv + wob * vec2(1. / uAsp, 1.);
-    vec4 a = texture2D(g0, uv), b = texture2D(g1, uv), c = texture2D(g2, uv);
-    float stroke = fbm(vec3(sp * vec2(9., 5.), 3.)), dab = vn(vec3(sp * vec2(70., 26.), 5.)) - .5;
-    vec3 col = mix(BG0, BG1, smoothstep(.30, .62, stroke + (vUv.y - .5) * -.25));
-    // The screen is out of frame. What is left of it is warmth, laid on in flat strokes from that side
-    float far = length((vec2(sp.x, vUv.y) - vec2(-.25, .60)) * vec2(1., .85)) + (stroke - .47) * .42 + dab * .05;
-    col = mix(col, BG2, smoothstep(.86, .80, far - uLit * .16) * .55); col = mix(col, BG2, smoothstep(.62, .57, far - uLit * .14) * .6); col = mix(col, BG3, smoothstep(.40, .36, far - uLit * .10) * .75);
-    float al = 0., ft = 0., ly = 0., lip = 0., u = 0., v = 0.;
-    if (b.x > .5) {
-      vec3 n = normalize(a.xyz); float id = b.x, ao = b.z; vec3 P = c.xyz; vec2 e = vec2(abs(P.x), P.y); al = 1.;
-      float lam = dot(n, uL) * .5 + .5; float t = lam * mix(.55, 1., smoothstep(.15, .85, ao)) + dab * .06 + (stroke - .47) * .05;
-      // its picture falls across her as moving windows of light
-      vec2 pj = vec2(P.z * .8 - P.x * .6, P.y - P.x * .15) * vec2(3.1, 4.2) + vec2(0., .3); vec2 pc = floor(pj), pf = abs(fract(pj) - .5); float beam = vn(vec3(pc * 1.7, uT * .35)); float win = smoothstep(.48, .40, max(pf.x, pf.y)) * smoothstep(.35, .65, beam);
-      t += (win * .065 - .028 + (uLit - 1.) * .16) * smoothstep(.45, .8, lam);
-      if (id < 1.5) {
-        t = (t - .34) * 1.55; col = ramp(SK0, SK1, SK2, SK3, t, .060);
-        col = mix(col, vec3(.52,.10,.09), smoothstep(.62, .95, 1. - n.z) * smoothstep(.1, .6, n.x) * .6);
-        ly = P.y + .512; lip = smoothstep(1.05, .85, length(vec2(e.x / .205, ly / (ly > 0. ? .070 : .088) / (1. - .35 * min(e.x / .205, 1.))))) * step(.5, P.z);
-        vec3 lc = LIP0 * (.50 + .58 * smoothstep(.30, .75, lam + dab * .12)) + vec3(.22) * smoothstep(.80, .86, lam) * step(ly, 0.); col = mix(col, lc, lip);
-        ft = max(lip * smoothstep(.013, .004, abs(ly + .002 + .012 * cos(e.x * 26.) * step(e.x, .12))), smoothstep(.10, .02, abs(lip - .5)) * .0);
-        col = mix(col, INK0, lip * smoothstep(.013, .004, abs(ly + .002 + .012 * cos(e.x * 26.) * step(e.x, .12))) * .9);
-        // eyes
-        u = (e.x - .27) / .155; v = e.y - .03 - (e.x - .27) * .13;
-        float bw = .020 * smoothstep(.48, .28, e.x) + .004, by = .205 + .055 * sin((e.x - .09) * 5.2) - .03 * smoothstep(.3, .46, e.x) + uPain * (.030 * smoothstep(.24, .09, e.x) - .012 * smoothstep(.20, .34, e.x));
-        float brow = smoothstep(bw, bw * .5, abs(e.y - by) + (vn(vec3(P.x * 150. + P.y * 90., P.y * 24., 1.)) - .5) * .012) * smoothstep(.09, .13, e.x) * smoothstep(.49, .45, e.x) * step(.3, P.z); col = mix(col, INK0, brow * .92);
-        ft = max(ft, brow * .55); float top = v - .066 * (1. - u * u) * (1. - .25 * uPain); float th = .017 * (1.15 - u * u * .4); col = mix(col, INK0, smoothstep(th, th * .55, abs(top - .006)) * step(abs(u), 1.10) * step(.3, P.z));
-          col = mix(col, SK0, .55 * smoothstep(.010, .003, abs(v - .066 * (1. - u * u) - .040)) * step(abs(u), 1.));
-      } else if (id < 2.75) {
-        float shine = id > 2.25 ? pow(1. - abs(dot(n, normalize(uL + vec3(0., -.2, .6)))), 5.) : pow(max(lam, 0.), 3.) * vn(vec3(atan(P.x, P.y - .1) * 50., P.z * 1.4, 2.));
-        float lk = h13(vec3(floor(b.w * 46.), 3., 1.)), s1 = h13(vec3(floor(b.w * 5000.), 1., 1.)); float side = smoothstep(.45, -.55, P.x * .3 + P.z * -1.1 + .2); float th = id > 2.25 ? .80 - lk * .45 - s1 * .16 : .42; col = mix(HR0, HR1, smoothstep(th, th + .12, shine) * (id > 2.25 ? .35 + .65 * lk : 1.)); if (id > 2.25) { col = mix(col, GO2 * .75, smoothstep(.86, .93, s1) * smoothstep(.45, .8, shine) * .55); }
-      } else if (id < 3.5) { col = mix(ST0, ST1, smoothstep(.62, .70, t)); float sw = abs(fract(P.y * 3.2 + e.x * 1.1) - .5); col = mix(col, INK0, smoothstep(.02, .008, sw) * .8);
-      } else {
-        vec2 ec = e - vec2(.27, .03), gz = vec2(P.x - sign(P.x) * .27, P.y - .035) - uGaze;
-        float g = length(gz * vec2(.92, 1.)) + (vn(vec3(atan(gz.y, gz.x) * 6., 1., uT * .4)) - .5) * .014;
-        col = mix(vec3(1.,.93,.62), vec3(1.,.66,.14), smoothstep(.010, .046, g)); col = mix(col, vec3(.86,.32,.03), smoothstep(.046, .078, g)); col = mix(col, vec3(.24,.05,.01), smoothstep(.080, .125, g));
-        col = mix(col, vec3(.42,.10,.01), smoothstep(.0085, .003, abs(g - .071)) * .8);      // what is left of the iris
-        // the only place the screens can be seen: a curved wall of tiny windows, reflected
-        vec2 rf = gz * .55 + (gz + uGaze) * .45 + vec2(.018, 0.); rf *= 1. + dot(rf, rf) * 26.; vec2 rw = rf * vec2(25., 33.), rc = floor(rw), rq = abs(fract(rw) - .5); float rb = h13(vec3(rc, floor(uT * .7 + h13(vec3(rc, 2.)) * 5.)));
-        float pane = step(max(rq.x, rq.y), .36) * smoothstep(.095, .070, length(rf * vec2(.85, 1.))); col = mix(col, mix(vec3(.93,.36,.04), vec3(1.,.98,.86), step(.42, rb)), pane * (.25 + .6 * step(.42, rb)) * uLit);
-        // lids
-        u = (e.x - .27) / .155; v = e.y - .03 - (e.x - .27) * .13; float arc = 1. - u * u, ld = v - mix(.075, -.046, uBlink) * arc;
-        vec3 lidc = ramp(SK0, SK1, SK2, SK3, (lam * .92 - .34) * 1.55 + dab * .06, .060); lidc = mix(lidc, vec3(.52,.16,.08), .30 * uLit);
-        col *= 1. - .55 * smoothstep(-.030, .0, ld); col = mix(col, lidc, smoothstep(-.002, .002, ld)); col = mix(col, INK0, smoothstep(.012, .005, abs(ld)));
-      }
-      // Gold: plates of flat colour, divided by ink
-      float gd = b.y; float edge = smoothstep(-.03, .03, gd);
-      if (edge > 0.) {
-        vec3 F = P * vec3(.80, .52, .80) + vec3(0., uFlow, uT * .012);
-        vec3 wp = vec3(fbm(F * 2.6), fbm(F * 2.6 + 5.2), fbm(F * 2.6 + 9.7)) - .47; float m = fbm(F * 2.1 + wp * 2.6);
-        float hgt = m * 1.05 + (lam - .5) * .42 + .10 * smoothstep(.55, .85, vn(vec3(P.x * 9., P.y * 4.2 + uFlow * 4.2, 3.))) + clamp(gd, 0., .5) * .22 + dab * .05;
-        vec3 g = ramp(GO0, GO1, GO2, GO3, (hgt - .24) * 1.55, .022);
-        float k = m * 10., id2 = abs(fract(k) - .5), fw = fwidth(k) + .001; float lw = 1.1 + 2.6 * vn(P * 7.);
-        float line = (1. - smoothstep(lw * .5, lw * .5 + 1.1, (.5 - id2) / fw)) * smoothstep(.02, .12, gd);
-        g = mix(g, GO0, line * .88);
-        g = mix(g, GO3, smoothstep(.16, .10, abs(gd - .17)) * smoothstep(.55, .70, lam) * .55);            // the lip of the spill catches light
-        // where it overheats, the board shows
-        vec2 bp = vec2(atan(P.x, P.z + .25) * .9, P.y); float beat = floor(uT * 6.), row = floor(bp.y * 26.), gl = step(.93, h13(vec3(row, beat, 3.))); bp.x += gl * (h13(vec3(row, beat, 8.)) - .5) * .16;
-        float z = smoothstep(.0, .035, fbm(vec3(bp * 2.3 + 13.7, uT * .05)) + (h13(vec3(floor(bp * vec2(11., 19.)), floor(uT * .8))) - .5) * .10 - (.60 - .05 * uGrow) + .14 * exp(-dot((e - vec2(.42, -.27)) * vec2(4.5, 5.5), (e - vec2(.42, -.27)) * vec2(4.5, 5.5))) - .16 * smoothstep(.30, .16, length((e - vec2(.27, .06)) * vec2(1., 1.2))) - .22 * exp(-dot((e - vec2(0., -.50)) * vec2(2.6, 5.), (e - vec2(0., -.50)) * vec2(2.6, 5.)))) * smoothstep(.05, .14, gd);
-        if (z > 0.) { float w = fwidth(bp.y); float ch = chip(bp * 4.6, w * 4.6), tr = ch >= 0. ? ch : max(board(bp * 21., w * 21.), .0);
-          vec3 sub = mix(GO0 * .55, INK0, .35); vec3 cop = mix(GO2, GO3, step(.5, vn(vec3(bp * 5., uT * .6)))); if (gl > 0.) { sub = vec3(.55,.08,.05); cop = vec3(1.,.96,.84); } g = mix(g, mix(sub, cop, tr), z); }
-        if (id < 1.5) { vec2 lc2 = vec2(e.x - .27, v + .040 * (1. - u * u)); float shut = smoothstep(.011, .004, abs(lc2.y)) * step(abs(u), 1.08) * step(.3, P.z) * smoothstep(.80, .98, uGrow); g = mix(g, GO0, max(ft, shut) * .92); g = mix(g, GO1, lip * .45); }
-        else if (id > 3.5) { float u = (e.x - .27) / .155, v = e.y - .03 - (e.x - .27) * .13; g = mix(g, GO0, smoothstep(.011, .004, abs(v + .040 * (1. - u * u))) * smoothstep(.80, .98, uGrow) * .92); }
-        col = mix(col, g, smoothstep(.0, .012, gd));
-        col = mix(col, GO0 * .6, smoothstep(2.6, 1.2, abs(gd - .012) / (fwidth(gd) + .0004)) * .9);
-      }
-      if (id < 1.5) { vec2 ec = e - vec2(.27, .03); col += vec3(.55,.20,.03) * exp(-dot(ec, ec) * 60.) * .55 * uLit * (1. - .75 * uBlink) * (1. - edge); }
-    }
-    gl_FragColor = vec4(col, al); }`);
-
-// Pass 3: the brush. Each pixel takes the calmest neighbouring patch (Kuwahara)
-const brush = pass({ t: { value: painted.texture }, uRes }, `uniform sampler2D t; uniform vec2 uRes;
-  void main(){ vec2 px = 1. / uRes; float R = clamp(uRes.y / 300., 2., 4.); vec3 best = vec3(0.); float bv = 1e9; vec3 c0 = texture2D(t, vUv).rgb;
-    for (int s = 0; s < 8; s++) { float a = float(s) * .7854; vec2 d = vec2(cos(a), sin(a)), q = vec2(-d.y, d.x); vec3 m = vec3(0.), v = vec3(0.); float n = 0.;
-      for (int i = 0; i < 4; i++) for (int j = -1; j <= 1; j++) { vec3 c = texture2D(t, vUv + (d * float(i) * R * .5 + q * float(j) * float(i) * R * .22) * px).rgb; m += c; v += c * c; n += 1.; }
-      m /= n; v = abs(v / n - m * m); float k = v.r + v.g + v.b; if (k < bv) { bv = k; best = m; } }
-    gl_FragColor = vec4(mix(best, c0, .28), 1.); }`);
-
-// Pass 4: ink, long drips, flecks, paper
-const ND = 30, drips = Array.from({ length: ND }, () => new THREE.Vector4(-9, 0, 0, 0));
-const ink = pass({ t: { value: brushed.texture }, g0: { value: gb.textures[0] }, g1: { value: gb.textures[1] }, g2: { value: gb.textures[2] }, uT, uRes, uFl: uFlow, uAsp: { value: 1 }, uD: { value: drips }, uK: { value: 1 } }, `
-  uniform sampler2D t, g0, g1, g2; uniform vec2 uRes; uniform float uT, uAsp, uK, uFl; uniform vec4 uD[${ND}]; ${NOISE} ${CIRCUIT} ${PAL}
-  void main(){ vec2 px = 1. / uRes, sp = vec2(vUv.x * uAsp, vUv.y); vec2 wob = (vec2(vn(vec3(sp * 34., 1.)), vn(vec3(sp * 34., 2.))) - .5) * .0030; vec2 uv = vUv + wob * vec2(1. / uAsp, 1.);
-    vec3 col = texture2D(t, vUv).rgb; float w = uRes.y / 900. * (.7 + 1.1 * vn(vec3(sp * 14., 7.)));
-    // contour: where depth or direction breaks
-    vec4 c = texture2D(g0, uv), m = texture2D(g1, uv); float dz = 0., dn = 0., di = 0.;
-    for (int i = 0; i < 4; i++) { vec2 o = i == 0 ? vec2(1,0) : i == 1 ? vec2(-1,0) : i == 2 ? vec2(0,1) : vec2(0,-1); vec4 a = texture2D(g0, uv + o * px * w), b = texture2D(g1, uv + o * px * w);
-      float inA = step(.5, b.x), inC = step(.5, m.x); dz = max(dz, inA * inC * (c.w - a.w)); di = max(di, abs(inA - inC) * (1. - step(2.2, b.x) * step(b.x, 2.8))); if (m.x < 2.2 && b.x < 2.2 && inA * inC > 0.) dn = max(dn, 1. - dot(a.xyz, c.xyz)); }
-    float hairy = step(2.2, m.x) * step(m.x, 2.8); float line = max(smoothstep(.05, .10, dz) * (1. - hairy), max(smoothstep(.14, .32, dn) * .75 * (1. - step(.0, m.y)), di * (1. - hairy)));
-    col = mix(col, INK0, line * .92);
-    // flecks, thrown up from below
-    for (int l = 0; l < 3; l++) { float s = l == 0 ? 16. : l == 1 ? 34. : 70.; vec2 g = sp * s + vec2(float(l) * 7.3, -uT * .05 * float(l + 1)); vec2 k = floor(g); float r = h13(vec3(k, float(l)));
-      float dens = (l == 0 ? .003 : .010) + .26 * smoothstep(.45, .0, vUv.y) * pow(vn(vec3(sp * 4., 3.)), 3.) * float(l); if (r < dens) { vec2 o = vec2(h13(vec3(k, 4.)), h13(vec3(k, 5.))) * .6 + .2; vec2 f = fract(g) - o; float rad = (.05 + .13 * h13(vec3(k, 6.))) * (1. + .5 * (vn(vec3(g * 5., 1.)) - .5));
-        float d = length(f * vec2(1., .85)); if (m.x < .5 || l == 2) { float ow = 1.6 * s / uRes.y; if (l == 0) col = mix(col, GO0, smoothstep(rad + ow * 1.6, rad + ow * .6, d)); col = mix(col, mix(GO1, GO3, step(f.x + f.y * -1., .02 * float(1 - l)) * .8 + .1), smoothstep(rad + ow * .5, rad - ow * .5, d)); } } }
-    // drips: plumb lines of gold
-    for (int i = 0; i < ${ND}; i++) { vec4 d = uD[i]; if (d.x < -5. || d.z <= 0.) continue; vec4 pa = uD[i >= ${ND / 2} ? i - ${ND / 2} : i]; if (texture2D(g1, vec2(pa.x / uAsp, pa.y)).y < .0) continue; float y = d.y - sp.y; if (y < -.004 || y > d.z + .02) continue; float k = clamp(y / d.z, 0., 1.);
-      float wd = d.w * (i >= ${ND / 2} ? smoothstep(-.1, 1., k) : .30 + .55 * smoothstep(0., .05, y) + .75 * smoothstep(.72, 1., vn(vec3(float(i) * 3., (sp.y + uFl * 1.6) * 13., 2.))) + .18 * (vn(vec3(sp.y * 30., float(i), 1.)) - .5)); wd = mix(wd, wd * 1.55, smoothstep(.022, .0, abs(y - d.z)));
-      float dx = abs(sp.x - d.x - (vn(vec3(sp.y * 5., float(i), 4.)) - .5) * .0016); float o = y > d.z ? length(vec2(dx, y - d.z)) - wd : dx - wd; float ow = 1. / uRes.y;
-      col = mix(col, GO0 * .7, smoothstep(ow * 2., ow * .8, o)); float sh = (sp.x - d.x) / wd; vec3 g = sh < -.25 ? GO1 : sh < .35 ? GO3 : GO2; g = mix(g, GO1, step(.62, vn(vec3((sp.y + uFl * 1.6) * 55., float(i), 9.)))* .6); col = mix(col, g, smoothstep(ow * .4, -ow * .6, o)); }
-    // paper
-    float gr = h13(vec3(gl_FragCoord.xy, 1.)) - .5, tooth = vn(vec3(gl_FragCoord.xy * .35, 2.)) - .5; col += gr * .022 + tooth * .020; vec2 v = vUv - .5; col *= 1. - dot(v, v) * .28;
-    gl_FragColor = vec4(col, 1.); }`);
-
-// ── Drips start on her skin and fall straight down the page ───────────
-let anchors = [], proj = new THREE.Vector3();
-function placeDrips({ pos, nor, V }) {
-  let seed = 5; const R = () => (seed = seed * 48271 % 2147483647) / 2147483647, want = [];
-  for (const [x, y] of [[-.27, -.30], [.17, -.34], [.27, -.42], [.37, -.36], [.47, -.40]]) want.push([x, y]);
-  // and along the jaw: the lowest point of her face on each line
-  for (const x of [-.24, -.13, -.05, .04, .11, .19, .27, .35, .43]) { let y = 9; for (let i = 0; i < V; i++) if (pos[i * 3 + 2] > .28 && Math.abs(pos[i * 3] - x) < .02 && pos[i * 3 + 1] > -1.02 && nor[i * 4 + 1] < -20) y = Math.min(y, pos[i * 3 + 1]); if (y < 9) want.push([x, y + .03]); }
-  for (const [x, y] of want) { let b = -1, bd = 1e9; for (let i = 0; i < V; i++) { if (pos[i * 3 + 2] < .1) continue; const d = (pos[i * 3] - x) ** 2 + (pos[i * 3 + 1] - y) ** 2; if (d < bd) { bd = d; b = i; } }
-    { const n = new THREE.Vector3(nor[b * 4], nor[b * 4 + 1], nor[b * 4 + 2]).applyEuler(new THREE.Euler(L.pitch, L.yaw, L.roll, 'YXZ')); if (n.z < 15) continue; }
-    anchors.push({ p: [pos[b * 3], pos[b * 3 + 1], pos[b * 3 + 2]], len: (.14 + .56 * Math.pow(R(), 1.3)) , w: .0013 + .0046 * Math.pow(R(), 2.0), ph: R(), c: R(), rate: .05 + .09 * R() }); if (anchors.length >= ND / 2) return; }
-}
-const uvOf = p => { proj.set(...p).applyMatrix4(her.matrixWorld).project(cam); return [(proj.x * .5 + .5) * cam.aspect, proj.y * .5 + .5]; };
-
-// ── Framing ───────────────────────────────────────────────────────────
-let W = 1, H = 1, pr = Math.min(devicePixelRatio || 1, 1.5);
-function resize() {
-  W = Math.max(innerWidth, 1); H = Math.max(innerHeight, 1); const w = Math.round(W * pr), h = Math.round(H * pr);
-  renderer.setPixelRatio(1); renderer.setSize(w, h, false); for (const r of [gb, painted, brushed]) r.setSize(w, h);
-  uRes.value.set(w, h); cam.aspect = w / h; paint.uniforms.uAsp.value = ink.uniforms.uAsp.value = w / h;
-}
-addEventListener('resize', resize);
-
-// ── Holding ───────────────────────────────────────────────────────────
-let holding = false, touched = false, px = 0, py = 0, cx = 0, cy = 0;
-const press = () => { holding = true; if (!touched) { touched = true; } sound.start(); if (state === 'gilded' && since > 4) release(); };
-const lift = () => { holding = false; };
-canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch {} press(); });
-for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, lift);
-addEventListener('pointermove', e => { px = e.clientX / W * 2 - 1; py = e.clientY / H * 2 - 1; moved = t; });
-canvas.addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (!e.repeat) press(); } });
-addEventListener('keyup', e => { if (e.code === 'Space') lift(); });
-
-// ── Sound: a furnace, a pour, a hiss. Nothing is recorded. ────────────
-const sound = (() => {
-  let ac, out, pourG, hissG, lowG, bp, muted = false;
-  function start() {
-    if (muted) return;
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ac = new AC(); out = ac.createGain(); out.gain.value = .7; out.connect(ac.destination);
-    const len = ac.sampleRate * 4, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const noise = (type, f, q) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = .8 + Math.random() * .3;
-      const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(out); s.start(); return [g, fl]; };
-    [pourG, bp] = noise('bandpass', 320, 1.1); [hissG] = noise('highpass', 5200, .5);
-    lowG = ac.createGain(); lowG.gain.value = 0; lowG.connect(out);
-    for (const f of [41.2, 41.7, 61.8, 82.9]) { const o = ac.createOscillator(); o.type = f > 60 ? 'sine' : 'triangle'; o.frequency.value = f; o.connect(lowG); o.start(); }
-  }
-  return {
-    start,
-    update(p, heat, t) { if (!ac) return; const n = ac.currentTime;
-      pourG.gain.setTargetAtTime(p * p * .55, n, .15); bp.frequency.setTargetAtTime(260 + p * 260 + Math.sin(t * 5) * 50 + Math.sin(t * 13.7) * 30, n, .05);
-      hissG.gain.setTargetAtTime(p * heat * .045, n, .2); lowG.gain.setTargetAtTime(.03 + p * .07, n, .4); },
-    ding() { if (!ac) return; const n = ac.currentTime; [196, 294.7, 523, 811].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.12 / (i + 1), n); g.gain.exponentialRampToValueAtTime(.0001, n + 7 - i); o.connect(g).connect(out); o.start(); o.stop(n + 7); }); },
-    toggle() { muted = !muted; if (muted) ac?.suspend(); else start(); return muted; },
-    pause(p) { if (ac && !muted) p ? ac.suspend() : ac.resume(); },
-  };
-})();
-$('mute').addEventListener('click', () => { const m = sound.toggle(); $('mute').textContent = m ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', String(m)); });
-
-// ── Time ──────────────────────────────────────────────────────────────
-const REST = .03;                                                 // where the gold settles when nobody holds
-let dtNow = 0, breath = 0, nextBlink = 3.4, blinkAt = -9, nextLook = 1, lookX = 0, lookY = 0, moved = -9, lagX = 0, lagY = 0, yaw0 = 0, pitch0 = 0;
-let state = 'pouring', since = 0, front = 0, pour = .3, lit = 1, last = 0, t = 0;
-function release() { state = 'peeling'; since = 0; $('after').classList.remove('show'); }
-function step(dt) {
-  t += dt; since += dt;
-  if (state === 'pouring') {
-    pour = ease(pour, holding ? 1 : .3, holding ? 2.2 : 1.1, dt);
-    if (holding) front += dt * (.045 + .06 * front); else front += Math.max(-dt * .012, Math.min(dt * .01, REST - front));
-    if (front > 1) {
-      state = 'gilded'; since = 0; holding = false; sound.ding();
-      $('after').innerHTML = '<b lang="lt">Nebemato.</b><span>No longer sees.</span>';
-      setTimeout(() => state === 'gilded' && $('after').classList.add('show'), 1600);
-    }
-  } else if (state === 'gilded') { pour = ease(pour, 0, 1.6, dt); if (since > 14) release(); }
-  else { front = Math.max(0, front - dt * .28); if (front <= .01) { pour = ease(pour, .3, .9, dt); state = 'pouring'; } }
-  $('hint').classList.toggle('gone', holding || state !== 'pouring' || (touched && front > .2));
-  // The picture on the unseen screen keeps changing, so its light does too
-  const cut = Math.floor(t * .55), n = Math.abs(Math.sin(cut * 127.1) * 43758.5) % 1;
-  lit = ease(lit, state === 'gilded' ? .25 : calm ? 1 : .78 + .40 * n + pour * .15, calm ? 1 : 7, dt);
-  uT.value = t; uLit.value = lit; uGrow.value = front; sound.update(pour, 1, t);
-
-  dtNow = dt; uFlow.value += dt * (calm ? .008 : state === 'gilded' ? .004 : .022 + .06 * Math.max(0, pour - .3));
-  // Breath: slow in, slower out, shorter while it hurts. Blinks come in ones and twos. Eyes jump, never glide.
-  breath += dt * (1.15 + pour * .9); const b = Math.sin(breath + .45 * Math.sin(breath)); uBreath.value = calm || state === 'gilded' ? 0 : b * (.8 + pour * .5);
-  uPain.value = ease(uPain.value, state === 'pouring' ? Math.max(0, pour - .25) * 1.2 : 0, 1.6, dt);
-  if (!calm && t > nextBlink) { blinkAt = t; nextBlink = t + (Math.random() < .22 ? .32 : 2.2 + Math.random() * 4.2); }
-  const q = (t - blinkAt) / .30, bl = q < 1 ? (q < .32 ? q / .32 : 1 - (q - .32) / .68) : 0; uBlink.value = Math.max(bl * bl * (3 - 2 * bl), uPain.value * .16);
-  if (!calm && t > nextLook) { nextLook = t + .7 + Math.random() * 2.4; lookX = (Math.random() - .5) * .034; lookY = (Math.random() - .5) * .018; if (Math.random() < .35) lookX = lookY = 0; }
-  const near = t - moved < 3 ? 1 : 0, gx = near ? Math.max(-1, Math.min(1, px)) * .040 : -.012 + lookX, gy = near ? -Math.max(-1, Math.min(1, py)) * .020 : .008 + lookY;
-  uGaze.value.set(ease(uGaze.value.x, gx, 22, dt), ease(uGaze.value.y, gy, 22, dt));
-
-  cx = ease(cx, px, 2, dt); cy = ease(cy, py, 2, dt);
-  const m = calm || state === 'gilded' ? 0 : 1, tw = cx * .13 + m * (.022 * Math.sin(t * .37) + .013 * Math.sin(t * .83 + 1)), nod = cy * .06 + m * (.010 * Math.sin(t * .29 + 2) - .010 * b) - uPain.value * .035;
-  her.rotation.set(L.pitch + nod, L.yaw + tw, L.roll + m * .010 * Math.sin(t * .23), 'YXZ'); her.position.y = m * b * .006; her.updateMatrixWorld(); uTwist.value.set(tw * .8, 0);
-  if (dt > 0) { lagX = ease(lagX, Math.max(-.2, Math.min(.2, (tw - yaw0) / dt * -.5)), 2.2, dt); lagY = ease(lagY, Math.max(-.1, Math.min(.1, (nod - pitch0) / dt * .4)), 2.2, dt); } yaw0 = tw; pitch0 = nod; uLag.value.set(lagX, lagY);
-  const wide = cam.aspect > 1.05, need = Math.max(L.h, 1.75 / cam.aspect) * (1 - .05 * front), d = need / 2 / Math.tan(cam.fov * Math.PI / 360), ax = .04 - (wide ? .10 : .085) * need * cam.aspect;
-  const midY = L.y + (wide ? 0 : Math.min(.32, (need - L.h) * .19)); cam.position.set(ax, midY, d); cam.lookAt(ax, midY, 0); cam.near = d - 4; cam.far = d + 5; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  const k = L.h / need; anchors.forEach((a, i) => {
-    // each drip stretches, lets a drop go, and draws back
-    const [x, y] = uvOf(a.p), full = a.len * k * (1 + front * 1.2), w = a.w * Math.max(k, .55) * (1 + front * .5);
-    a.c += calm ? 0 : dtNow * a.rate * (.6 + pour * 1.6); if (a.c > 1) { a.c -= 1; a.drop = { y: y - full, v: .02 }; }
-    const z = full * (a.c < .12 ? 1 - .38 * (a.c / .12) * (2 - a.c / .12) : .62 + .38 * Math.pow((a.c - .12) / .88, 1.5));
-    drips[i].set(x, y, z, w); const f = drips[i + ND / 2];
-    if (a.drop) { a.drop.v += 1.5 * k * dtNow; a.drop.y -= a.drop.v * dtNow; const l = .012 * k + a.drop.v * .022; f.set(x, a.drop.y + l, l, w * 1.25); if (a.drop.y < -.1) a.drop = null; } else f.set(-9, 0, 0, 0);
+    LINES += V.length;
   });
+  return d;
 }
-function draw(m, target) { quad.material = m; renderer.setRenderTarget(target); renderer.render(qs, quadCam); }
-function render() { renderer.setClearColor(0, 0); renderer.setRenderTarget(gb); renderer.clear(); renderer.render(scene, cam); draw(paint, painted); draw(brush, brushed); draw(ink, null); }
 
-let visible = true, slow = 0, seen = 0, running = 0;
-function frame(now) {
-  if (!visible || document.hidden) { last = 0; return; }
-  running = requestAnimationFrame(frame);
-  const raw = last ? (now - last) / 1000 : 0; last = now; step(Math.min(raw, .05)); render();
-  // Struggling device: trade sharpness for motion
-  if (raw && ++seen > 20) { slow = slow * .95 + raw * .05; if (slow > .042 && pr > .6) { pr = Math.max(.6, pr * .8); slow = .016; seen = 0; resize(); } }
+// ── gold: a height map of rivers from under the glass, over the cheeks, off the jaw
+const curve = (p, n) => { const o = [], m = p.length - 1; for (let i = 0; i <= n; i++) { const f = i / n * m, k = min(m - 1, floor(f)), u = f - k, g = j => p[max(0, min(m, j))], [a, b, c, d] = [g(k - 1), g(k), g(k + 1), g(k + 2)], h = q => .5 * (2 * b[q] + (c[q] - a[q]) * u + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * u ** 3); o.push([h(0), h(1)]); } return o; };
+const RIV = [[6.4, [[-68, 206], [-71, 226], [-72, 246], [-69, 266], [-62, 285]], 346], [3.2, [[-80, 204], [-82, 224], [-81, 244], [-76, 262]], 0], [2.2, [[-90, 200], [-91, 214], [-90, 226]], 0], [5.8, [[69, 206], [72, 228], [73, 248], [70, 267], [64, 286]], 322], [3.0, [[80, 206], [83, 226], [82, 248], [77, 268], [71, 280]], 372], [2.2, [[91, 200], [92, 216], [91, 232]], 0]]
+  .map(([w, p, drip], n) => { const c = curve(p, 34), e = c[34]; if (drip) for (let y = e[1] + 5; y < drip; y += 5) c.push([e[0] + sin(y * .03 + n) * 1.1, y]); return { w, c, n, drip }; });
+let gc, gx; function gold() {
+  const k = gc.width / W, m = 34; gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-over'; gx.fillStyle = '#000'; gx.fillRect(0, 0, gc.width, gc.height); gx.setTransform(S * k, 0, 0, S * k, OX * k, OY * k); gx.globalCompositeOperation = 'lighter'; gx.fillStyle = 'rgb(43,43,43)';
+  for (const { w, c, n, drip } of RIV) {
+    const N = c.length, half = c.map(([, y], i) => { const f = i > m; let q = w * (f ? mix(.50, .24, (i - m) / (N - m)) : mix(1.15, .74, i / m)) * (1 + .24 * sin(i * .27 - t * 1.1 + n * 2) + .12 * sin(i * .63 - t * 1.7 + n)); q *= 1 + 1.1 * exp(-i * .30); if (f) { const s = ((t * .13 + n * .23) % 1) ** 1.6, d = (y - mix(c[m][1], drip, s)) / (w * .55 + 2.2); q += w * .5 * exp(-d * d); } if (!drip && i > m - 8) { const z = (i - m + 4) / 4; q = w * 1.3 * Math.sqrt(max(0, 1 - z * z)); } if (drip && i > N - 6) { const z = (i - N + 3.5) / 2.6; q = max(q * (1 - ss(N - 4, N, i)), w * .5 * Math.sqrt(max(0, 1 - z * z))); } return q; });
+    for (let z = 0; z < 6; z++) { const f = 1 - z / 6.5; gx.beginPath(); c.forEach(([x, y], i) => i ? gx.lineTo(x - half[i] * f, y) : gx.moveTo(x - half[i] * f, y)); for (let i = N - 1; i >= 0; i--) gx.lineTo(c[i][0] + half[i] * f, c[i][1]); gx.fill(); }
+  }
 }
-const wake = () => { cancelAnimationFrame(running); if (visible && !document.hidden && window.__goldStarted) { last = 0; running = requestAnimationFrame(frame); } sound.pause(!visible || document.hidden); };
-new IntersectionObserver(es => { const v = es[es.length - 1].isIntersecting; if (v !== visible) { visible = v; wake(); } }).observe(canvas);
-document.addEventListener('visibilitychange', wake);
+function board() { const n = 32, k = 16, c = document.createElement('canvas'); c.width = c.height = n * k; const x = c.getContext('2d'), E = new Set(); let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, id = (a, b) => a + ',' + b; x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 4; for (let q = 0; q < 170; q++) { let a = floor(r() * n), b = floor(r() * n), d = floor(r() * 4); if (E.has(id(a, b))) continue; E.add(id(a, b)); const dot = () => { x.beginPath(); x.arc(a * k + 8, b * k + 8, 5, 0, 7); x.fill(); }; dot(); for (let i = 0; i < 3 + r() * 12; i++) { if (r() < .25) d = (d + (r() < .5 ? 1 : 3)) % 4; const A = a + [1, 0, -1, 0][d], B = b + [0, 1, 0, -1][d]; if (A < 0 || B < 0 || A >= n || B >= n || E.has(id(A, B))) break; x.beginPath(); x.moveTo(a * k + 8, b * k + 8); x.lineTo(A * k + 8, B * k + 8); x.stroke(); a = A; b = B; E.add(id(a, b)); } dot(); } return c; }
 
-const data = await load(); her.add(new THREE.Mesh(data.g, bodyMat), growHair(data)); placeDrips(data);
-resize(); step(2); render();
-window.__goldStarted = true; root.classList.add('ready');
-window.__gold = { set: o => { if (o.front != null) front = o.front; if (o.hold != null) holding = o.hold; }, run: s => { for (let i = 0; i < s * 30 - 1e-6; i++) step(1 / 30); render(); }, look: (x, y) => { px = x; py = y; moved = t; }, blink: v => { blinkAt = t - v * .3; }, stop: () => { visible = false; }, get: () => ({ state, front, pour, lit, pr, slow }) };
-wake();
+// ── shaders
+const HEAD = `#version 300 es
+precision highp float;precision highp int;
+float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*7.13+p.x*3.7);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+`, VS = `#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
+// 1 the picture. alpha says what a point belongs to: 0 nothing, .2 hair, .4 coat and visor, .6 skin, .8 gold, 1 glass
+const PIC = HEAD + `uniform sampler2D P,Y,J,K,M,F,G,E;uniform vec2 R,O,Q,V;uniform float S,t;out vec4 o;
+vec4 I(sampler2D s,vec2 q){vec2 u=vec2(q.x+364.,q.y)/vec2(728.,660.);return u.x<0.||u.y<0.||u.x>1.||u.y>1.?vec4(0):texture(s,u);}
+float gh(vec2 p){vec2 u=p/R,e=1.6*S/R;return (texture(F,u).r*2.+texture(F,u+vec2(e.x,0)).r+texture(F,u-vec2(e.x,0)).r+texture(F,u+vec2(0,e.y)).r+texture(F,u-vec2(0,e.y)).r)/6.;}
+void over(inout vec3 c,vec4 s){c=c*(1.-s.a)+s.rgb;}
+// the city behind her: three rows of server halls in cold haze, their windows going out one by one
+vec3 city(vec2 q){vec3 tint=mix(vec3(.16,.46,.66),vec3(.62,.14,.40),smoothstep(-150.,190.,q.x+20.*sin(t*.07)));
+ float hz=exp(-pow((q.y-250.)/170.,2.));vec3 c=tint*hz*(.50+.34*ns(vec2(q.x*.012-t*.05,q.y*.03+t*.02)));
+ for(int i=0;i<3;i++){float z=float(i),w=30.+16.*z,x=q.x+(z+1.)*6.*sin(t*.035+z)+z*71.,n=floor(x/w),h=h1(vec2(n,z*7.+1.)),top=mix(215.,70.,h*h)+z*46.,in_=x-n*w,gap=1.5+3.*h1(vec2(n,z+20.));
+  float mast=step(abs(in_-w*.5),.9)*step(top-26.*h,q.y)*step(.5,h1(vec2(n,z+31.)));
+  if((q.y>top&&in_>gap)||mast>0.){c=tint*((.15-.05*z)*(1.+.8*smoothstep(top+60.,top,q.y))+.55*smoothstep(3.6,1.,q.y-top)*step(gap,in_)+.22*smoothstep(gap+2.6,gap,in_));
+   vec2 k=vec2(floor(in_/5.2),floor((q.y-top)/9.6)),f=vec2(mod(in_,5.2),mod(q.y-top,9.6));float a=h1(k+vec2(n*13.,z*41.)),life=h1(vec2(a*91.,floor(t*.11+a*17.)));
+   if(q.y>top+5.&&in_<w-2.&&f.x>1.4&&f.y>4.6&&a>.70&&life>.42)c=mix(tint*1.1,vec3(1.,.58,.16),step(.90,a))*(.55-.07*z);}}
+ float d=length((q-vec2(0,215))/vec2(190,260));return c*mix(.30,1.,smoothstep(.75,1.35,d))*smoothstep(-60.,120.,q.y)*(1.-.55*smoothstep(380.,620.,q.y));}
+void main(){vec2 p=gl_FragCoord.xy/Q*V,q=(p-O)/S;vec3 c=city(q);float id=0.,s=q.x<0.?0.:1.7;
+ float far=smoothstep(84.,150.,abs(q.x))*smoothstep(170.,330.,q.y);vec2 sway=vec2(sin(t*.62+q.y*.016+s)*5.+sin(t*1.17+q.y*.035+q.x*.02)*2.2,sin(t*.8+q.x*.03)*1.4)*far;
+ vec4 b=I(Y,q-sway);over(c,b);if(b.a>.5)id=.2;
+ b=I(P,q);float sk=I(E,q).r;b.rgb*=1.+.05*sin(t*.5+q.y*.012);over(c,b);if(b.a>.5)id=sk>.5?.6:(q.y<200.?.2:.4);
+ // gold, sliced by the glitch
+ float row=floor(q.y/3.2),tk=floor(t*5.);vec2 gp=p;float gl=step(.975,h1(vec2(row,tk)))+step(.93,h1(vec2(floor(q.y/11.),tk*.5+.3)))*step(.5,h1(vec2(row,3.)));gl*=step(226.,q.y);if(gl>0.)gp.x+=(h1(vec2(row,tk+4.))-.5)*9.*S;
+ float h=gh(gp),e=1.3*S;vec2 n=vec2(gh(gp-vec2(e,0))-gh(gp+vec2(e,0)),gh(gp-vec2(0,e))-gh(gp+vec2(0,e)));
+ float lit=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=sqrt(float(i)+.5)/3.5;lit+=texture(F,(p+vec2(cos(a),sin(a))*r*14.*S)/R).r;}c+=vec3(1.,.55,.12)*lit/12.*(.30+.10*sin(t*1.1))*(1.-step(.09,h));
+ if(h>.035){float fl=ns(vec2(q.x*.22,q.y*.055-t*.55)),f2=ns(vec2(q.x*.5+9.,q.y*.12-t*1.1)),v=.57-dot(n,vec2(-.62,-.5))*1.5+(fl-.5)*.75+(f2-.5)*.28;
+  vec3 g=vec3(.50,.20,.03);g=mix(g,vec3(.84,.44,.04),smoothstep(.24,.32,v));g=mix(g,vec3(1.,.72,.10),smoothstep(.41,.49,v));g=mix(g,vec3(1.,.84,.26),smoothstep(.62,.70,v));g=mix(g,vec3(1.,.96,.66),smoothstep(.86,.94,v));
+  float z=ns(vec2(q.x*.045+3.,q.y*.035-t*.12))+.12*ns(q*.2),on=smoothstep(.56,.60,z),m=mod(floor(t*.55+ns(q*.03+t*.05)*2.4+(gl>0.?2.:0.)),5.);vec3 ne=m<1.?vec3(0,1,.95):m<2.?vec3(1,.12,.62):m<3.?vec3(.55,.30,1.):m<4.?vec3(.55,1,.12):vec3(.15,.55,1);
+  float tr=texture(G,vec2(q.x,q.y-t*2.5)/104.).a,pu=smoothstep(.75,1.,sin(q.y*.10-t*2.4+q.x*.05));g=mix(g,g*vec3(.62,.46,.46),on*.7);g=mix(g,ne*1.1+pu*.7,on*tr);if(h1(floor(q/2.4)+tk*.7)>.985)g=ne;if(gl>0.)g=mix(g,ne,.8);
+  c=mix(c,g,smoothstep(.035,.07,h));if(h>.06)id=.8;}
+ // the visor goes over the gold, so it runs out from below
+ b=I(J,q);over(c,b);if(b.a>.5)id=.4;
+ float a=I(K,q).a,bb=floor(q.y/9.);vec2 z=q;z.x+=sin(t*.5+h1(vec2(bb,3.))*40.)*1.6;float k=floor(t*2.5);if(h1(vec2(floor(q.y/3.),k))>.965)z.x+=(h1(vec2(bb,k+9.))-.5)*22.;
+ vec4 v=I(K,z);if(v.a<.95)v=I(K,q);vec2 cl=floor(q/vec2(3.4,5.));float bl=h1(cl+floor(t*1.4+h1(cl)*9.)*.37);if(bl>.985&&q.y>150.)v.rgb=mix(v.rgb,bl>.992?vec3(1.,.78,.2):vec3(.25,.6,.9),.8);
+ v.rgb*=1.+.12*sin(t*.9)*smoothstep(1.5,.2,length((q-vec2(30,142))/vec2(52,50)));v.rgb+=vec3(.22,.12,.0)*smoothstep(8.,0.,abs(q.x+q.y*.5-mod(t*34.,640.)+200.));
+ over(c,vec4(v.rgb*a,a));if(a>.5)id=1.;b=I(M,q);over(c,b);if(b.a>.5)id=.4;
+ o=vec4(c*1.10,id);}`;
+// 2 the letters. A: colour of the cell and its glyph. B: r ground, g ink, b how much the ink follows the picture inside the cell
+const SETTER = HEAD + `uniform sampler2D I,X,T;uniform vec2 Z,O,C;uniform float t,S,LN,FN,NG,SW;layout(location=0)out vec4 A;layout(location=1)out vec4 B;
+int fl(float i){i=mod(i,FN);return int(texelFetch(T,ivec2(int(mod(i,${FW}.)),int(i/${FW}.)),0).r*255.+.5);}
+void main(){ivec2 c=ivec2(gl_FragCoord.xy),o=c*ivec2(4,6);vec2 f=vec2(c),q=((f+.5)*C-O)/S;vec3 avg=vec3(0),top=vec3(0);float tl=-1.,n0=0.,n1=0.,n2=0.,n3=0.,n4=0.,n5=0.;
+ for(int j=0;j<6;j++)for(int i=0;i<4;i++){vec4 v=min(texelFetch(I,o+ivec2(i,j),0),1.);float l=dot(v.rgb,vec3(.35,.45,.20));avg+=v.rgb;if(l>tl){tl=l;top=v.rgb;}if(v.a<.1)n0++;else if(v.a<.3)n1++;else if(v.a<.5)n2++;else if(v.a<.7)n3++;else if(v.a<.9)n4++;else n5++;}avg/=24.;
+ int g=fl(f.y*(Z.x*.61)+f.x+floor(t*.8*(h1(vec2(f.y,4.))-.5)));vec3 col=mix(avg,top,.4);float gr=.42,ink=1.6,fo=.6;
+ if(n4>5.){ // gold: the lines fall, a column at a time, and lose their letters on the way
+  g=fl(f.x*211.+f.y-floor(t*(5.+3.*h1(vec2(f.x,2.)))));if(h1(f+floor(t*6.))<.02+.34*smoothstep(290.,430.,q.y))g=1+int(h1(f*1.3+floor(t*6.))*(NG-1.));col=mix(avg,top,.35);gr=1.;ink=.16;fo=.9;}
+ else if(n5>11.){g=fl(f.y*(Z.x*.37)+f.x+floor(t*1.6*(h1(vec2(f.y,8.))-.5)*2.));gr=.62;ink=1.5;fo=1.;}
+ else if(n3>11.){vec2 v=texelFetch(X,c,0).rg*255.;g=int(v.r+.5);float r=mod(floor(t*.42),LN)+1.;bool me=v.g>.5;gr=.62;ink=me?1.75:1.1;fo=1.;if(me&&abs(v.g-r)<.5){float w=fract(t*.42);ink=1.75+.9*smoothstep(0.,.15,w)*smoothstep(1.,.8,w);}}
+ else if(n1>max(n2,n0)||(n1>3.&&n2<4.)){g=fl(f.x*173.+f.y);gr=.66;ink=1.3;fo=.92;}
+ else if(n2>3.){g=fl(f.y*(Z.x*.71)+f.x);gr=.72;ink=1.7;fo=.85;if(tl<.16){fo=0.;gr=.35;ink=1.;col=max(col,mix(vec3(.05,.12,.20),vec3(.17,.05,.13),smoothstep(-30.,30.,q.x))*(.75+.5*h1(f)));}}
+ // letters that have come loose from the gold keep falling
+ float d=min(min(abs(q.x+61.),abs(q.x-63.)),abs(q.x-71.)+3.),y0=286.;
+ if(q.y>y0&&d<13.&&n4<=5.){float sp=4.+6.*h1(vec2(f.x,5.)),r=floor(f.y-t*sp),th=.030+.16*exp(-(q.y-y0)/90.)*smoothstep(13.,2.,d);if(h1(vec2(f.x*3.1,r))<th*smoothstep(640.,420.,q.y)*2.){g=fl(f.x*211.+r+900.);if(g==0)g=1;float n=ns(vec2(f.x,r)*.7+t*.3);col=n>.80?vec3(.1,1.,.9):n<.16?vec3(1.,.2,.65):vec3(1.,.72,.14);col*=mix(1.,.45,smoothstep(330.,600.,q.y));gr=.3;ink=1.;fo=0.;B=vec4(gr*dot(avg,vec3(1))/max(dot(col,vec3(1)),.01),.5,0,1);A=vec4(col,float(g)/255.);return;}}
+ // a thin wave of rewriting passes down her, now and then
+ float wd=abs(f.y/Z.y-(fract(t*.05)*1.6-.3)+.02*sin(f.x*.11+t*.3));if(n0<12.&&h1(f+floor(t*9.))<.5*smoothstep(.022,.0,wd)){g=1+int(h1(f*1.7+floor(t*12.))*(NG-1.));ink*=1.25;}
+ if(SW>0.&&g>0&&h1(f*.7+floor(t*14.))<SW)g=1+int(h1(f*1.9+floor(t*14.))*(NG-1.));
+ A=vec4(col,float(g)/255.);B=vec4(gr,ink*.33,fo,1);}`;
+// 3 ink on screen, and a little light around what is bright
+const SHOW = HEAD + `uniform sampler2D A,B,L,I;uniform vec2 R,C,K;out vec4 o;
+void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);ivec2 c=ivec2(p/C);vec4 a=texelFetch(A,c,0),b=texelFetch(B,c,0);int g=int(a.a*255.+.5);float k=texelFetch(L,ivec2(g%16,g/16)*ivec2(C)+ivec2(mod(p,C)),0).a;
+ vec2 u=p/(K*C);vec3 im=min(texture(I,u).rgb,1.),s=mix(mix(a.rgb,im,b.b)*b.r,max(min(mix(a.rgb,im,b.b)*b.g*3.03,vec3(1.)),b.b>.95&&b.g>.55?vec3(.25,.15,.30):vec3(0)),k);
+ vec3 gl=vec3(0);float w=0.;for(int i=0;i<16;i++){float r=sqrt(float(i)+.5)*1.7,t=float(i)*2.4,q=exp(-r*r*.05);gl+=texture(I,u+vec2(cos(t),sin(t)*.55)*r/K).rgb*q;w+=q;}gl/=w;s+=gl*smoothstep(.35,1.,max(gl.r,max(gl.g,gl.b)))*.13;o=vec4(s,1);}`;
+
+const prog = fs => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); const m = {}; p.u = n => m[n] ??= gl.getUniformLocation(p, n); return p; };
+const T = []; function tex(i, inner, format, w, h, data, { linear = 0, repeat = 0, mip = 0, pre = 0 } = {}) {
+  T[i] ??= gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, T[i]); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!pre);
+  w ? gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, format, gl.UNSIGNED_BYTE, data) : gl.texImage2D(gl.TEXTURE_2D, 0, inner, format, gl.UNSIGNED_BYTE, data); if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : linear ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_MAG_FILTER, linear || mip ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_WRAP_S, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+}
+const units = (p, m) => { gl.useProgram(p); for (const k in m) gl.uniform1i(p.u(k), m[k]); }, two = (p, n, a, b) => gl.uniform2f(p.u(n), a, b);
+let pic, show, f1, f2;
+function start(im) {
+  im.forEach((m, i) => tex(i < 5 ? i : 7, gl.RGBA, gl.RGBA, 0, 0, m, { mip: 1, pre: 1 })); tex(6, gl.RGBA, gl.RGBA, 0, 0, board(), { mip: 1, repeat: 1 });
+  pic = prog(PIC); set = prog(SETTER); show = prog(SHOW); units(pic, { P: 0, Y: 1, J: 2, K: 3, M: 4, F: 5, G: 6, E: 7 }); units(set, { I: 8, X: 11, T: 12 }); units(show, { A: 9, B: 10, L: 13, I: 8 }); f1 = gl.createFramebuffer(); f2 = gl.createFramebuffer();
+}
+function size() {
+  const D = min(devicePixelRatio || 1, 3); W = round(innerWidth * D); H = round(innerHeight * D); cv.width = W; cv.height = H; const wide = W / H > 1.2;
+  S = wide ? max(H / 392, W / 980) : min(W / 300, H / 420); OX = W * .5; OY = wide ? H * .5 - 205 * S : H * .42 - 200 * S;
+  ch = max(7, round(S * (+ask.get('ch') || 4.75))); cw = max(4, round(ch * .54)); cols = ceil(W / cw); rows = ceil(H / ch);
+  gc = document.createElement('canvas'); gc.width = ceil(W / 2); gc.height = ceil(H / 2); gx = gc.getContext('2d');
+  type();
+  tex(8, gl.RGBA8, gl.RGBA, cols * 4, rows * 6, null, { linear: 1 }); tex(9, gl.RGBA8, gl.RGBA, cols, rows, null); tex(10, gl.RGBA8, gl.RGBA, cols, rows, null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f1); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, T[8], 0); gl.bindFramebuffer(gl.FRAMEBUFFER, f2); [9, 10].forEach((n, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, T[n], 0)); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  gl.useProgram(pic); two(pic, 'R', W, H); two(pic, 'O', OX, OY); two(pic, 'Q', cols * 4, rows * 6); two(pic, 'V', cols * cw, rows * ch); gl.uniform1f(pic.u('S'), S);
+  gl.useProgram(set); two(set, 'Z', cols, rows); two(set, 'O', OX, OY); two(set, 'C', cw, ch); gl.uniform1f(set.u('S'), S);
+  gl.useProgram(show); two(show, 'R', W, H); two(show, 'C', cw, ch); two(show, 'K', cols, rows);
+}
+function type() { const d = new Uint8Array(FW * FH); FLOW.forEach((c, i) => d[i] = code(c)); tex(12, gl.R8, gl.RED, FW, FH, d); tex(11, gl.RG8, gl.RG, cols, rows, verses()); tex(13, gl.RGBA, gl.RGBA, 0, 0, atlas()); gl.useProgram(set); gl.uniform1f(set.u('LN'), LINES); gl.uniform1f(set.u('FN'), FLOW.length); gl.uniform1f(set.u('NG'), NG); }
+
+// ── language: ?lang=, then the remembered choice, then the browser. The gallery tells an open piece when it changes.
+const aigLang = () => { const q = ask.get('lang'); if (q === 'lt' || q === 'en') return q; try { const s = localStorage.getItem('aig-lang'); if (s === 'lt' || s === 'en') return s; } catch {} return (navigator.languages || [navigator.language]).some(l => /^lt\b/i.test(l)) ? 'lt' : 'en'; };
+function setLang(l) {
+  if ((l !== 'lt' && l !== 'en') || l === lang) return; const first = !lang; lang = l; document.documentElement.lang = l; document.title = WORDS[l][0] + ' · Art Is Gold'; cv.setAttribute('aria-label', WORDS[l][1]);
+  for (const b of document.querySelectorAll('#lang button')) b.setAttribute('aria-pressed', b.dataset.l === l); words(); if (first || !set) return; type(); stir = calm || ask.has('at') ? 0 : 1; if (calm || !live) render();
+}
+addEventListener('message', e => { if (e.origin === location.origin && e.data?.type === 'aig-lang') setLang(e.data.lang); });
+addEventListener('storage', e => { if (e.key === 'aig-lang') setLang(e.newValue); });
+if (window.top === window.self) { const n = document.getElementById('lang'); n.hidden = false; n.addEventListener('click', e => { const l = e.target.dataset.l; if (!l) return; try { localStorage.setItem('aig-lang', l); } catch {} setLang(l); }); }
+setLang(aigLang());
+
+function pass(p, f, w, h) { gl.useProgram(p); gl.uniform1f(p.u('t'), t); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+function render() { gold(); tex(5, gl.RGBA, gl.RGBA, 0, 0, gc, { linear: 1 }); pass(pic, f1, cols * 4, rows * 6); gl.useProgram(set); gl.uniform1f(set.u('SW'), stir); pass(set, f2, cols, rows); pass(show, null, W, H); }
+const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+Promise.all(['body', 'hair', 'gog', 'lens', 'hold', 'skin'].map(n => load(n + '.png'))).then(im => {
+  let last = 0; function frame(n) { if (!live) return; requestAnimationFrame(frame); const dt = min(.05, (n - last) / 1000 || 0); t += dt; stir = max(0, stir - dt * 1.1); last = n; render(); }
+  start(im); size(); addEventListener('resize', () => { size(); render(); });
+  window.__gold = { run: s => { t += s; stir = max(0, stir - s * 1.1); render(); }, stop: () => { live = false; }, set: setLang, get: () => ({ t, lang, W, H, S, ch, cw, err: gl.getError() }) };
+  if (ask.has('at')) { live = false; t = +ask.get('at'); render(); } else if (calm) render(); else requestAnimationFrame(frame);
+});
+})();
 </script>
 </body>
 </html>

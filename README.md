@@ -35,16 +35,16 @@ Every piece lives at its own permanent URL, e.g. `/2027-01-ritinys/`, and
 
 ## Exhibit No. 001: Pilnos akys aukso (Eyes Full of Gold)
 
-A calm young woman, drawn like an inked illustration on deep red, looks up into a light that is never
-shown: the screen exists only as warmth from the left and as tiny windows reflected in her eyes. Liquid
-gold runs from them, with circuit lines burning through it. Hold and the gold spreads until her eyes
-close under it, sets, and starts again. This entry is `featured: true` in `exhibits.js`, so the gallery
-opens on it.
+A calm young woman in a wide visor, set entirely in lines of real poems, in front of a dark and empty city made
+of the same lines. Liquid gold runs from under the glass, with circuit lines burning through it, and breaks into
+falling letters. This entry is `featured: true` in `exhibits.js`, so the gallery opens on it.
 
-The figure is a formula, nobody's likeness (no scan, no photo). `node 2026-12-pilnos-akys-aukso/sculpt.mjs`
-carves it again and writes `her.bin.gz`, including when the gold reaches each point of the skin.
-The piece loads that file with `fetch`, so it needs a server (it does not run straight from disk).
-Earlier versions are kept in `_sketches/eyes-*`.
+Each language shows only its own poems. Lithuanian: Vytautas Mačernis. English: Stephen Crane, Percy Bysshe Shelley,
+W. B. Yeats, Lord Byron. All of them died more than 70 years ago; the texts and sources are in `_sketches/eyes-poem/POEMS.md`.
+
+She is drawn from zero, nobody's likeness. In `_sketches/eyes-poem/`, `draw.py` (Python, Pillow) draws the layers and
+`build.py` puts `texts.json` into `page.html` and writes `index.html`; copy `index.html` and the six PNGs into the exhibit
+folder. Earlier versions are kept in `_sketches/eyes-*`.
 
 ## Exhibit No. 002: Ritinys (the amber disc)
 

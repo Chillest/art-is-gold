@@ -3,52 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pilnos akys aukso · Art Is Gold No. 001</title>
+<title>Pilnos akys aukso · Art Is Gold</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .lang { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); display: flex; font: 12px/1 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; letter-spacing: .08em; }
+  .lang[hidden] { display: none; }
+  .lang button { all: unset; box-sizing: border-box; min-width: 40px; padding: 14px 10px; text-align: center; color: #9fb4c4; cursor: pointer; }
+  .lang button[aria-pressed="true"] { color: #ffd45e; }
+  .lang button:focus-visible { outline: 2px solid #ffd45e; outline-offset: -4px; }
 </style>
 </head>
 <body>
-<canvas id="scene" role="img" aria-label="Portrait set entirely in lines of poetry. A calm young woman in a wide visor, lit cyan from one side and pink from the other. A burning skyline is reflected in the glass. Liquid gold made of falling letters runs from under it."></canvas>
+<canvas id="scene" role="img"></canvas>
+<div class="lang" id="lang" hidden><button type="button" data-l="lt" lang="lt" aria-label="Lietuvių">LT</button><button type="button" data-l="en" lang="en" aria-label="English">EN</button></div>
 <script>
 /*
-  Pilnos akys aukso (Eyes Full of Gold). She is set in verse: every character on the screen belongs to a poem.
-  Forehead: Vytautas Mačernis, "Kartais žemė man atrodo" (1943). Face: "Visi tikėjimai – fantazijos žaislai" (1943).
-  Neck: "Miražai" (1937). Hair, coat, glass and gold: Lord Byron, "Darkness" (1816).
+  Pilnos akys aukso (Eyes Full of Gold). She is set in verse, in the visitor's language.
+  Lithuanian, all by Vytautas Mačernis. Forehead: "Kartais žemė man atrodo" (1943). Face: "Visi tikėjimai – fantazijos žaislai" (1943).
+  Neck: "Miražai" (1937). Glass, hair, coat, gold and city: "Pabaiga" from "Vizijos" (1942) and "Kapuose" (1938).
+  English. Forehead: Stephen Crane, "A man said to the universe" (1899). Face: Percy Bysshe Shelley, "Ozymandias" (1818).
+  Neck: W. B. Yeats, "The Second Coming" (1920), first stanza. Everything else: Lord Byron, "Darkness" (1816).
   1 the picture is drawn at 4 x 6 points per character, 2 every cell gets its letter, 3 the letters take the picture's colour.
   Units: x 0 is the middle of her face, y runs down, she is 660 high.
 */
 (() => {
-const POEMS = {"byron": ["I had a dream, which was not all a dream.", "The bright sun was extinguished, and the stars", "Did wander darkling in the eternal space,", "Rayless, and pathless, and the icy Earth", "Swung blind and blackening in the moonless air;", "Morn came and went—and came, and brought no day,", "And men forgot their passions in the dread", "Of this their desolation; and all hearts", "Were chilled into a selfish prayer for light:", "And they did live by watchfires—and the thrones,", "The palaces of crownéd kings—the huts,", "The habitations of all things which dwell,", "Were burnt for beacons; cities were consumed,", "And men were gathered round their blazing homes", "To look once more into each other's face;", "Happy were those who dwelt within the eye", "Of the volcanos, and their mountain-torch:", "A fearful hope was all the World contained;", "Forests were set on fire—but hour by hour", "They fell and faded—and the crackling trunks", "Extinguished with a crash—and all was black.", "The brows of men by the despairing light", "Wore an unearthly aspect, as by fits", "The flashes fell upon them; some lay down", "And hid their eyes and wept; and some did rest", "Their chins upon their clenchéd hands, and smiled;", "And others hurried to and fro, and fed", "Their funeral piles with fuel, and looked up", "With mad disquietude on the dull sky,", "The pall of a past World; and then again", "With curses cast them down upon the dust,", "And gnashed their teeth and howled: the wild birds shrieked,", "And, terrified, did flutter on the ground,", "And flap their useless wings; the wildest brutes", "Came tame and tremulous; and vipers crawled", "And twined themselves among the multitude,", "Hissing, but stingless—they were slain for food:", "And War, which for a moment was no more,", "Did glut himself again:—a meal was bought", "With blood, and each sate sullenly apart", "Gorging himself in gloom: no Love was left;", "All earth was but one thought—and that was Death,", "Immediate and inglorious; and the pang", "Of famine fed upon all entrails—men", "Died, and their bones were tombless as their flesh;", "The meagre by the meagre were devoured,", "Even dogs assailed their masters, all save one,", "And he was faithful to a corse, and kept", "The birds and beasts and famished men at bay,", "Till hunger clung them, or the dropping dead", "Lured their lank jaws; himself sought out no food,", "But with a piteous and perpetual moan,", "And a quick desolate cry, licking the hand", "Which answered not with a caress—he died.", "The crowd was famished by degrees; but two", "Of an enormous city did survive,", "And they were enemies: they met beside", "The dying embers of an altar-place", "Where had been heaped a mass of holy things", "For an unholy usage; they raked up,", "And shivering scraped with their cold skeleton hands", "The feeble ashes, and their feeble breath", "Blew for a little life, and made a flame", "Which was a mockery; then they lifted up", "Their eyes as it grew lighter, and beheld", "Each other's aspects—saw, and shrieked, and died—", "Even of their mutual hideousness they died,", "Unknowing who he was upon whose brow", "Famine had written Fiend. The World was void,", "The populous and the powerful was a lump,", "Seasonless, herbless, treeless, manless, lifeless—", "A lump of death—a chaos of hard clay.", "The rivers, lakes, and ocean all stood still,", "And nothing stirred within their silent depths;", "Ships sailorless lay rotting on the sea,", "And their masts fell down piecemeal: as they dropped", "They slept on the abyss without a surge—", "The waves were dead; the tides were in their grave,", "The Moon, their mistress, had expired before;", "The winds were withered in the stagnant air,", "And the clouds perished; Darkness had no need", "Of aid from them—She was the Universe."], "zeme": ["Kartais žemė man atrodo", "Panaši į laužų krūvą;", "Monotonišką, vienodą,", "Kur viskas suvirtę pūva.", "Kartais žemė man kaip tyras", "Ir darnus dievų paveikslas,", "Kur kiekvienas daiktas giria", "Ritmą, kuriantį ir veikslų."], "tikejimai": ["Visi tikėjimai – fantazijos žaislai:", "Apie tikrovę nieko pasakyt negali.", "Bet kas prarado juos visus, tas amžinai", "Turės klajot po liūdną Hado šalį.", "Sunku netekt pastogės ar namų,", "Sunku gyvent ir jaustis nuskriaustu, apleistu,", "Bet dar sunkiau netekt iliuzijų visų:", "Kartu svaiginančio narkotiko ir vaisto.", "Tokia jau prigimtis žmogaus:", "Gyvent ir dievinti ką nors – tolygu.", "Ir kaip skaudu, iš melo malonaus", "Nubudus, jaust visatos šaltį dygų.", "Bet žmonės mėgsta šilumą labiau nei tiesą", "Ir bijo pasilikt vieni net valandai vienai,", "Ir, jei širdy tėvų tikėjimas atvėso,", "Jie naujo griebiasi karštai."], "mirazai": ["Tenai, per dykumą, keleivis eina", "Ir mato palmių vaizdą gražų.", "Širdis taip godžiai siurbia paskutinę laimės dainą,", "O akys ieško vis naujų miražų.", "Suklumpa jis ir saujom smėlį žarsto,", "O vietoj vyno geria kaitrą tirštą.", "Nykus šešėlis neša tyrais juodą karstą", "Ir žiūri, kaip keleivis vienui vienas miršta.", "Ateis čia karavanas ir klajoklių gaujos;", "Kaip lapas kris jie tyruos, mirs kaip musės…", "O mes kur einam, kur keliaujam,", "Kur eina visos dienos mūsų?"]};
+const POEMS = {"lt": {"brow": ["Kartais žemė man atrodo", "Panaši į laužų krūvą;", "Monotonišką, vienodą,", "Kur viskas suvirtę pūva.", "Kartais žemė man kaip tyras", "Ir darnus dievų paveikslas,", "Kur kiekvienas daiktas giria", "Ritmą, kuriantį ir veikslų."], "face": ["Visi tikėjimai – fantazijos žaislai:", "Apie tikrovę nieko pasakyt negali.", "Bet kas prarado juos visus, tas amžinai", "Turės klajot po liūdną Hado šalį.", "Sunku netekt pastogės ar namų,", "Sunku gyvent ir jaustis nuskriaustu, apleistu,", "Bet dar sunkiau netekt iliuzijų visų:", "Kartu svaiginančio narkotiko ir vaisto.", "Tokia jau prigimtis žmogaus:", "Gyvent ir dievinti ką nors – tolygu.", "Ir kaip skaudu, iš melo malonaus", "Nubudus, jaust visatos šaltį dygų.", "Bet žmonės mėgsta šilumą labiau nei tiesą", "Ir bijo pasilikt vieni net valandai vienai,", "Ir, jei širdy tėvų tikėjimas atvėso,", "Jie naujo griebiasi karštai."], "neck": ["Tenai, per dykumą, keleivis eina", "Ir mato palmių vaizdą gražų.", "Širdis taip godžiai siurbia paskutinę laimės dainą,", "O akys ieško vis naujų miražų.", "Suklumpa jis ir saujom smėlį žarsto,", "O vietoj vyno geria kaitrą tirštą.", "Nykus šešėlis neša tyrais juodą karstą", "Ir žiūri, kaip keleivis vienui vienas miršta.", "Ateis čia karavanas ir klajoklių gaujos;", "Kaip lapas kris jie tyruos, mirs kaip musės…", "O mes kur einam, kur keliaujam,", "Kur eina visos dienos mūsų?"], "flow": ["Už lango jau ne vakaras, ne vėjas. Tai nakties negyvos akys", "Sustingę stebi sielos židiny begęstančius vaizdus,", "Ir nerami širdis lyg paukštis, kurs kadais krantan saulėtan plakės,", "Šiąnakt virš tuštumos sūpuoja ilstančius sparnus.", "O Nebūtis, skausmu išpuošus mintį paskutinę,", "Paženklina šiais žodžiais išsakytas svajones,", "Ir šios nakties keleiviai, josios veidą atpažinę,", "Iš siaubo metasi į nuodėmės gelmes liūdnas.", "Žinau: ne jiems kovot prieš ją tą kovą sunkią ir nelygią,", "Ne jiems praeiti žemę išdidžiai ramiu žingsniu,", "Bet štai širdis vėl klieda apie naują ir prasmingą žygį,", "Ir, degdamas liepsnoj, aš vėl regiu,", "Kaip nykią naktį dykumų keliu smėlėtu,", "Skausmingų abejonių lydima,", "Tačiau be aimanų, be skundo, susikaupus ir iš lėto", "Į priekį smelkiasi naujoji milžinų karta.", "Jinai netrokšta pergalės. Ir žino, kad lauktoji pažinimo saulė", "Pro nežinios tirštuosius debesis jai niekad nenušvis,", "Bet išvidinio nerimo pilna ji veržias, nugali pasaulį", "Ir pagaliau sumerkia tamsoje šviesos pasilgusias akis,", "Aš ją regiu šiąnakt, senolių kambary prie lango susigūžęs,", "Bet štai atėjo paskyrimo valanda:", "Kurčioj tyloj nuaidi laikrodžio lediniai dūžiai,", "Ir aš keliuos ir praveriu duris. Į veidus padvelkia tamsa.", "Iš vienišų svajonių tik pakilęs, nuo regėjimo vaizdų apsvaigęs,", "Iš karto netvirtai, parinkdamas žingsnius, einu,", "Bet pamažu tvirtėja eisena ir netikrumas baigias,", "Ir jau po kojom dunda vieškelis, vedąs ligi didžiųjų aukštumų.", "Per antkapį, per kapą šaltą, akmeninį", "Matau nežinomus veidus, akis, rankas.", "Matau sugriautus jų namus ir jų tėvynę,", "Kurion jau niekas neparves.", "Raudokit, kapo akmenys, ir verkit, mirusieji,", "Raudokit vidury nakties!", "Pro jus vis eis visi kaip ėję", "Ir jūsų verksmo negirdės.", "Jei jūs neturite darbų dalios šventos,", "Prakeiktos jūsų dulkės žemės viduriuos!"]}, "en": {"brow": ["A man said to the universe:", "\"Sir I exist!\"", "\"However,\" replied the universe,", "\"The fact has not created in me", "A sense of obligation.\""], "face": ["I met a traveller from an antique land", "Who said: Two vast and trunkless legs of stone", "Stand in the desert . . . Near them, on the sand,", "Half sunk, a shattered visage lies, whose frown,", "And wrinkled lip, and sneer of cold command,", "Tell that its sculptor well those passions read", "Which yet survive, stamped on these lifeless things,", "The hand that mocked them, and the heart that fed:", "And on the pedestal these words appear:", "'My name is Ozymandias, king of kings:", "Look on my works, ye Mighty, and despair!'", "Nothing beside remains. Round the decay", "Of that colossal wreck, boundless and bare", "The lone and level sands stretch far away."], "neck": ["Turning and turning in the widening gyre", "The falcon cannot hear the falconer;", "Things fall apart; the centre cannot hold;", "Mere anarchy is loosed upon the world,", "The blood-dimmed tide is loosed, and everywhere", "The ceremony of innocence is drowned;", "The best lack all conviction, while the worst", "Are full of passionate intensity."], "flow": ["I had a dream, which was not all a dream.", "The bright sun was extinguished, and the stars", "Did wander darkling in the eternal space,", "Rayless, and pathless, and the icy Earth", "Swung blind and blackening in the moonless air;", "Morn came and went—and came, and brought no day,", "And men forgot their passions in the dread", "Of this their desolation; and all hearts", "Were chilled into a selfish prayer for light:", "And they did live by watchfires—and the thrones,", "The palaces of crownéd kings—the huts,", "The habitations of all things which dwell,", "Were burnt for beacons; cities were consumed,", "And men were gathered round their blazing homes", "To look once more into each other's face;", "Happy were those who dwelt within the eye", "Of the volcanos, and their mountain-torch:", "A fearful hope was all the World contained;", "Forests were set on fire—but hour by hour", "They fell and faded—and the crackling trunks", "Extinguished with a crash—and all was black.", "The brows of men by the despairing light", "Wore an unearthly aspect, as by fits", "The flashes fell upon them; some lay down", "And hid their eyes and wept; and some did rest", "Their chins upon their clenchéd hands, and smiled;", "And others hurried to and fro, and fed", "Their funeral piles with fuel, and looked up", "With mad disquietude on the dull sky,", "The pall of a past World; and then again", "With curses cast them down upon the dust,", "And gnashed their teeth and howled: the wild birds shrieked,", "And, terrified, did flutter on the ground,", "And flap their useless wings; the wildest brutes", "Came tame and tremulous; and vipers crawled", "And twined themselves among the multitude,", "Hissing, but stingless—they were slain for food:", "And War, which for a moment was no more,", "Did glut himself again:—a meal was bought", "With blood, and each sate sullenly apart", "Gorging himself in gloom: no Love was left;", "All earth was but one thought—and that was Death,", "Immediate and inglorious; and the pang", "Of famine fed upon all entrails—men", "Died, and their bones were tombless as their flesh;", "The meagre by the meagre were devoured,", "Even dogs assailed their masters, all save one,", "And he was faithful to a corse, and kept", "The birds and beasts and famished men at bay,", "Till hunger clung them, or the dropping dead", "Lured their lank jaws; himself sought out no food,", "But with a piteous and perpetual moan,", "And a quick desolate cry, licking the hand", "Which answered not with a caress—he died.", "The crowd was famished by degrees; but two", "Of an enormous city did survive,", "And they were enemies: they met beside", "The dying embers of an altar-place", "Where had been heaped a mass of holy things", "For an unholy usage; they raked up,", "And shivering scraped with their cold skeleton hands", "The feeble ashes, and their feeble breath", "Blew for a little life, and made a flame", "Which was a mockery; then they lifted up", "Their eyes as it grew lighter, and beheld", "Each other's aspects—saw, and shrieked, and died—", "Even of their mutual hideousness they died,", "Unknowing who he was upon whose brow", "Famine had written Fiend. The World was void,", "The populous and the powerful was a lump,", "Seasonless, herbless, treeless, manless, lifeless—", "A lump of death—a chaos of hard clay.", "The rivers, lakes, and ocean all stood still,", "And nothing stirred within their silent depths;", "Ships sailorless lay rotting on the sea,", "And their masts fell down piecemeal: as they dropped", "They slept on the abyss without a surge—", "The waves were dead; the tides were in their grave,", "The Moon, their mistress, had expired before;", "The winds were withered in the stagnant air,", "And the clouds perished; Darkness had no need", "Of aid from them—She was the Universe."]}};
 const cv = document.getElementById('scene'), gl = cv.getContext('webgl2', { antialias: false, alpha: false });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, { sin, cos, min, max, floor, abs, exp, ceil, round, PI } = Math;
 const mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const ask = new URLSearchParams(location.search);
-let W, H, S, OX, OY, cw, ch, cols, rows, t = 20, live = true;
+let set, W, H, S, OX, OY, cw, ch, cols, rows, t = 20, live = true;
 
 // ── type
-const FLOW = POEMS.byron.join(' ') + '   ', SET = [...new Set(' ' + Object.values(POEMS).flat().join('') + '·')], NG = SET.length, code = c => max(0, SET.indexOf(c));
-const FW = 1024, FH = ceil(FLOW.length / FW);
+// everything here belongs to one language: letters of the other one never appear
+const PLACE = { lt: [['brow', 54], ['face', 214], ['neck', 336]], en: [['brow', 58, 40], ['face', 214, 48], ['neck', 338, 41]] };
+const WORDS = {
+  lt: ['Pilnos akys aukso', 'Portretas, sudėtas iš eilėraščių eilučių. Rami jauna moteris su plačiais akiniais, iš vienos pusės apšviesta žydrai, iš kitos rausvai. Stikle atsispindi degantis miestas, iš po jo teka skystas auksas iš krintančių raidžių. Už jos tamsus, tuščias miestas.'],
+  en: ['Eyes Full of Gold', 'Portrait set in lines of poetry. A calm young woman in a wide visor, lit cyan from one side and pink from the other. A burning skyline is reflected in the glass, and liquid gold made of falling letters runs from under it. Behind her, a dark and empty city.'] };
+const FW = 1024; let lang, L, FLOW, SET, NG, FH, stir = 0; const code = c => max(0, SET.indexOf(c));
+const wrap = (l, n) => { if (!n || l.length <= n) return [l]; let b = -1; for (let i = 0; i < l.length; i++) if (l[i] === ' ' && (b < 0 || abs(i - l.length / 2) < abs(b - l.length / 2))) b = i; return [l.slice(0, b), l.slice(b + 1)]; };
+function words() {
+  const T = POEMS[lang]; L = {}; for (const [k, , n] of PLACE[lang]) L[k] = T[k].flatMap(l => wrap(l, n));
+  FLOW = [...T.flow.join(' ') + '   ']; SET = [...new Set(' ' + Object.values(T).flat().join('') + '·')]; NG = SET.length; FH = ceil(FLOW.length / FW);
+}
 function atlas() {
   const c = document.createElement('canvas'); c.width = 16 * cw; c.height = ceil(NG / 16) * ch; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textAlign = 'center';
   x.font = `600 ${ch * .98}px ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,Menlo,monospace`;
   SET.forEach((s, i) => { const X = i % 16 * cw, Y = floor(i / 16) * ch; x.save(); x.beginPath(); x.rect(X, Y, cw, ch); x.clip(); x.fillText(s, X + cw / 2, Y + ch * .76); x.restore(); }); return c;
 }
 // one verse line per row, centred on her; what is left of the row carries the lines around it
-const PLACE = [['zeme', 54], ['tikejimai', 214], ['mirazai', 336]]; let LINES = 0;
+let LINES = 0;
 function verses() {
   const d = new Uint8Array(cols * rows * 2), mid = OX / cw; LINES = 0;
-  PLACE.forEach(([k, y0], p) => {
-    const L = POEMS[k], r0 = round((y0 * S + OY) / ch), from = p ? r0 - (p === 1 ? round(60 * S / ch) : 2) : 0, to = p < 2 ? round((PLACE[p + 1][1] * S + OY) / ch) - (p ? 2 : round(60 * S / ch)) : rows;
+  const PL = PLACE[lang]; PL.forEach(([k, y0], p) => {
+    const V = L[k], r0 = round((y0 * S + OY) / ch), from = p ? r0 - (p === 1 ? round(60 * S / ch) : 2) : 0, to = p < 2 ? round((PL[p + 1][1] * S + OY) / ch) - (p ? 2 : round(60 * S / ch)) : rows;
     for (let r = max(0, from); r < min(rows, to); r++) {
-      const i = r - r0, n = L.length, at = j => L[((i + j) % n + n) % n], main = i >= 0 && i < n, l = [...at(0)], x0 = round(mid - l.length / 2);
+      const i = r - r0, n = V.length, at = j => V[((i + j) % n + n) % n], main = i >= 0 && i < n, l = [...at(0)], x0 = round(mid - l.length / 2);
       const put = (x, c, v) => { if (x >= 0 && x < cols) { d[(r * cols + x) * 2] = code(c); d[(r * cols + x) * 2 + 1] = v; } };
       l.forEach((c, z) => put(x0 + z, c, main ? LINES + i + 1 : 0));
       let x = x0 - 1; for (let j = 1; x > mid - 60; j++) for (const c of [...(at(-j) + ' · ')].reverse()) put(x--, c, 0);
       x = x0 + l.length; for (let j = 1; x < mid + 60; j++) for (const c of ' · ' + at(j)) put(x++, c, 0);
     }
-    LINES += L.length;
+    LINES += V.length;
   });
   return d;
 }
@@ -108,13 +125,13 @@ void main(){vec2 p=gl_FragCoord.xy/Q*V,q=(p-O)/S;vec3 c=city(q);float id=0.,s=q.
  over(c,vec4(v.rgb*a,a));if(a>.5)id=1.;b=I(M,q);over(c,b);if(b.a>.5)id=.4;
  o=vec4(c*1.10,id);}`;
 // 2 the letters. A: colour of the cell and its glyph. B: r ground, g ink, b how much the ink follows the picture inside the cell
-const SETTER = HEAD + `uniform sampler2D I,X,T;uniform vec2 Z,O,C;uniform float t,S,LN;layout(location=0)out vec4 A;layout(location=1)out vec4 B;
-int fl(float i){i=mod(i,${FLOW.length}.);return int(texelFetch(T,ivec2(int(mod(i,${FW}.)),int(i/${FW}.)),0).r*255.+.5);}
+const SETTER = HEAD + `uniform sampler2D I,X,T;uniform vec2 Z,O,C;uniform float t,S,LN,FN,NG,SW;layout(location=0)out vec4 A;layout(location=1)out vec4 B;
+int fl(float i){i=mod(i,FN);return int(texelFetch(T,ivec2(int(mod(i,${FW}.)),int(i/${FW}.)),0).r*255.+.5);}
 void main(){ivec2 c=ivec2(gl_FragCoord.xy),o=c*ivec2(4,6);vec2 f=vec2(c),q=((f+.5)*C-O)/S;vec3 avg=vec3(0),top=vec3(0);float tl=-1.,n0=0.,n1=0.,n2=0.,n3=0.,n4=0.,n5=0.;
  for(int j=0;j<6;j++)for(int i=0;i<4;i++){vec4 v=min(texelFetch(I,o+ivec2(i,j),0),1.);float l=dot(v.rgb,vec3(.35,.45,.20));avg+=v.rgb;if(l>tl){tl=l;top=v.rgb;}if(v.a<.1)n0++;else if(v.a<.3)n1++;else if(v.a<.5)n2++;else if(v.a<.7)n3++;else if(v.a<.9)n4++;else n5++;}avg/=24.;
  int g=fl(f.y*(Z.x*.61)+f.x+floor(t*.8*(h1(vec2(f.y,4.))-.5)));vec3 col=mix(avg,top,.4);float gr=.42,ink=1.6,fo=.6;
  if(n4>5.){ // gold: the lines fall, a column at a time, and lose their letters on the way
-  g=fl(f.x*211.+f.y-floor(t*(5.+3.*h1(vec2(f.x,2.)))));if(h1(f+floor(t*6.))<.02+.34*smoothstep(290.,430.,q.y))g=1+int(h1(f*1.3+floor(t*6.))*${NG - 1}.);col=mix(avg,top,.35);gr=1.;ink=.16;fo=.9;}
+  g=fl(f.x*211.+f.y-floor(t*(5.+3.*h1(vec2(f.x,2.)))));if(h1(f+floor(t*6.))<.02+.34*smoothstep(290.,430.,q.y))g=1+int(h1(f*1.3+floor(t*6.))*(NG-1.));col=mix(avg,top,.35);gr=1.;ink=.16;fo=.9;}
  else if(n5>11.){g=fl(f.y*(Z.x*.37)+f.x+floor(t*1.6*(h1(vec2(f.y,8.))-.5)*2.));gr=.62;ink=1.5;fo=1.;}
  else if(n3>11.){vec2 v=texelFetch(X,c,0).rg*255.;g=int(v.r+.5);float r=mod(floor(t*.42),LN)+1.;bool me=v.g>.5;gr=.62;ink=me?1.75:1.1;fo=1.;if(me&&abs(v.g-r)<.5){float w=fract(t*.42);ink=1.75+.9*smoothstep(0.,.15,w)*smoothstep(1.,.8,w);}}
  else if(n1>max(n2,n0)||(n1>3.&&n2<4.)){g=fl(f.x*173.+f.y);gr=.66;ink=1.3;fo=.92;}
@@ -123,7 +140,8 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy),o=c*ivec2(4,6);vec2 f=vec2(c),q=((f+.
  float d=min(min(abs(q.x+61.),abs(q.x-63.)),abs(q.x-71.)+3.),y0=286.;
  if(q.y>y0&&d<13.&&n4<=5.){float sp=4.+6.*h1(vec2(f.x,5.)),r=floor(f.y-t*sp),th=.030+.16*exp(-(q.y-y0)/90.)*smoothstep(13.,2.,d);if(h1(vec2(f.x*3.1,r))<th*smoothstep(640.,420.,q.y)*2.){g=fl(f.x*211.+r+900.);if(g==0)g=1;float n=ns(vec2(f.x,r)*.7+t*.3);col=n>.80?vec3(.1,1.,.9):n<.16?vec3(1.,.2,.65):vec3(1.,.72,.14);col*=mix(1.,.45,smoothstep(330.,600.,q.y));gr=.3;ink=1.;fo=0.;B=vec4(gr*dot(avg,vec3(1))/max(dot(col,vec3(1)),.01),.5,0,1);A=vec4(col,float(g)/255.);return;}}
  // a thin wave of rewriting passes down her, now and then
- float wd=abs(f.y/Z.y-(fract(t*.05)*1.6-.3)+.02*sin(f.x*.11+t*.3));if(n0<12.&&h1(f+floor(t*9.))<.5*smoothstep(.022,.0,wd)){g=1+int(h1(f*1.7+floor(t*12.))*${NG - 1}.);ink*=1.25;}
+ float wd=abs(f.y/Z.y-(fract(t*.05)*1.6-.3)+.02*sin(f.x*.11+t*.3));if(n0<12.&&h1(f+floor(t*9.))<.5*smoothstep(.022,.0,wd)){g=1+int(h1(f*1.7+floor(t*12.))*(NG-1.));ink*=1.25;}
+ if(SW>0.&&g>0&&h1(f*.7+floor(t*14.))<SW)g=1+int(h1(f*1.9+floor(t*14.))*(NG-1.));
  A=vec4(col,float(g)/255.);B=vec4(gr,ink*.33,fo,1);}`;
 // 3 ink on screen, and a little light around what is bright
 const SHOW = HEAD + `uniform sampler2D A,B,L,I;uniform vec2 R,C,K;out vec4 o;
@@ -138,10 +156,9 @@ const T = []; function tex(i, inner, format, w, h, data, { linear = 0, repeat = 
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : linear ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_MAG_FILTER, linear || mip ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_WRAP_S, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 }
 const units = (p, m) => { gl.useProgram(p); for (const k in m) gl.uniform1i(p.u(k), m[k]); }, two = (p, n, a, b) => gl.uniform2f(p.u(n), a, b);
-let pic, set, show, f1, f2;
+let pic, show, f1, f2;
 function start(im) {
   im.forEach((m, i) => tex(i < 5 ? i : 7, gl.RGBA, gl.RGBA, 0, 0, m, { mip: 1, pre: 1 })); tex(6, gl.RGBA, gl.RGBA, 0, 0, board(), { mip: 1, repeat: 1 });
-  const d = new Uint8Array(FW * FH); [...FLOW].forEach((c, i) => d[i] = code(c)); tex(12, gl.R8, gl.RED, FW, FH, d);
   pic = prog(PIC); set = prog(SETTER); show = prog(SHOW); units(pic, { P: 0, Y: 1, J: 2, K: 3, M: 4, F: 5, G: 6, E: 7 }); units(set, { I: 8, X: 11, T: 12 }); units(show, { A: 9, B: 10, L: 13, I: 8 }); f1 = gl.createFramebuffer(); f2 = gl.createFramebuffer();
 }
 function size() {
@@ -149,19 +166,33 @@ function size() {
   S = wide ? max(H / 392, W / 980) : min(W / 300, H / 420); OX = W * .5; OY = wide ? H * .5 - 205 * S : H * .42 - 200 * S;
   ch = max(7, round(S * (+ask.get('ch') || 4.75))); cw = max(4, round(ch * .54)); cols = ceil(W / cw); rows = ceil(H / ch);
   gc = document.createElement('canvas'); gc.width = ceil(W / 2); gc.height = ceil(H / 2); gx = gc.getContext('2d');
-  tex(8, gl.RGBA8, gl.RGBA, cols * 4, rows * 6, null, { linear: 1 }); tex(9, gl.RGBA8, gl.RGBA, cols, rows, null); tex(10, gl.RGBA8, gl.RGBA, cols, rows, null); tex(11, gl.RG8, gl.RG, cols, rows, verses()); tex(13, gl.RGBA, gl.RGBA, 0, 0, atlas());
+  type();
+  tex(8, gl.RGBA8, gl.RGBA, cols * 4, rows * 6, null, { linear: 1 }); tex(9, gl.RGBA8, gl.RGBA, cols, rows, null); tex(10, gl.RGBA8, gl.RGBA, cols, rows, null);
   gl.bindFramebuffer(gl.FRAMEBUFFER, f1); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, T[8], 0); gl.bindFramebuffer(gl.FRAMEBUFFER, f2); [9, 10].forEach((n, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, T[n], 0)); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
   gl.useProgram(pic); two(pic, 'R', W, H); two(pic, 'O', OX, OY); two(pic, 'Q', cols * 4, rows * 6); two(pic, 'V', cols * cw, rows * ch); gl.uniform1f(pic.u('S'), S);
-  gl.useProgram(set); two(set, 'Z', cols, rows); two(set, 'O', OX, OY); two(set, 'C', cw, ch); gl.uniform1f(set.u('S'), S); gl.uniform1f(set.u('LN'), LINES);
+  gl.useProgram(set); two(set, 'Z', cols, rows); two(set, 'O', OX, OY); two(set, 'C', cw, ch); gl.uniform1f(set.u('S'), S);
   gl.useProgram(show); two(show, 'R', W, H); two(show, 'C', cw, ch); two(show, 'K', cols, rows);
 }
+function type() { const d = new Uint8Array(FW * FH); FLOW.forEach((c, i) => d[i] = code(c)); tex(12, gl.R8, gl.RED, FW, FH, d); tex(11, gl.RG8, gl.RG, cols, rows, verses()); tex(13, gl.RGBA, gl.RGBA, 0, 0, atlas()); gl.useProgram(set); gl.uniform1f(set.u('LN'), LINES); gl.uniform1f(set.u('FN'), FLOW.length); gl.uniform1f(set.u('NG'), NG); }
+
+// ── language: ?lang=, then the remembered choice, then the browser. The gallery tells an open piece when it changes.
+const aigLang = () => { const q = ask.get('lang'); if (q === 'lt' || q === 'en') return q; try { const s = localStorage.getItem('aig-lang'); if (s === 'lt' || s === 'en') return s; } catch {} return (navigator.languages || [navigator.language]).some(l => /^lt\b/i.test(l)) ? 'lt' : 'en'; };
+function setLang(l) {
+  if ((l !== 'lt' && l !== 'en') || l === lang) return; const first = !lang; lang = l; document.documentElement.lang = l; document.title = WORDS[l][0] + ' · Art Is Gold'; cv.setAttribute('aria-label', WORDS[l][1]);
+  for (const b of document.querySelectorAll('#lang button')) b.setAttribute('aria-pressed', b.dataset.l === l); words(); if (first || !set) return; type(); stir = calm || ask.has('at') ? 0 : 1; if (calm || !live) render();
+}
+addEventListener('message', e => { if (e.origin === location.origin && e.data?.type === 'aig-lang') setLang(e.data.lang); });
+addEventListener('storage', e => { if (e.key === 'aig-lang') setLang(e.newValue); });
+if (window.top === window.self) { const n = document.getElementById('lang'); n.hidden = false; n.addEventListener('click', e => { const l = e.target.dataset.l; if (!l) return; try { localStorage.setItem('aig-lang', l); } catch {} setLang(l); }); }
+setLang(aigLang());
+
 function pass(p, f, w, h) { gl.useProgram(p); gl.uniform1f(p.u('t'), t); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-function render() { gold(); tex(5, gl.RGBA, gl.RGBA, 0, 0, gc, { linear: 1 }); pass(pic, f1, cols * 4, rows * 6); pass(set, f2, cols, rows); pass(show, null, W, H); }
+function render() { gold(); tex(5, gl.RGBA, gl.RGBA, 0, 0, gc, { linear: 1 }); pass(pic, f1, cols * 4, rows * 6); gl.useProgram(set); gl.uniform1f(set.u('SW'), stir); pass(set, f2, cols, rows); pass(show, null, W, H); }
 const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
 Promise.all(['body', 'hair', 'gog', 'lens', 'hold', 'skin'].map(n => load(n + '.png'))).then(im => {
-  let last = 0; function frame(n) { if (!live) return; requestAnimationFrame(frame); t += min(.05, (n - last) / 1000 || 0); last = n; render(); }
+  let last = 0; function frame(n) { if (!live) return; requestAnimationFrame(frame); const dt = min(.05, (n - last) / 1000 || 0); t += dt; stir = max(0, stir - dt * 1.1); last = n; render(); }
   start(im); size(); addEventListener('resize', () => { size(); render(); });
-  window.__gold = { run: s => { t += s; render(); }, stop: () => { live = false; }, set: () => {}, get: () => ({ t, W, H, S, ch, cw, err: gl.getError() }) };
+  window.__gold = { run: s => { t += s; stir = max(0, stir - s * 1.1); render(); }, stop: () => { live = false; }, set: setLang, get: () => ({ t, lang, W, H, S, ch, cw, err: gl.getError() }) };
   if (ask.has('at')) { live = false; t = +ask.get('at'); render(); } else if (calm) render(); else requestAnimationFrame(frame);
 });
 })();

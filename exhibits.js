@@ -13,13 +13,23 @@ window.ART_EXHIBITS = [
     month: '2026-12',
     no: 1,
     featured: true,                    // the gallery opens on this one, whatever came later
-    title: 'Pilnos akys aukso',
-    subtitle: 'Eyes Full of Gold',
-    statement:
-      'Lithuanian speaks of eyes full of tears. Hers are full of gold. She looks into a light we never see, and the bright ' +
-      'ideas pour in faster than she can hold them, until the board behind the picture burns through. She stays calm. It hurts.',
-    materials: 'three.js, hand-written paint, brush and ink shaders, a figure sculpted from equations, Web Audio · no scans, no photos, no recordings',
-    interaction: 'Press and hold (or hold space) and the gold spreads. Let go and it draws back. Move and she follows a little.',
+    title: { lt: 'Pilnos akys aukso', en: 'Eyes Full of Gold' },
+    statement: {
+      lt: 'Lietuviškai sakoma: pilnos akys ašarų. Jos akys pilnos aukso. Ji žiūri į šviesą, kurios mes nematome, o ryškios ' +
+        'idėjos plūsta greičiau, nei ji spėja jas sulaikyti. Ji rami. Jai skauda. Ji sudėta iš Vytauto Mačernio eilių: ' +
+        '„Kartais žemė man atrodo“, „Visi tikėjimai – fantazijos žaislai“, „Miražai“, „Kapuose“ ir „Vizijų“ pabaiga.',
+      en: 'Lithuanian speaks of eyes full of tears. Hers are full of gold. She looks into a light we never see, and the bright ' +
+        'ideas pour in faster than she can hold them. She stays calm. It hurts. She is made of poems: Stephen Crane, ' +
+        '“A man said to the universe”; Percy Bysshe Shelley, “Ozymandias”; W. B. Yeats, “The Second Coming”; Lord Byron, “Darkness”.',
+    },
+    materials: {
+      lt: 'WebGL2, pačių rašyti šešėliuokliai, kodu nupieštas portretas, tikri eilėraščiai · be bibliotekų, be nuotraukų',
+      en: 'WebGL2, hand-written shaders, a portrait drawn in code, real poems · no libraries, no photos',
+    },
+    interaction: {
+      lt: 'Prieikite arčiau ir skaitykite. Eilutės nušvinta viena po kitos.',
+      en: 'Come closer and read. The lines light up one after another.',
+    },
   },
   {
     id: '2027-01-ritinys',
